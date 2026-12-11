@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Systems and Technology - Final Examination</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --section-primary: #9333EA;
+      --section-primary-soft: rgba(147, 51, 234, 0.16);
+      --section-primary-border: rgba(147, 51, 234, 0.45);
+    }
+
+    body[data-section="A"] {
+      --section-primary: #9333EA; /* Purple */
+      --section-primary-soft: rgba(147, 51, 234, 0.16);
+      --section-primary-border: rgba(147, 51, 234, 0.45);
+    }
+    body[data-section="B"] {
+      --section-primary: #EC4899; /* Pink */
+      --section-primary-soft: rgba(236, 72, 153, 0.16);
+      --section-primary-border: rgba(236, 72, 153, 0.45);
+    }
+    body[data-section="C"] {
+      --section-primary: #10B981; /* Green */
+      --section-primary-soft: rgba(16, 185, 129, 0.16);
+      --section-primary-border: rgba(16, 185, 129, 0.45);
+    }
+    body[data-section="D"] {
+      --section-primary: #3B82F6; /* Blue */
+      --section-primary-soft: rgba(59, 130, 246, 0.16);
+      --section-primary-border: rgba(59, 130, 246, 0.45);
+    }
+    body[data-section="D-ORANGE"] {
+      --section-primary: #F97316; /* Orange */
+      --section-primary-soft: rgba(249, 115, 22, 0.16);
+      --section-primary-border: rgba(249, 115, 22, 0.45);
+    }
+    body[data-section="E"] {
+      --section-primary: #800000; /* Maroon */
+      --section-primary-soft: rgba(128, 0, 0, 0.24);
+      --section-primary-border: rgba(185, 28, 28, 0.55);
+    }
+
+    .brand-logo,
+    .primary-btn {
+      background: var(--section-primary) !important;
+      border-color: var(--section-primary) !important;
+      color: #ffffff !important;
+    }
+
+    .pill-badge,
+    .hud-progress-box,
+    .remaining-box,
+    .cat-card-btn.selected,
+    .cat-column {
+      border-color: var(--section-primary-border) !important;
+    }
+
+    .pill-badge,
+    .hud-progress-val,
+    .remaining-val,
+    .stage-tag {
+      color: var(--section-primary) !important;
+    }
+
+    .section-route-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: var(--section-primary-soft);
+      border: 1px solid var(--section-primary-border);
+      font-size: 13px;
+      color: #f8fafc;
+    }
+
+    .section-badge-pill {
+      background: var(--section-primary);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+    }
+
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--section-primary-border);
+      background: var(--section-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .download-btn:hover {
+      opacity: 0.92;
+    }
+
+
+    /* Responsive, full-width question tiles. Fill each category card efficiently. */
+    #categoriesBoardGrid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px !important;
+      width: 100%;
+      align-items: start;
+    }
+    #categoriesBoardGrid .cat-column {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    #categoriesBoardGrid .tiles-stack {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px !important;
+      width: 100%;
+    }
+    #categoriesBoardGrid .tiles-stack .tile-btn {
+      min-width: 0;
+      width: 100%;
+      min-height: 76px;
+      padding: 12px 10px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      gap: 7px;
+    }
+    #categoriesBoardGrid .tile-left {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    #categoriesBoardGrid .tile-status {
+      display: block;
+      width: 100%;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .header-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(248, 113, 113, .55);
+      border-radius: 10px;
+      padding: 10px 15px;
+      background: #7f1d1d;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .logout-btn:hover { background: #991b1b; }
+    .logout-btn:focus-visible { outline: 3px solid #fca5a5; outline-offset: 2px; }
+    @media (max-width: 1100px) {
+      #categoriesBoardGrid .tiles-stack { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 850px) {
+      #categoriesBoardGrid { grid-template-columns: minmax(0, 1fr); }
+      #categoriesBoardGrid .tiles-stack { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      #categoriesBoardGrid .tiles-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px !important; }
+      #categoriesBoardGrid .tiles-stack .tile-btn { min-height: 68px; padding: 10px 6px; }
+      .header-inner { flex-wrap: wrap; gap: 12px; }
+      .header-actions { width: 100%; justify-content: flex-end; }
+      .logout-btn { padding: 9px 12px; }
+    }
+    @media (max-width: 380px) {
+      #categoriesBoardGrid .tiles-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .hydra-countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      padding: 10px 16px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      background: rgba(127, 29, 29, 0.22);
+      color: #fecaca;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    #hydraTimerText { font-size: 22px; font-variant-numeric: tabular-nums; color: #ffffff; }
+    #hydraTimerText.urgent { color: #f87171; }
+
+    .proctor-warning-toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      background: #7f1d1d;
+      color: #fef2f2;
+      border: 1px solid #f87171;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+
+<body data-section="A">
+
+  <div id="proctorToast" class="proctor-warning-toast hidden"></div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">&lt;/&gt;</div>
+        <div>
+          <span class="brand-subtitle">Web Systems and Technology</span>
+          <h1 class="brand-title">Final Examination<span id="headerSectionTag" class="section-badge-pill hidden">Section A</span></h1>
+        </div>
+      </div>
+
+      <!-- LIVE STUDENT & PROGRESS HUD (Stage 1) -->
+      <div class="header-actions">
+        <div id="hudContainer" class="hud-container hidden">
+          <div class="hud-student">
+            <div id="hudName" class="hud-name">Student Name</div>
+            <div id="hudSection" class="hud-section">ID &amp; Section</div>
+          </div>
+          <div class="hud-progress-box">
+            <span class="hud-progress-label">MC Progress</span>
+            <span id="hudProgress" class="hud-progress-val">0 / 30</span>
+          </div>
+        </div>
+        <button type="button" id="logoutBtn" class="logout-btn hidden" onclick="logoutStudent()" aria-label="Log out of examination">
+          <span aria-hidden="true">&#x1F6AA;</span> Log Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="main-wrapper">
+
+    <!-- ==================== 1. START / VERIFICATION SCREEN ==================== -->
+    <section id="startScreen" class="start-wrapper animate-pop">
+      <div class="card">
+        <div class="pill-badge">
+          <span>Official Assessment</span>
+          <span>&bull;</span>
+          <span>Database Verification Required</span>
+        </div>
+
+        <h2 class="page-heading">Web Systems and Technology - Final Examination</h2>
+        <p class="page-desc">
+          Enter your <strong>Student ID Number</strong>, <strong>Full Name</strong>, and <strong>Section</strong> to verify
+          your record in the database. Students with an existing examination record cannot retake the exam.
+        </p>
+
+        <form id="startForm">
+          <div class="form-group-row">
+            <div>
+              <label for="inputStudentId" class="form-label">
+                Student ID Number <span class="req-star">*</span>
+              </label>
+              <input type="text" id="inputStudentId" required placeholder="e.g., 26-1-02613"
+                class="text-input" />
+            </div>
+
+            <div>
+              <label for="inputSection" class="form-label">
+                Section <span class="req-star">*</span>
+              </label>
+              <select id="inputSection" required class="text-input">
+                <option value="">-- Select Your Section --</option>
+                <option value="A">Section A (MB BSIT 1-A &bull; Purple)</option>
+                <option value="B">Section B (MB BSIT 1-B &bull; Pink)</option>
+                <option value="C">Section C (MB BSIT 1-C &bull; Green)</option>
+                <option value="D">Section D (MB BSIT 1-D &bull; Blue)</option>
+                <option value="E">Section E (MB BSIT 1-E &bull; Maroon)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group-row" style="margin-top: 12px;">
+            <div style="grid-column: 1 / -1;">
+              <label for="inputFullName" class="form-label">
+                Full Name <span class="req-star">*</span>
+              </label>
+              <input type="text" id="inputFullName" required placeholder="e.g., ANDREW DANAO ACOSTA"
+                class="text-input" />
+            </div>
+          </div>
+
+          <p id="verifyErrorMsg" class="error-msg hidden" style="margin-top:8px;"></p>
+
+          <!-- Category Overview -->
+          <div style="margin-top: 16px;">
+            <div class="cat-header">
+              <label class="form-label" style="margin-bottom:0;">
+                Multiple Choice: 12 Remembering + 18 Synthesizing = 30 Required Items
+              </label>
+            </div>
+            <div id="categoryPickerGrid" class="cat-picker-grid"></div>
+          </div>
+
+          <!-- Boss Notice -->
+          <div class="boss-notice">
+            <div class="boss-notice-title">
+              <span></span> Stage 2: Applying and Analyzing &mdash; Code Challenge (30 Points)
+            </div>
+            <p>Unlocks after completing all 30 required multiple-choice items. Auto-fullscreen activates upon starting
+              and exits once submitted.</p>
+          </div>
+
+          <button type="submit" id="verifySubmitBtn" class="primary-btn">
+            Verify &amp; Start Examination &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 2. STAGE 1: CATEGORIES BOARD ==================== -->
+    <section id="boardScreen" class="hidden animate-pop">
+      <div id="sectionRouteBanner" class="section-route-banner">
+        <div>
+          <strong id="bannerSectionTitle">Section A Assessment Page</strong> &bull;
+          <span>ID: <strong id="bannerStudentId">&mdash;</strong></span> &bull;
+          <span>Student: <strong id="bannerStudentName">&mdash;</strong></span>
+        </div>
+        <span id="bannerColorBadge" class="section-badge-pill">Primary Theme: Purple</span>
+      </div>
+
+      <div class="board-banner">
+        <div>
+          <span class="stage-tag">Stage 1 of 2 &bull; Multiple Choice (Questionnaire Locked)</span>
+          <h2 class="board-title">Select Questions Across Categories</h2>
+          <p class="board-sub">
+            Answer <strong>12 items</strong> in Remembering And Understanding (20 available) and <strong>18 items</strong>
+            in Synthesizing And Evaluating (27 available) &mdash; <strong>30 items total</strong> to advance to the Code Challenge.
+          </p>
+          <span class="lock-rule-note">&#128274; Questionnaire Locked: Leaving fullscreen, switching tabs, right-clicking,
+            or copying/pasting is restricted while taking the exam.</span>
+        </div>
+        <div class="remaining-box">
+          <span class="remaining-label">Remaining MC</span>
+          <span id="remainingCount" class="remaining-val">30 Items</span>
+        </div>
+      </div>
+
+      <div id="categoriesBoardGrid" class="board-grid"></div>
+    </section>
+
+    <!-- ==================== 3. STAGE 2: CODE HYDRA (30 PTS) ==================== -->
+    <section id="hydraScreen" class="hydra-wrapper hidden animate-pop">
+      <div class="hydra-hero">
+        <div class="hydra-hero-left">
+          <span class="hydra-dragon">🐉</span>
+          <div>
+            <span class="hydra-tag">Stage 2 of 2 &bull; PHP Code Challenge (30 Points)</span>
+            <h2 class="hydra-title">PHP Code Challenge</h2>
+            <p class="hydra-sub">Complete the PHP <code>adjustFanSpeed()</code> coding task within 30 minutes.</p>
+          </div>
+        </div>
+        <div class="max-score-box">
+          <span class="max-score-label">Time Limit / Max Score</span>
+          <span class="max-score-val">30:00 / 30 Points</span>
+        </div>
+      </div>
+
+      <div class="card hydra-body">
+        <div class="hydra-countdown" role="timer" aria-live="polite">Time Remaining: <strong id="hydraTimerText">30:00</strong></div>
+        <div>
+          <span class="stage-tag">Task: Implement the <code class="inline-code">adjustFanSpeed()</code> Function</span>
+          <p style="font-size:14px; color:#cbd5e1; margin-top:8px;">
+            Create a PHP function named <code class="inline-code">adjustFanSpeed()</code> that reads the submitted room
+            temperature (in &deg;C) from an HTML form input with <code class="inline-code">name=&quot;roomTemp&quot;</code> using
+            <code class="inline-code">$_POST</code>, converts it to a numeric value (<code class="inline-code">float</code> or
+            <code class="inline-code">int</code>), evaluates it using comparison and logical operators, and displays the fan
+            speed inside a <code class="inline-code">&lt;p id=&quot;fanSpeed&quot;&gt;</code> element based on these rules:
+          </p>
+          <ul class="rules-list">
+            <li>Below 20&deg;C (<code class="inline-code">&lt; 20</code>) &rarr; Speed: <code
+                class="text-cyan" style="font-weight:700;">&quot;Fan Off&quot;</code></li>
+            <li>Between 20&deg;C and 30&deg;C inclusive (<code class="inline-code">&gt;= 20</code> and <code
+                class="inline-code">&lt;= 30</code>, using <code class="inline-code">&amp;&amp;</code>) &rarr; Speed: <code
+                class="text-emerald" style="font-weight:700;">&quot;Low Speed&quot;</code></li>
+            <li>Above 30&deg;C (<code class="inline-code">&gt; 30</code>) &rarr; Speed: <code
+                class="text-rose" style="font-weight:700;">&quot;High Speed&quot;</code></li>
+          </ul>
+        </div>
+
+        <div class="code-box">
+          <div class="code-box-title">Given Form &amp; Output Template</div>
+          <pre>&lt;form method=&quot;POST&quot;&gt;
+    &lt;label for=&quot;roomTemp&quot;&gt;Room Temperature (&deg;C):&lt;/label&gt;
+    &lt;input type=&quot;number&quot; step=&quot;any&quot; id=&quot;roomTemp&quot; name=&quot;roomTemp&quot; required&gt;
+    &lt;button type=&quot;submit&quot;&gt;Adjust Fan&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;p id=&quot;fanSpeed&quot;&gt;
+    &lt;?php echo htmlspecialchars($speedText); ?&gt;
+&lt;/p&gt;</pre>
+        </div>
+
+        <div>
+          <label for="hydraCodeInput" class="form-label">
+            Your PHP Code Solution <span class="req-star">*</span>
+          </label>
+          <textarea id="hydraCodeInput" rows="11"
+            placeholder="&lt;?php&#10;function adjustFanSpeed() {&#10;  // Validate $_POST['roomTemp'], convert to float/int, and determine fan speed&#10;}&#10;?&gt;"
+            class="code-editor"></textarea>
+          <p id="hydraErrorMsg" class="error-msg hidden">
+            Please enter your PHP solution code before submitting.
+          </p>
+        </div>
+
+        <button type="button" onclick="submitCodeHydra()" class="primary-btn boss-submit-btn">
+          Submit Code Challenge &amp; View Final Score &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. FINAL SCORE & REVIEW SCREEN ==================== -->
+    <section id="resultScreen" class="result-wrapper hidden animate-pop">
+      <div class="card">
+        <div class="pill-badge">
+          Web Systems and Technology - Final Examination
+        </div>
+
+        <div class="result-header">
+          <div>
+            <p style="font-size:14px; margin-bottom:0;">Official Examination Result</p>
+            <div class="student-meta">
+              <p><span>Full Name:</span> <strong id="resFullName" style="color:#ffffff;">&mdash;</strong></p>
+              <p><span>Student ID:</span> <strong id="resStudentId" style="color:#ffffff;">&mdash;</strong></p>
+              <p><span>Year &amp; Section:</span> <strong id="resYearSection" class="text-indigo">&mdash;</strong></p>
+              <p><span>Submitted Date &amp; Time:</span> <strong id="resSubmittedAt" style="color:#ffffff;">&mdash;</strong></p>
+            </div>
+          </div>
+
+          <div class="score-cards-grid">
+            <div class="score-mini-card mc">
+              <span class="score-mini-label">Multiple Choice</span>
+              <span id="resMcScore" class="score-mini-val text-indigo">0/30</span>
+            </div>
+            <div class="score-mini-card hydra">
+              <span class="score-mini-label">Code Challenge</span>
+              <span id="resHydraScore" class="score-mini-val text-pink">0/30</span>
+            </div>
+            <div class="score-mini-card total">
+              <span class="score-mini-label">Overall Result</span>
+              <span id="resTotalScore" class="score-mini-val text-emerald">0/60</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <button type="button" onclick="downloadResultReport()" class="download-btn">
+            &#11015; Download Score Card Image (PNG)
+          </button>
+        </div>
+
+        <!-- Stage 2 Code Challenge Inspection Breakdown -->
+        <div style="margin-bottom:24px;">
+          <h3 class="section-heading text-pink">
+            PHP Code Challenge &mdash; Evaluation Breakdown (30 Pts)
+          </h3>
+          <div id="resHydraBreakdown"></div>
+        </div>
+
+        <!-- Stage 1 Multiple Choice Review -->
+        <div style="padding-top:20px; border-top:1px solid var(--border-subtle);">
+          <h3 class="section-heading text-indigo">Multiple Choice Answers Review (30 Required Items)</h3>
+          <div id="resMcBreakdown"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MANDATORY QUESTION / TASK MODAL ==================== -->
+  <div id="questionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="modalQuestionText">
+    <div class="modal-dialog animate-pop">
+      <div class="modal-header">
+        <div class="modal-cat-info">
+          <span id="modalCatIcon" style="font-size:24px;">📘</span>
+          <div>
+            <span id="modalCatName" class="stage-tag">Category</span>
+            <span style="color:#475569; margin:0 6px;">&bull;</span>
+            <span id="modalTaskNum" style="font-size:12px; font-weight:700; color:#cbd5e1;">Item #1</span>
+          </div>
+        </div>
+        <div class="modal-timer-box">
+          <span style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Time</span>
+          <span id="modalTimerText" class="modal-timer-val">60s</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="lock-banner">
+          <span>🔒</span>
+          <span>Question Locked: Answer this question before returning to the board.</span>
+        </div>
+
+        <h3 id="modalQuestionText" class="modal-question"></h3>
+
+        <div id="modalCodeWrapper" class="modal-code-box hidden">
+          <div class="code-box-title">Code Snippet</div>
+          <pre id="modalCodeBlock"></pre>
+        </div>
+
+        <div id="modalChoicesGrid" class="choices-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <span>Answered <strong id="modalItemCounter" style="color:#ffffff;">0</strong> of <strong id="modalItemTotal" style="color:#ffffff;">30</strong> required MC</span>
+        <span>Mandatory response required</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    Web Systems and Technology - Final Examination &bull; Two-Stage Assessment
+  </footer>
+
+  <!-- ==================== QUIZ DATA & LOGIC ==================== -->
+  <script>
+    const API_URL = "api.php";
+    const EXAM_ID = 1;
+
+    const SECTION_CONFIG = {
+      "A": { label: "Section A", colorName: "Purple", route: "#section-A" },
+      "B": { label: "Section B", colorName: "Pink", route: "#section-B" },
+      "C": { label: "Section C", colorName: "Green", route: "#section-C" },
+      "D": { label: "Section D", colorName: "Blue", route: "#section-D" },
+      "D-ORANGE": { label: "Section D", colorName: "Orange", route: "#section-D-orange" },
+      "E": { label: "Section E", colorName: "Maroon", route: "#section-E" }
+    };
+
+    function applySectionTheme(sectionKey) {
+      const cfg = SECTION_CONFIG[sectionKey] || SECTION_CONFIG["A"];
+      document.body.setAttribute("data-section", sectionKey);
+
+      const headerTag = document.getElementById("headerSectionTag");
+      if (headerTag) {
+        headerTag.textContent = `${cfg.label} (${cfg.colorName})`;
+        headerTag.classList.remove("hidden");
+      }
+
+      const bannerTitle = document.getElementById("bannerSectionTitle");
+      const bannerColor = document.getElementById("bannerColorBadge");
+      if (bannerTitle) bannerTitle.textContent = `${cfg.label} Assessment Page`;
+      if (bannerColor) bannerColor.textContent = `Primary Theme: ${cfg.colorName}`;
+
+      if (window.location.hash !== cfg.route) {
+        history.replaceState(null, "", cfg.route);
+      }
+    }
+
+    function enterFullscreenMode() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function exitFullscreenMode() {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function q(itemNumber, question, choices, answer, code = "", explanation = "") {
+      return { itemNumber, question, choices, answer, code, explanation };
+    }
+
+    const categories = [
+      {
+        id: 0,
+        name: "Remembering And Understanding",
+        icon: "📘",
+        color: "purple",
+        desc: "PHP and SQL fundamentals, syntax, keywords, and CRUD commands (20 items; 12 required).",
+        requiredCount: 15,
+        time: 60,
+        questions: [
+          q(1, "Which keyword declares a variable that can be reassigned(only)?", ["const", "let", "keyword", "var"], 1),
+          q(2, "Which value is a Boolean?", ["&quot;true&quot;", "&quot;false&quot;", "true", "1"], 2),
+          q(3, "Which value represents no assigned value yet?", ["null", "undefined", "0", "false"], 1),
+          q(4, "Which selector targets an element with id=&quot;status&quot;?", ["&quot;.status&quot;", "&quot;status&quot;", "&quot;#status&quot;", "&quot;*status&quot;"], 2),
+          q(5, "What does JS stand for?", ["JavaSyntax", "JavaSource", "JavaScript", "JavalanguageS"], 2),
+          q(6, "What appears in the console?", ["Hello world", "undefined", "&quot;Hello world&quot;", "Syntax error"], 0, "console.log(\"Hello world\");"),
+          q(7, "Which symbol prefixes a variable name in PHP?", ["#", "$", "@", "&amp;"], 1),
+          q(8, "Which SQL statement is used to retrieve data from a database table?", ["FETCH", "GET", "SELECT", "PULL"], 2),
+          q(9, "How do you start and end a standard PHP code block inside a file?", ["&lt;php&gt; ... &lt;/php&gt;", "&lt;?php ... ?&gt;", "&lt;script type=&quot;php&quot;&gt; ... &lt;/script&gt;", "{{ ... }}"], 1),
+          q(10, "Which SQL clause filters rows based on a specified condition?", ["WHERE", "GROUP BY", "ORDER BY", "HAVING"], 0),
+          q(11, "In PHP, which operator is used for string concatenation?", ["+", ".", "&amp;", "~"], 1),
+          q(12, "Which SQL command adds a new row of data into a table?", ["ADD ROW", "INSERT INTO", "UPDATE", "APPEND"], 1),
+          q(13, "Which HTML tag defines a hyperlink to another page or resource?", ["&lt;link&gt;", "&lt;a&gt;", "&lt;href&gt;", "&lt;url&gt;"], 1),
+          q(14, "Which SQL keyword removes duplicate rows from a query result set?", ["UNIQUE", "DISTINCT", "FILTER", "SINGLE"], 1),
+          q(15, "In PHP, which superglobal array collects data sent via HTTP POST requests?", ["$_GET", "$_REQUEST", "$_POST", "$_SERVER"], 2),
+          q(16, "Which PHP function is commonly used to connect to MySQL using MySQLi?", ["mysqli_connect()", "mysql_open()", "db_start()", "sql_connect()"], 0),
+          q(17, "Which SQL command is used to change existing records in a table?", ["INSERT", "UPDATE", "CREATE", "SELECT"], 1),
+          q(18, "Which SQL command removes selected records from a table?", ["DROP", "REMOVE", "DELETE", "CLEAR"], 2),
+          q(19, "Which SQL clause identifies the row or rows to be updated?", ["ORDER BY", "WHERE", "GROUP BY", "LIMIT"], 1),
+          q(20, "Which PHP method is used to execute a prepared MySQLi statement?", ["run_query()", "execute()", "send_sql()", "open()"], 1),
+          q(21, "What does CRUD stand for?", ["Create, Read, Update, Delete", "Connect, Run, Use, Display", "Create, Return, Upload, Download", "Copy, Read, Update, Design"], 0),
+          q(22, "Which SQL statement creates a new table?", ["MAKE TABLE", "NEW TABLE", "CREATE TABLE", "INSERT TABLE"], 2),
+          q(23, "Which PHP superglobal is commonly used to access values submitted through a URL query string?", ["$_POST", "$_GET", "$_FILES", "$_SESSION"], 1),
+          q(24, "Which MySQL constraint uniquely identifies each row in a table?", ["FOREIGN KEY", "DEFAULT", "PRIMARY KEY", "CHECK"], 2),
+          q(25, "Which PHP function safely escapes special HTML characters before output?", ["htmlspecialchars()", "mysqli_query()", "trim()", "count()"], 0)
+        ]
+      },
+      {
+        id: 1,
+        name: "Synthesizing And Evaluating",
+        icon: "⚖️",
+        color: "cyan",
+        desc: "Code tracing, CRUD scenarios, database decisions, and security/design judgment (27 items; 18 required).",
+        requiredCount: 15,
+        time: 60,
+        questions: [
+          q(13, "A university wants a web page containing a title, student information, an enrollment link, and a university logo. Which approach best combines HTML elements to create the required structure?", ["Use heading, paragraph, link, and image elements according to their respective purposes", "Use paragraph elements for all content and apply different text sizes through CSS", "Use image elements for the title and student information and links for the remaining content", "Use table elements for all content regardless of the type of information presented"], 0),
+          q(14, "A school wants its website to maintain the same visual design across several pages. Which solution best combines HTML and CSS for this requirement?", ["Use semantic HTML for page structure and a shared external stylesheet for presentation", "Place complete style declarations directly inside every HTML element", "Duplicate the same CSS rules separately within each individual web page", "Use XML elements to define the appearance of every page"], 0),
+          q(15, "A library needs to represent book information that can be exchanged between different applications. The information includes title, author, ISBN, and publication year. Which approach is most appropriate?", ["Create an XML structure with descriptive elements for each type of book information", "Create CSS rules for each book property and use them as the data structure", "Create HTML headings for each property without defining a consistent data structure", "Create separate web pages for each book property and combine them visually"], 0),
+          q(16, "A developer is designing a student profile page containing a heading, personal information, an image, and a list of enrolled subjects. Which combination provides the most appropriate structure?", ["Use headings and paragraphs for information, an image element for the photo, and list elements for subjects", "Use image elements for all information and paragraphs only for the subject list", "Use CSS declarations as the primary structure for the student information", "Use XML elements directly as the visual structure of the web page"], 0),
+          q(17, "A company wants product information to be stored in a structured format while allowing different web pages to display the same information in different designs. Which approach best satisfies both requirements?", ["Store the data using XML and use HTML/CSS to present it according to each page&#39;s design", "Store the data entirely in CSS and modify the stylesheet whenever product information changes", "Store the data only in HTML and duplicate it for every page design", "Store the data using visual formatting rules and use CSS as the primary data repository"], 0),
+          q(18, "A web developer needs a page containing a main heading, two sections of text, a navigation link, and a logo. Which design demonstrates an appropriate division of responsibilities?", ["HTML defines the elements and their relationships, while CSS controls their appearance", "CSS defines the page elements, while HTML controls their visual formatting", "XML defines the page layout, while HTML is used only for visual styling", "HTTP defines the page structure, while CSS transfers the page resources"], 0),
+          q(19, "A school website contains ten pages that should use the same heading style, paragraph spacing, and overall typography. Which implementation would best support maintainability?", ["Create shared CSS rules and apply them consistently across the pages", "Define the same style properties separately on every HTML element", "Create separate XML files containing visual formatting instructions for each page", "Place all formatting information inside each page&#39;s individual paragraph elements"], 0),
+          q(20, "A developer needs to create a webpage and also maintain a machine-readable version of the same information for another application. Which combination is most suitable?", ["Use HTML for webpage structure and XML for structured data representation", "Use CSS for webpage structure and HTML for machine-readable data", "Use XML for visual presentation and CSS for data storage", "Use HTTP for webpage structure and HTML for data transmission"], 0),
+          q(21, "What does this PHP snippet output?", ["$x + $y", "8", "53", "Syntax error"], 2, "$x = \"5\";\n$y = 3;\necho $x . $y;"),
+          q(22, "What happens when this SQL query runs without a WHERE clause?", ["It fails because WHERE is mandatory in UPDATE", "It updates status to &#39;inactive&#39; for every row in users", "It updates only the first row in users", "It deletes all rows in users"], 1, "UPDATE users SET status = 'inactive';"),
+          q(23, "Why might this PHP code produce a warning or unexpected result?", ["$_POST[&#39;age&#39;] might not be set or might be a non-numeric string requiring validation/casting", "PHP requires CSS stylesheets before reading $_POST values", "echo cannot output numbers in PHP", "The + operator is invalid in PHP"], 0, "$age = $_POST['age'];\necho $age + 1;"),
+          q(24, "Which SQL query correctly finds users whose email ends with @example.com?", ["SELECT * FROM users WHERE email = &#39;%@example.com&#39;;", "SELECT * FROM users WHERE email LIKE &#39;%@example.com&#39;;", "SELECT * FROM users WHERE email IN &#39;@example.com&#39;;", "SELECT * FROM users WHERE email CONTAINS &#39;@example.com&#39;;"], 1),
+          q(25, "What will this PHP condition evaluate to?", ["true", "false", "null", "0"], 1, "$score = 72;\n$passed = ($score >= 75) && ($score <= 100);\nvar_dump($passed);"),
+          q(26, "Suppose an orders table has user_id and total. Which query calculates total spending per user for users who spent more than 100 overall?", ["SELECT user_id, SUM(total) AS spent FROM orders WHERE SUM(total) &gt; 100 GROUP BY user_id;", "SELECT user_id, SUM(total) AS spent FROM orders GROUP BY user_id HAVING SUM(total) &gt; 100;", "SELECT user_id, SUM(total) AS spent FROM orders ORDER BY SUM(total) &gt; 100;", "SELECT user_id, COUNT(total) AS spent FROM orders WHERE total &gt; 100;"], 1),
+          q(27, "What is the main risk of constructing this SQL query directly from user input?", ["It slows down database indexing", "It exposes the code to SQL injection if $_GET[&#39;id&#39;] contains malicious SQL", "PHP cannot pass strings to SQL databases", "SELECT queries cannot use variables"], 1, "$sql = \"SELECT * FROM users WHERE id = \" . $_GET['id'];"),
+          q(28, "What does this PHP function return when called as calcDiscount(100, 0.2)?", ["20", "80", "120", "null"], 1, "function calcDiscount($price, $rate) {\n  $discount = $price * $rate;\n  return $price - $discount;\n}"),
+          q(29, "A developer uses an ordered list for a set of navigation links where the sequence has no meaningful order. Which evaluation is most appropriate?", ["An unordered list would better communicate that the items do not have a required sequence", "An ordered list is always required for navigation because links must have numerical positions", "A table would be more appropriate because navigation items are independent pieces of data", "XML elements should replace the list because HTML lists are intended only for numerical data"], 0),
+          q(30, "What will this PHP loop output?", ["0 1 2", "1 2 3", "2 4 6", "2 4 6 8"], 2, "$nums = [1, 2, 3];\nforeach ($nums as $n) {\n  echo ($n * 2) . \" \";\n}"),
+          q(31, "A web app displays user-submitted comments in HTML. Which practice best evaluates and prevents Cross-Site Scripting (XSS)?", ["Escaping output with htmlspecialchars() before rendering in HTML", "Storing comments inside CSS rules", "Using GET requests instead of POST for all forms", "Disabling JavaScript in the user&#39;s browser"], 0),
+          q(32, "A login form checks user credentials against a database. Which design decision is strongest for security and reliability?", ["Use parameterized prepared statements and verify hashed passwords with password_verify()", "Concatenate raw form inputs into SQL and compare plain-text passwords", "Store plain-text passwords in a client-side cookie", "Validate passwords only on the client side using JavaScript"], 0),
+          q(33, "A team must choose between a static multi-page HTML/CSS brochure site and a database-driven PHP + SQL web app. When is PHP + SQL most justified?", ["When content changes dynamically per user/session and requires persistent database records", "When a single static flyer needs to be viewed offline with zero data storage", "When styling colors and fonts across a static page", "When defining custom XML tags for static text"], 0),
+          q(34, "A registration form inserts a student's name into a database. Which approach best protects the query from SQL injection?", ["Build SQL by joining raw input strings", "Use a prepared statement with bound parameters", "Hide the form field with CSS", "Convert the name to uppercase only"], 1),
+          q(35, "A user edits a product price. Which operation should the PHP application perform?", ["INSERT a second product row", "UPDATE the existing product using its primary key", "DROP the products table", "SELECT without changing data"], 1),
+          q(36, "A developer wants to show only active students and sort them by surname. Which query is most appropriate?", ["SELECT * FROM students ORDER BY surname WHERE status='active';", "SELECT * FROM students WHERE status='active' ORDER BY surname;", "UPDATE students SET status='active' ORDER BY surname;", "SELECT surname FROM students GROUP BY status;"], 1),
+          q(37, "A delete button should remove only the selected record. What is the most important condition in the DELETE query?", ["A WHERE clause using the selected record's unique ID", "An ORDER BY clause using the student's name", "A LIMIT clause without any condition", "A GROUP BY clause using every column"], 0),
+          q(38, "A database contains orders and customers in separate tables. Which design best connects each order to its customer?", ["Repeat all customer details in every order field", "Use a customer_id foreign key in the orders table", "Use CSS classes to connect the records", "Store the customer page URL as the primary key"], 1),
+          q(39, "A PHP page displays database content entered by users. Which combination is the safest general approach?", ["Prepared statements for database input and output escaping for HTML", "Disable validation and trust browser input", "Use GET for every database change", "Place database credentials in the HTML page"], 0),
+          q(40, "A query returns duplicate category names, but each category should appear once. Which keyword should be added?", ["UNIQUE", "DISTINCT", "SINGLE", "ONLY"], 1),
+          q(41, "A student record must not be saved when the email field is empty. Where should this rule be checked?", ["Only through a CSS selector", "On the server in PHP before running the INSERT", "Only in the browser address bar", "After the database row has already been inserted"], 1),
+          q(42, "A developer needs to show the number of products in each category. Which SQL feature is most suitable?", ["COUNT() with GROUP BY category", "DELETE() with ORDER BY category", "UPDATE() with WHERE category", "INSERT() with DISTINCT category"], 0),
+          q(43, "A product row is referenced by order details. What should be considered before deleting that product?", ["Whether related records and foreign-key rules permit the deletion", "Whether the product name uses capital letters", "Whether the browser is in fullscreen mode", "Whether the CSS file is cached"], 0)
+        ]
+      }
+    ];
+
+    // Use the requested examination question bank sizes: 20 and 27 items.
+    categories[0].questions = categories[0].questions.slice(0, 20);
+    categories[1].questions = categories[1].questions.slice(0, 27);
+
+    const colorClassMap = {
+      purple: { badge: "badge-purple", border: "border-purple", tile: "tile-purple" },
+      cyan: { badge: "badge-cyan", border: "border-cyan", tile: "tile-cyan" }
+    };
+
+    const REQ_REMEMBER = 12;
+    const REQ_SYNTH = 18;
+    const TOTAL_REQ_MC = REQ_REMEMBER + REQ_SYNTH; // 30
+    categories[0].requiredCount = REQ_REMEMBER;
+    categories[1].requiredCount = REQ_SYNTH;
+    const STORAGE_KEY = "php_sql_crud_final_exam_state_v2";
+
+    let studentInfo = {
+      dbId: null,
+      studentId: "",
+      fullName: "",
+      yearandsection: "",
+      sectionKey: "A",
+      summaryId: null,
+      isVerified: false
+    };
+    let answeredByCat = { 0: [], 1: [] };
+    let activeTask = null;
+    let timerInterval = null;
+    let timeRemaining = 60;
+    let codeChallengeDeadline = null;
+    let codeChallengeInterval = null;
+    let codeChallengeSubmitted = false;
+    let isLocked = false;
+    let violationCount = 0;
+    let hydraResultData = null;
+
+    function isQuestionnaireActive() {
+      return studentInfo.isVerified && !hydraResultData;
+    }
+
+    function showProctorWarning(msg) {
+      const toast = document.getElementById("proctorToast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => toast.classList.add("hidden"), 3500);
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (isQuestionnaireActive()) {
+        e.preventDefault();
+        violationCount++;
+        showProctorWarning("Right-click is disabled while the questionnaire is open.");
+      }
+    });
+
+    ["copy", "cut", "paste"].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (isQuestionnaireActive()) {
+          e.preventDefault();
+          violationCount++;
+          showProctorWarning("Copy/Paste is restricted while the questionnaire is open.");
+        }
+      });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (isQuestionnaireActive() && document.hidden) {
+        violationCount++;
+        showProctorWarning("Tab switching detected! Stay on the exam screen.");
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      if (isQuestionnaireActive() && !document.fullscreenElement) {
+        violationCount++;
+        showProctorWarning("Fullscreen is required while the questionnaire is open.");
+        enterFullscreenMode();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (activeTask && e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+
+    function getTotalAnsweredCount() {
+      return (answeredByCat[0]?.length || 0) + (answeredByCat[1]?.length || 0);
+    }
+
+    function saveQuizState() {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studentInfo,
+          answeredByCat,
+          activeTask,
+          timeRemaining,
+          codeChallengeDeadline,
+          violationCount,
+          hydraResultData
+        }));
+      } catch (e) {}
+    }
+
+    function restoreQuizState() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const saved = JSON.parse(raw);
+        if (!saved || !saved.studentInfo || !saved.studentInfo.isVerified || !saved.studentInfo.studentId) {
+          return false;
+        }
+
+        studentInfo = saved.studentInfo;
+        answeredByCat = saved.answeredByCat || { 0: [], 1: [] };
+        activeTask = saved.activeTask || null;
+        timeRemaining = typeof saved.timeRemaining === "number" ? saved.timeRemaining : 60;
+        codeChallengeDeadline = typeof saved.codeChallengeDeadline === "number" ? saved.codeChallengeDeadline : null;
+        violationCount = saved.violationCount || 0;
+        hydraResultData = saved.hydraResultData || null;
+
+        applySectionTheme(studentInfo.sectionKey);
+        document.getElementById("startScreen").classList.add("hidden");
+
+        if (hydraResultData) {
+          exitFullscreenMode();
+          revealFinalResults(false);
+          return true;
+        }
+
+        enterFullscreenMode();
+        populateStudentBanners();
+        updateHudProgress();
+        document.getElementById("hudContainer").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+
+        if (getTotalAnsweredCount() >= TOTAL_REQ_MC) {
+          document.getElementById("hydraScreen").classList.remove("hidden");
+          startCodeChallengeTimer(true);
+          return true;
+        }
+
+        document.getElementById("boardScreen").classList.remove("hidden");
+        renderGameBoard();
+
+        if (activeTask) {
+          openTaskModal(activeTask.catId, activeTask.qIndex, timeRemaining);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function logoutStudent() {
+      if (!studentInfo.isVerified) return;
+      const confirmed = window.confirm("Are you sure you want to log out? Your current examination progress saved in this browser will be cleared.");
+      if (!confirmed) return;
+
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      if (codeChallengeInterval) { clearInterval(codeChallengeInterval); codeChallengeInterval = null; }
+      if (activeTask && activeTask.timerId) clearInterval(activeTask.timerId);
+
+      try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      activeTask = null;
+      answeredByCat = { 0: [], 1: [] };
+      timeRemaining = 60;
+      codeChallengeDeadline = null;
+      codeChallengeSubmitted = false;
+      isLocked = false;
+      violationCount = 0;
+      hydraResultData = null;
+      studentInfo = {
+        dbId: null,
+        studentId: "",
+        fullName: "",
+        yearandsection: "",
+        sectionKey: "A",
+        summaryId: null,
+        isVerified: false
+      };
+
+      document.getElementById("questionModal")?.classList.add("hidden");
+      ["boardScreen", "hydraScreen", "resultScreen"].forEach(id => {
+        document.getElementById(id)?.classList.add("hidden");
+      });
+      document.getElementById("hudContainer")?.classList.add("hidden");
+      document.getElementById("logoutBtn")?.classList.add("hidden");
+      document.getElementById("headerSectionTag")?.classList.add("hidden");
+      document.getElementById("startScreen")?.classList.remove("hidden");
+      document.getElementById("startForm")?.reset();
+      document.getElementById("verifyErrorMsg")?.classList.add("hidden");
+      document.body.setAttribute("data-section", "A");
+      if (window.location.hash) history.replaceState(null, "", window.location.pathname + window.location.search);
+      exitFullscreenMode();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function populateStudentBanners() {
+      const cfg = SECTION_CONFIG[studentInfo.sectionKey] || SECTION_CONFIG["A"];
+      document.getElementById("hudName").textContent = studentInfo.fullName;
+      document.getElementById("hudSection").textContent = `ID: ${studentInfo.studentId} • ${cfg.label}`;
+      document.getElementById("bannerStudentId").textContent = studentInfo.studentId;
+      document.getElementById("bannerStudentName").textContent = studentInfo.fullName;
+    }
+
+    function renderCategoryOverview() {
+      const grid = document.getElementById("categoryPickerGrid");
+      grid.innerHTML = categories.map(cat => {
+        const style = colorClassMap[cat.color] || colorClassMap.purple;
+        return `
+          <div class="cat-card-btn selected" style="cursor:default;">
+            <div class="cat-card-top">
+              <span class="cat-icon">${cat.icon}</span>
+              <span class="diff-badge ${style.badge}">
+                ${cat.requiredCount} Required / ${cat.questions.length} Items
+              </span>
+            </div>
+            <div>
+              <div class="cat-card-title-row">
+                <span>${cat.name}</span>
+              </div>
+              <p class="cat-card-desc">${cat.desc}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("inputSection").addEventListener("change", (e) => {
+      if (e.target.value && SECTION_CONFIG[e.target.value]) {
+        applySectionTheme(e.target.value);
+      }
+    });
+
+    document.getElementById("startForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const studentId = document.getElementById("inputStudentId").value.trim();
+      const sectionKey = document.getElementById("inputSection").value;
+      const fullName = document.getElementById("inputFullName").value.trim();
+      const errEl = document.getElementById("verifyErrorMsg");
+      const btn = document.getElementById("verifySubmitBtn");
+
+      if (!studentId || !sectionKey || !fullName) {
+        errEl.textContent = "Please fill in Student ID Number, Section, and Full Name.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying in database...";
+      errEl.classList.add("hidden");
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "verify_student",
+            exam_id: EXAM_ID,
+            student_id: studentId,
+            fullname: fullName,
+            section: sectionKey
+          })
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          errEl.textContent = data.message || "Verification failed.";
+          errEl.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = "Verify & Start Examination (Fullscreen) →";
+          return;
+        }
+
+        studentInfo = {
+          dbId: data.student.db_id,
+          studentId: data.student.student_id,
+          fullName: data.student.fullname,
+          yearandsection: data.student.yearandsection,
+          sectionKey,
+          summaryId: data.student.summary_id,
+          isVerified: true
+        };
+        answeredByCat = { 0: [], 1: [] };
+        activeTask = null;
+        violationCount = 0;
+        hydraResultData = null;
+
+        enterFullscreenMode();
+        applySectionTheme(sectionKey);
+        populateStudentBanners();
+        updateHudProgress();
+
+        document.getElementById("hudContainer").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("resultScreen").classList.add("hidden");
+        document.getElementById("boardScreen").classList.remove("hidden");
+
+        renderGameBoard();
+        saveQuizState();
+      } catch (err) {
+        errEl.textContent = "Unable to connect to verification server. Check api.php hosting.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Start Examination (Fullscreen) →";
+      }
+    });
+
+    function updateHudProgress() {
+      const count = getTotalAnsweredCount();
+      document.getElementById("hudProgress").textContent = `${count} / ${TOTAL_REQ_MC}`;
+      document.getElementById("remainingCount").textContent = `${Math.max(0, TOTAL_REQ_MC - count)} Items`;
+    }
+
+    function renderGameBoard() {
+      if (!studentInfo.isVerified) {
+        document.getElementById("boardScreen").classList.add("hidden");
+        document.getElementById("startScreen").classList.remove("hidden");
+        return;
+      }
+
+      const boardGrid = document.getElementById("categoriesBoardGrid");
+      const hasActiveQuestion = Boolean(activeTask);
+
+      boardGrid.innerHTML = categories.map(cat => {
+        const style = colorClassMap[cat.color] || colorClassMap.purple;
+        const doneList = answeredByCat[cat.id] || [];
+        const quotaMet = doneList.length >= cat.requiredCount;
+
+        const tilesHtml = cat.questions.map((item, qIdx) => {
+          const isAnswered = doneList.some(entry => entry.qIndex === qIdx);
+          const isCurrent = activeTask && activeTask.catId === cat.id && activeTask.qIndex === qIdx;
+          const isDisabled = isAnswered || quotaMet || hasActiveQuestion;
+
+          let statusLabel = "Open";
+          if (isAnswered) statusLabel = "&check; Done";
+          else if (isCurrent) statusLabel = "Locked";
+          else if (quotaMet) statusLabel = "Quota Met";
+
+          return `
+            <button
+              type="button"
+              ${isDisabled ? "disabled" : ""}
+              onclick="openTaskModal(${cat.id}, ${qIdx})"
+              class="tile-btn ${style.tile}"
+            >
+              <span class="tile-left">
+                <span class="tile-num">${item.itemNumber}</span>
+                <span class="tile-label">Item #${item.itemNumber}</span>
+              </span>
+              <span class="tile-status">${statusLabel}</span>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="cat-column ${style.border}">
+            <div class="col-header">
+              <div class="col-header-top">
+                <span class="col-icon">${cat.icon}</span>
+                <span class="diff-badge ${style.badge}">
+                  ${doneList.length}/${cat.requiredCount} Required &bull; ${cat.time}s
+                </span>
+              </div>
+              <h3 class="col-title">${cat.name}</h3>
+              <p class="col-desc">${cat.desc}</p>
+            </div>
+            <div class="tiles-stack">${tilesHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openTaskModal(catId, qIndex, customSeconds = null) {
+      if (!studentInfo.isVerified || getTotalAnsweredCount() >= TOTAL_REQ_MC) return;
+      const cat = categories.find(c => c.id === catId);
+      if (!cat) return;
+
+      const doneList = answeredByCat[catId] || [];
+      if (doneList.length >= cat.requiredCount) return;
+      if (doneList.some(entry => entry.qIndex === qIndex)) return;
+      if (activeTask && (activeTask.catId !== catId || activeTask.qIndex !== qIndex) && customSeconds === null) return;
+
+      const item = cat.questions[qIndex];
+      activeTask = { catId, qIndex };
+      isLocked = false;
+
+      renderGameBoard();
+
+      document.getElementById("modalCatIcon").textContent = cat.icon;
+      document.getElementById("modalCatName").textContent = cat.name;
+      document.getElementById("modalTaskNum").textContent = `Item #${item.itemNumber}`;
+      document.getElementById("modalQuestionText").innerHTML = item.question;
+      document.getElementById("modalItemCounter").textContent = getTotalAnsweredCount();
+      document.getElementById("modalItemTotal").textContent = TOTAL_REQ_MC;
+
+      const codeWrapper = document.getElementById("modalCodeWrapper");
+      const codeBlock = document.getElementById("modalCodeBlock");
+      if (item.code && item.code.trim() !== "") {
+        codeBlock.textContent = item.code;
+        codeWrapper.classList.remove("hidden");
+      } else {
+        codeBlock.textContent = "";
+        codeWrapper.classList.add("hidden");
+      }
+
+      const letters = ["a", "b", "c", "d"];
+      document.getElementById("modalChoicesGrid").innerHTML = item.choices.map((choiceHtml, idx) => `
+        <button type="button" onclick="recordUserChoice(${idx})" class="choice-btn">
+          <span class="choice-letter">${letters[idx]}</span>
+          <span style="word-break:break-word;">${choiceHtml}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("questionModal").classList.remove("hidden");
+      startTaskTimer(customSeconds !== null ? customSeconds : cat.time);
+      saveQuizState();
+    }
+
+    function startTaskTimer(seconds) {
+      clearInterval(timerInterval);
+      timeRemaining = seconds;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        saveQuizState();
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          recordUserChoice(-1);
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const timerEl = document.getElementById("modalTimerText");
+      timerEl.textContent = `${Math.max(0, timeRemaining)}s`;
+      timerEl.classList.toggle("urgent", timeRemaining <= 5);
+    }
+
+    function recordUserChoice(selectedIndex) {
+      if (isLocked || !activeTask) return;
+      isLocked = true;
+      clearInterval(timerInterval);
+
+      const { catId, qIndex } = activeTask;
+      const cat = categories.find(c => c.id === catId);
+      const item = cat.questions[qIndex];
+      const isCorrect = selectedIndex === item.answer;
+
+      answeredByCat[catId].push({
+        qIndex,
+        itemNumber: item.itemNumber,
+        categoryName: cat.name,
+        categoryIcon: cat.icon,
+        question: item.question,
+        code: item.code,
+        choices: item.choices,
+        selectedIndex,
+        correctIndex: item.answer,
+        isCorrect
+      });
+
+      activeTask = null;
+      document.getElementById("questionModal").classList.add("hidden");
+
+      updateHudProgress();
+      saveQuizState();
+
+      if (getTotalAnsweredCount() >= TOTAL_REQ_MC) {
+        document.getElementById("boardScreen").classList.add("hidden");
+        document.getElementById("hudContainer").classList.add("hidden");
+        document.getElementById("hydraScreen").classList.remove("hidden");
+        startCodeChallengeTimer();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        renderGameBoard();
+      }
+    }
+
+    function startCodeChallengeTimer(resume = false) {
+      clearInterval(codeChallengeInterval);
+      if (!codeChallengeDeadline || !resume) {
+        codeChallengeDeadline = Date.now() + (30 * 60 * 1000);
+      }
+      codeChallengeSubmitted = false;
+      updateCodeChallengeTimer();
+      if (codeChallengeDeadline > Date.now() && !codeChallengeSubmitted) {
+        codeChallengeInterval = setInterval(() => {
+          updateCodeChallengeTimer();
+        }, 1000);
+      }
+      saveQuizState();
+    }
+
+    function updateCodeChallengeTimer() {
+      const remainingMs = Math.max(0, (codeChallengeDeadline || Date.now()) - Date.now());
+      const totalSeconds = Math.ceil(remainingMs / 1000);
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      const timerEl = document.getElementById("hydraTimerText");
+      if (timerEl) {
+        timerEl.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+        timerEl.classList.toggle("urgent", totalSeconds <= 60);
+      }
+      if (remainingMs <= 0) {
+        clearInterval(codeChallengeInterval);
+        submitCodeHydra(true);
+      }
+    }
+
+    async function submitCodeHydra(timeExpired = false) {
+      if (codeChallengeSubmitted || hydraResultData) return;
+      const userCode = document.getElementById("hydraCodeInput").value.trim();
+      const errEl = document.getElementById("hydraErrorMsg");
+
+      if (!userCode && !timeExpired) {
+        errEl.classList.remove("hidden");
+        return;
+      }
+      codeChallengeSubmitted = true;
+      clearInterval(codeChallengeInterval);
+      errEl.classList.add("hidden");
+
+      let pts = 0;
+      const criteria = [];
+
+      const hasPhpFunc = /\bfunction\s+adjustFanSpeed\s*\(/.test(userCode);
+      const hasPhpTag = /<\?php/.test(userCode);
+      if (hasPhpFunc && hasPhpTag) {
+        pts += 5;
+        criteria.push({ name: "PHP Function Definition", score: 5, note: "Defines adjustFanSpeed() correctly with valid PHP syntax and a clear return flow." });
+      } else if (hasPhpFunc) {
+        pts += 4;
+        criteria.push({ name: "PHP Function Definition", score: 4, note: "Defines adjustFanSpeed() with minor PHP structure issues." });
+      } else if (/\bfunction\s+[a-zA-Z_]\w*\s*\(/.test(userCode)) {
+        pts += 2;
+        criteria.push({ name: "PHP Function Definition", score: 2, note: "A function is present, but it is not named adjustFanSpeed()." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "PHP Function Definition", score: 1, note: "Missing adjustFanSpeed() or severe syntax issues." });
+      }
+
+      const readsInput = /\$_POST\s*\[\s*['\"]roomTemp['\"]\s*\]/.test(userCode);
+      const castsNumeric = /\(\s*(float|int|double)\s*\)|\b(floatval|intval)\s*\(/.test(userCode);
+      if (readsInput && castsNumeric) {
+        pts += 5;
+        criteria.push({ name: "Input Retrieval & Type Conversion", score: 5, note: "Safely retrieves roomTemp from POST and converts it to float/int." });
+      } else if (readsInput || castsNumeric) {
+        pts += 3;
+        criteria.push({ name: "Input Retrieval & Type Conversion", score: 3, note: "Input retrieval or numeric conversion is only partially implemented." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "Input Retrieval & Type Conversion", score: 1, note: "Does not retrieve roomTemp from POST or convert it to a numeric type." });
+      }
+
+      const hasLower = /<\s*20|20\s*>/.test(userCode) && /Fan Off/i.test(userCode);
+      const hasUpper = />\s*30|30\s*</.test(userCode) && /High Speed/i.test(userCode);
+      const usesElseIf = /\belseif\b|\belse\s+if\b/i.test(userCode);
+      if (hasLower && hasUpper && usesElseIf) {
+        pts += 5;
+        criteria.push({ name: "Lower & Upper Bound Logic", score: 5, note: "Correctly checks < 20 and > 30 using comparison operators and elseif." });
+      } else if (hasLower && hasUpper) {
+        pts += 4;
+        criteria.push({ name: "Lower & Upper Bound Logic", score: 4, note: "Both outer temperature limits are checked, with a minor conditional-structure issue." });
+      } else if (hasLower || hasUpper) {
+        pts += 3;
+        criteria.push({ name: "Lower & Upper Bound Logic", score: 3, note: "Only one of the lower or upper temperature limits is correctly covered." });
+      } else if (/20/.test(userCode) || /30/.test(userCode)) {
+        pts += 2;
+        criteria.push({ name: "Lower & Upper Bound Logic", score: 2, note: "Temperature limits are mentioned, but the comparisons or output labels are inaccurate." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "Lower & Upper Bound Logic", score: 1, note: "Missing or incorrect lower and upper temperature checks." });
+      }
+
+      const hasLogicalAnd = /&&/.test(userCode);
+      const hasInclusiveRange = />=\s*20/.test(userCode) && /<=\s*30/.test(userCode);
+      const hasLowSpeed = /Low Speed/i.test(userCode);
+      if (hasLogicalAnd && hasInclusiveRange && hasLowSpeed) {
+        pts += 5;
+        criteria.push({ name: "Inclusive Range & Logical &&", score: 5, note: "Correctly checks >= 20 && <= 30 for Low Speed." });
+      } else if (hasInclusiveRange && hasLowSpeed) {
+        pts += 4;
+        criteria.push({ name: "Inclusive Range & Logical &&", score: 4, note: "Correct inclusive range and output, with a minor logical-operator issue." });
+      } else if (hasLowSpeed && (/20/.test(userCode) && /30/.test(userCode))) {
+        pts += 3;
+        criteria.push({ name: "Inclusive Range & Logical &&", score: 3, note: "Attempts the 20–30 range but omits && or an inclusive endpoint." });
+      } else if (hasLowSpeed || hasLogicalAnd) {
+        pts += 2;
+        criteria.push({ name: "Inclusive Range & Logical &&", score: 2, note: "Only part of the inclusive range condition is present." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "Inclusive Range & Logical &&", score: 1, note: "Fails to implement the inclusive 20–30 range." });
+      }
+
+      const hasFanSpeed = /id\s*=\s*['\"]fanSpeed['\"]/.test(userCode);
+      const hasEscaping = /htmlspecialchars\s*\(/.test(userCode);
+      if (hasFanSpeed && hasEscaping) {
+        pts += 5;
+        criteria.push({ name: "HTML Output & Escaping", score: 5, note: "Displays the result inside <p id=\"fanSpeed\"> using htmlspecialchars()." });
+      } else if (hasFanSpeed || hasEscaping) {
+        pts += 3;
+        criteria.push({ name: "HTML Output & Escaping", score: 3, note: "Includes either the fanSpeed output element or htmlspecialchars(), but not both." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "HTML Output & Escaping", score: 1, note: "Missing dynamic fanSpeed output or HTML escaping." });
+      }
+
+      const hasIsset = /\bisset\s*\(/.test(userCode);
+      const hasNumericValidation = /\bis_numeric\s*\(/.test(userCode);
+      const hasBalanced = hasBalancedSyntax(userCode);
+      if (hasIsset && hasNumericValidation && hasBalanced) {
+        pts += 5;
+        criteria.push({ name: "Validation & Code Cleanliness", score: 5, note: "Handles missing, empty, and non-numeric input with isset()/is_numeric() and clean syntax." });
+      } else if ((hasIsset || hasNumericValidation) && hasBalanced) {
+        pts += 4;
+        criteria.push({ name: "Validation & Code Cleanliness", score: 4, note: "Handles most invalid input with generally clean syntax." });
+      } else if (hasBalanced) {
+        pts += 3;
+        criteria.push({ name: "Validation & Code Cleanliness", score: 3, note: "Code structure is balanced, but validation is basic or incomplete." });
+      } else if (hasIsset || hasNumericValidation) {
+        pts += 2;
+        criteria.push({ name: "Validation & Code Cleanliness", score: 2, note: "Some validation is present, but the code has major structural issues." });
+      } else {
+        pts += 1;
+        criteria.push({ name: "Validation & Code Cleanliness", score: 1, note: "No meaningful input validation or clean syntax handling." });
+      }
+
+      const finalHydraPts = (timeExpired && !userCode) ? 0 : Math.min(30, Math.max(0, pts));
+      const allAnswered = [...(answeredByCat[0] || []), ...(answeredByCat[1] || [])];
+      const mcScore = allAnswered.filter(r => r.isCorrect).length;
+      const totalScore = mcScore + finalHydraPts;
+
+      let submittedAt = new Date().toLocaleString();
+      if (studentInfo.dbId) {
+        try {
+          const resp = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "submit_exam",
+              exam_id: EXAM_ID,
+              student_db_id: studentInfo.dbId,
+              mc_score: mcScore,
+              code_score: finalHydraPts,
+              violation_count: violationCount
+            })
+          });
+          const resJson = await resp.json();
+          if (resJson.ok && resJson.submitted_at) {
+            submittedAt = resJson.submitted_at;
+          }
+        } catch (err) {}
+      }
+
+      hydraResultData = {
+        userCode: userCode || (timeExpired ? "No code submitted before the time limit." : userCode),
+        pts: finalHydraPts,
+        max: 30,
+        mcScore,
+        totalScore,
+        submittedAt,
+        criteria,
+        referenceSolution: `<?php
+function adjustFanSpeed(): string {
+  if (!isset($_POST["roomTemp"]) || $_POST["roomTemp"] === "" || !is_numeric($_POST["roomTemp"])) {
+    return "Invalid Input";
+  }
+
+  $temp = (float) $_POST["roomTemp"];
+
+  if ($temp < 20) {
+    return "Fan Off";
+  } elseif ($temp >= 20 && $temp <= 30) {
+    return "Low Speed";
+  } else {
+    return "High Speed";
+  }
+}
+
+$speedText = adjustFanSpeed();
+?>
+<p id="fanSpeed">
+    <?php echo htmlspecialchars($speedText); ?>
+</p>`
+      };
+
+      saveQuizState();
+      exitFullscreenMode();
+      revealFinalResults(true);
+    }
+
+    function hasBalancedSyntax(str) {
+      const stack = [];
+      const pairs = { ")": "(", "]": "[", "}": "{" };
+      let inSingle = false, inDouble = false;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (str[i - 1] === "\\") continue;
+        if (ch === "'" && !inDouble) inSingle = !inSingle;
+        else if (ch === '"' && !inSingle) inDouble = !inDouble;
+        if (inSingle || inDouble) continue;
+        if (ch === "(" || ch === "[" || ch === "{") stack.push(ch);
+        else if (ch === ")" || ch === "]" || ch === "}") {
+          if (stack.pop() !== pairs[ch]) return false;
+        }
+      }
+      return !inSingle && !inDouble && stack.length === 0;
+    }
+
+    function revealFinalResults(shouldScroll = true) {
+      exitFullscreenMode();
+      document.getElementById("hydraScreen").classList.add("hidden");
+      document.getElementById("resultScreen").classList.remove("hidden");
+
+      const allAnswered = [...(answeredByCat[0] || []), ...(answeredByCat[1] || [])];
+      const mcScore = hydraResultData.mcScore ?? allAnswered.filter(r => r.isCorrect).length;
+      const hydraScore = hydraResultData.pts;
+      const totalScore = hydraResultData.totalScore ?? (mcScore + hydraScore);
+
+      document.getElementById("resFullName").textContent = studentInfo.fullName;
+      document.getElementById("resStudentId").textContent = studentInfo.studentId;
+      document.getElementById("resYearSection").textContent = studentInfo.yearandsection;
+      document.getElementById("resSubmittedAt").textContent = hydraResultData.submittedAt || new Date().toLocaleString();
+      document.getElementById("resMcScore").textContent = `${mcScore}/${TOTAL_REQ_MC}`;
+      document.getElementById("resHydraScore").textContent = `${hydraScore}/30`;
+      document.getElementById("resTotalScore").textContent = `${totalScore}/60`;
+
+      const hData = hydraResultData;
+      const pillClass = hData.pts >= 24 ? "pass" : hData.pts >= 15 ? "warn" : "fail";
+
+      document.getElementById("resHydraBreakdown").innerHTML = `
+        <div class="review-card">
+          <div class="review-top">
+            <span style="font-weight:800; color:#ffffff; font-size:14px;">PHP Code Challenge: adjustFanSpeed() Evaluation</span>
+            <span class="status-pill ${pillClass}">${hData.pts} / ${hData.max} pts</span>
+          </div>
+          <div style="margin-bottom:12px;">
+            <span class="ans-box-label">Your Submitted PHP Code</span>
+            <div class="code-box" style="margin-top:4px;">
+              <pre>${escapeHtml(hData.userCode)}</pre>
+            </div>
+          </div>
+          <div style="margin-bottom:12px; font-size:12px; color:#cbd5e1;">
+            <span class="ans-box-label">Rubric Breakdown:</span>
+            ${hData.criteria.map(c => `<div style="margin-top:4px;">&bull; <strong>${c.name}</strong> (${c.score}/5 pts): ${c.note}</div>`).join("")}
+          </div>
+          <div>
+            <span class="ans-box-label text-emerald">Reference Solution</span>
+            <div class="code-box" style="margin-top:4px; border-color:rgba(16, 185, 129, 0.25);">
+              <pre style="color:var(--emerald-light);">${escapeHtml(hData.referenceSolution)}</pre>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const letters = ["a", "b", "c", "d"];
+      document.getElementById("resMcBreakdown").innerHTML = allAnswered.map((rec, idx) => {
+        const userChoiceLabel = rec.selectedIndex >= 0
+          ? `${letters[rec.selectedIndex]}. ${rec.choices[rec.selectedIndex]}`
+          : "No answer (Time expired)";
+        const correctChoiceLabel = `${letters[rec.correctIndex]}. ${rec.choices[rec.correctIndex]}`;
+
+        return `
+          <div class="review-card ${rec.isCorrect ? "correct" : "incorrect"}">
+            <div class="review-top">
+              <span style="font-size:12px; font-weight:700; color:var(--text-muted);">
+                Answered #${idx + 1} &bull; ${rec.categoryIcon} ${rec.categoryName} (Item #${rec.itemNumber})
+              </span>
+              <span class="status-pill ${rec.isCorrect ? "pass" : "fail"}">
+                ${rec.isCorrect ? "&check; Correct (1 pt)" : "&cross; Incorrect (0 pt)"}
+              </span>
+            </div>
+            <p style="font-size:14px; font-weight:600; color:#ffffff; margin-bottom:8px;">${rec.question}</p>
+            ${rec.code ? `<div class="modal-code-box" style="padding:10px 12px;"><pre style="font-size:12px;">${escapeHtml(rec.code)}</pre></div>` : ""}
+            <div class="review-answers-grid">
+              <div class="ans-box">
+                <span class="ans-box-label">Your Answer</span>
+                <span class="${rec.isCorrect ? "text-emerald" : "text-rose"}" style="font-weight:600;">${userChoiceLabel}</span>
+              </div>
+              <div class="ans-box">
+                <span class="ans-box-label">Correct Answer</span>
+                <span class="text-emerald" style="font-weight:700;">${correctChoiceLabel}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function downloadResultReport() {
+      const allAnswered = [...(answeredByCat[0] || []), ...(answeredByCat[1] || [])];
+      const mcScore = hydraResultData?.mcScore ?? allAnswered.filter(r => r.isCorrect).length;
+      const codeScore = hydraResultData?.pts ?? 0;
+      const totalScore = hydraResultData?.totalScore ?? (mcScore + codeScore);
+      const dateTime = hydraResultData?.submittedAt || new Date().toLocaleString();
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 880;
+      canvas.height = 1100;
+      const ctx = canvas.getContext("2d");
+      const purple = getComputedStyle(document.body).getPropertyValue("--section-primary").trim() || "#9333EA";
+
+      // Background and score-card frame
+      ctx.fillStyle = "#f7f6fb";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, 55, 35, 770, 1030, 34, true, false);
+      ctx.fillStyle = purple;
+      roundRect(ctx, 55, 35, 770, 18, 9, true, false);
+
+      // Simple student-at-laptop illustration
+      ctx.fillStyle = "#292929";
+      ctx.beginPath(); ctx.arc(440, 175, 65, Math.PI, 0); ctx.lineTo(505, 210); ctx.lineTo(375, 210); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f5c7ae";
+      ctx.beginPath(); ctx.arc(440, 177, 49, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#292929";
+      ctx.beginPath(); ctx.arc(420, 170, 6, 0, Math.PI * 2); ctx.arc(460, 170, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#b96d60"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(440, 190, 13, 0.15, Math.PI - 0.15); ctx.stroke();
+      ctx.fillStyle = purple; roundRect(ctx, 400, 225, 80, 25, 12, true, false);
+      ctx.fillStyle = "#333333"; roundRect(ctx, 365, 245, 150, 88, 8, true, false);
+      ctx.fillStyle = "#8b5cf6"; ctx.beginPath(); ctx.arc(440, 285, 7, 0, Math.PI * 2); ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = purple;
+      ctx.font = "800 58px Arial, sans-serif";
+      ctx.fillText("PHP & SQL CRUD", 440, 430);
+      ctx.fillStyle = "#687080";
+      ctx.font = "600 32px Arial, sans-serif";
+      ctx.fillText("FINAL EXAMINATION", 440, 480);
+      ctx.font = "600 27px Arial, sans-serif";
+      ctx.fillText("RAW SCORE", 440, 570);
+      ctx.fillStyle = purple;
+      ctx.font = "800 112px Arial, sans-serif";
+      ctx.fillText(String(totalScore), 405, 690);
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "500 76px Arial, sans-serif";
+      ctx.fillText("/ 60", 555, 690);
+      ctx.fillStyle = "#687080";
+      ctx.font = "700 24px Arial, sans-serif";
+      ctx.fillText(String(dateTime).toUpperCase(), 440, 755);
+
+      // Student details
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, 95, 810, 690, 105, 22, true, false);
+      roundRect(ctx, 95, 935, 690, 90, 22, true, false);
+      ctx.fillStyle = "#737780"; ctx.font = "600 23px Arial, sans-serif";
+      ctx.fillText("FULL NAME", 130, 850);
+      ctx.fillText("YEAR & SECTION", 130, 975);
+      ctx.fillStyle = purple; ctx.font = "800 30px Arial, sans-serif";
+      fitCanvasText(ctx, String(studentInfo.fullName || "STUDENT").toUpperCase(), 130, 890, 610, 30);
+      fitCanvasText(ctx, String(studentInfo.yearandsection || "—").toUpperCase(), 130, 1010, 610, 30);
+
+      const safeName = String(studentInfo.fullName || "student").replace(/[^a-zA-Z0-9_-]+/g, "_");
+      canvas.toBlob(blob => {
+        if (!blob) { alert("Unable to generate the score card image. Please try again."); return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Final_Examination_ScoreCard_${safeName}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, "image/png");
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + width, y, x + width, y + height, radius);
+      ctx.arcTo(x + width, y + height, x, y + height, radius);
+      ctx.arcTo(x, y + height, x, y, radius);
+      ctx.arcTo(x, y, x + width, y, radius);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function fitCanvasText(ctx, text, x, y, maxWidth, fontSize) {
+      let size = fontSize;
+      ctx.font = `800 ${size}px Arial, sans-serif`;
+      while (ctx.measureText(text).width > maxWidth && size > 16) {
+        size -= 1;
+        ctx.font = `800 ${size}px Arial, sans-serif`;
+      }
+      ctx.fillText(text, x, y);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    renderCategoryOverview();
+    restoreQuizState();
+  </script>
+</body>
+
+</html>

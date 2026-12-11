@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Portal &bull; PHP &amp; SQL CRUD Examination Report</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- SheetJS for native .xlsx Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --teacher-primary: #6366F1;
+      --teacher-primary-soft: rgba(99, 102, 241, 0.16);
+      --teacher-border: rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-logo,
+    .primary-btn {
+      background: var(--teacher-primary) !important;
+      border-color: var(--teacher-primary) !important;
+      color: #ffffff !important;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-left: auto;
+    }
+
+    .teacher-badge {
+      background: var(--teacher-primary-soft);
+      border: 1px solid var(--teacher-border);
+      color: #c7d2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 10px;
+      padding: 9px 14px;
+      background: #7f1d1d;
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover {
+      background: #991b1b;
+    }
+
+    /* Summary KPI Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      flex: 1;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 155px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #94a3b8;
+      letter-spacing: 0.04em;
+    }
+
+    .control-input {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .excel-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: #059669;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .excel-btn:hover {
+      background: #047857;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .report-table th {
+      background: rgba(30, 41, 59, 0.95);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .report-table th:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .report-table tbody tr:hover {
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .sec-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .sex-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .sex-m {
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+
+    .sex-f {
+      background: rgba(236, 72, 153, 0.18);
+      color: #f9a8d4;
+    }
+
+    .sex-o {
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-submitted {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-progress {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .remark-pass {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .remark-fail {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .remark-progress {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">&lt;/&gt;</div>
+        <div>
+          <span class="brand-subtitle">Web Systems and Technology &bull; Instructor View</span>
+          <h1 class="brand-title">Examination Analytics &amp; Records</h1>
+        </div>
+      </div>
+
+      <div id="teacherHeaderActions" class="header-actions hidden">
+        <span id="teacherNameBadge" class="teacher-badge">Instructor</span>
+        <button type="button" class="logout-btn" onclick="teacherLogout()">Log Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrapper">
+
+    <!-- ==================== 1. TEACHER LOGIN SCREEN ==================== -->
+    <section id="teacherLoginScreen" class="start-wrapper animate-pop">
+      <div class="card" style="max-width: 480px; margin: 0 auto;">
+        <div class="pill-badge">
+          <span>Faculty Access</span>
+          <span>&bull;</span>
+          <span>Authentication Required</span>
+        </div>
+
+        <h2 class="page-heading">Teacher Portal Sign In</h2>
+        <p class="page-desc">
+          Sign in with your instructor credentials to view student exam records, score distributions, and download section reports. Passing score: <strong>30&ndash;60</strong>.
+        </p>
+
+        <form id="teacherLoginForm">
+          <div style="margin-bottom: 14px;">
+            <label for="teacherUsername" class="form-label">Username or Faculty ID <span class="req-star">*</span></label>
+            <input type="text" id="teacherUsername" required placeholder="e.g., INST-1002 or teacher@omsu.edu.ph" class="text-input" />
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="teacherPassword" class="form-label">Password <span class="req-star">*</span></label>
+            <input type="password" id="teacherPassword" required placeholder="••••••••" class="text-input" />
+          </div>
+
+          <p id="teacherLoginError" class="error-msg hidden" style="margin-bottom: 12px;"></p>
+
+          <button type="submit" id="teacherLoginBtn" class="primary-btn" style="width: 100%;">
+            Sign In to Dashboard &rarr;
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 2. TEACHER DASHBOARD SCREEN ==================== -->
+    <section id="teacherDashboardScreen" class="hidden animate-pop">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+          <div>
+            <span class="stage-tag">PHP &amp; SQL CRUD &bull; Final Examination</span>
+            <h2 class="board-title" style="margin-top:4px;">Student Scores &amp; Exam Summary</h2>
+          </div>
+          <button type="button" class="control-input" style="cursor:pointer; font-weight:700;" onclick="loadExamRecords()">
+            &#8635; Refresh Data
+          </button>
+        </div>
+
+        <!-- EXAM SUMMARY KPI CARDS -->
+        <div class="summary-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Exam Takers</span>
+            <span id="kpiTotalTakers" class="kpi-val">0</span>
+            <span id="kpiGenderSplit" class="kpi-sub">Male: 0 &bull; Female: 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Average Total Score</span>
+            <span id="kpiAvgScore" class="kpi-val" style="color:#a5b4fc;">0.0 / 60</span>
+            <span id="kpiAvgBreakdown" class="kpi-sub">MC: 0.0/30 &bull; SQL: 0.0/30</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Highest / Lowest</span>
+            <span id="kpiHighLow" class="kpi-val" style="color:#34d399;">0 / 0</span>
+            <span class="kpi-sub">Out of 60 maximum points</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Passing Rate (30&ndash;60)</span>
+            <span id="kpiPassRate" class="kpi-val" style="color:#fbbf24;">0%</span>
+            <span id="kpiPassCount" class="kpi-sub">0 Passed &bull; 0 Failed</span>
+          </div>
+        </div>
+
+        <!-- FILTER, SORT & EXCEL DOWNLOAD CONTROLS -->
+        <div class="controls-bar">
+          <div class="controls-left">
+            <div class="control-group">
+              <label for="filterSection" class="control-label">Filter by Section</label>
+              <select id="filterSection" class="control-input" onchange="applyFiltersAndSort()">
+                <option value="ALL">All Sections</option>
+                <option value="A">Section A (MB BSIT 1-A)</option>
+                <option value="B">Section B (MB BSIT 1-B)</option>
+                <option value="C">Section C (MB BSIT 1-C)</option>
+                <option value="D">Section D (MB BSIT 1-D)</option>
+                <option value="E">Section E (MB BSIT 1-E)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="filterSex" class="control-label">Filter by Sex</label>
+              <select id="filterSex" class="control-input" onchange="applyFiltersAndSort()">
+                <option value="ALL">All Sexes</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="filterStatus" class="control-label">Filter by Status</label>
+              <select id="filterStatus" class="control-input" onchange="applyFiltersAndSort()">
+                <option value="ALL">All Statuses</option>
+                <option value="PASSED">Passed (30&ndash;60)</option>
+                <option value="FAILED">Failed (&lt; 30)</option>
+                <option value="IN_PROGRESS">In Progress</option>
+                <option value="submitted">Attempt: Submitted</option>
+                <option value="in_progress">Attempt: In Progress</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="sortBy" class="control-label">Sort Records By</label>
+              <select id="sortBy" class="control-input" onchange="applyFiltersAndSort()">
+                <option value="lastname_asc">Last Name (A &rarr; Z)</option>
+                <option value="lastname_desc">Last Name (Z &rarr; A)</option>
+                <option value="score_desc">Total Score (Highest &rarr; Lowest)</option>
+                <option value="score_asc">Total Score (Lowest &rarr; Highest)</option>
+                <option value="sex_asc">Sex (Female &rarr; Male)</option>
+                <option value="sex_desc">Sex (Male &rarr; Female)</option>
+              </select>
+            </div>
+
+            <div class="control-group" style="min-width: 190px;">
+              <label for="searchStudent" class="control-label">Search Student</label>
+              <input type="text" id="searchStudent" class="control-input" placeholder="ID or Name..." oninput="applyFiltersAndSort()" />
+            </div>
+          </div>
+
+          <button type="button" class="excel-btn" onclick="exportToExcel()">
+            &#128202; Download Excel Report (.xlsx)
+          </button>
+        </div>
+
+        <!-- STUDENT RECORDS TABLE -->
+        <div class="table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student ID</th>
+                <th onclick="toggleSort('lastname')">Last Name &#8597;</th>
+                <th>First &amp; Middle Name</th>
+                <th onclick="toggleSort('sex')">Sex &#8597;</th>
+                <th>Section</th>
+                <th>MC (30)</th>
+                <th>SQL Code (30)</th>
+                <th onclick="toggleSort('score')">Total (60) &#8597;</th>
+                <th>Status</th>
+                <th>Remarks (30&ndash;60)</th>
+                <th>Warnings</th>
+                <th>Submitted At</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody">
+              <tr>
+                <td colspan="13" style="text-align:center; padding:24px; color:#94a3b8;">Loading examination records...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    PHP &amp; SQL CRUD - Final Examination &bull; Teacher Reporting Portal
+  </footer>
+
+  <script>
+    const API_URL = "api.php";
+    const EXAM_ID = 1;
+    const PASSING_MIN = 30;
+    const MAX_SCORE = 60;
+    const TEACHER_SESSION_KEY = "php_sql_crud_teacher_session_v1";
+
+    let allRecords = [];
+    let filteredRecords = [];
+
+    function extractLastName(fullName) {
+      const clean = String(fullName || "").trim();
+      if (!clean) return "";
+      if (clean.includes(",")) {
+        return clean.split(",")[0].trim();
+      }
+      const parts = clean.split(/\s+/);
+      return parts[parts.length - 1];
+    }
+
+    function extractGivenNames(fullName) {
+      const clean = String(fullName || "").trim();
+      if (!clean) return "";
+      if (clean.includes(",")) {
+        return clean.split(",").slice(1).join(",").trim();
+      }
+      const parts = clean.split(/\s+/);
+      return parts.length > 1 ? parts.slice(0, -1).join(" ") : "";
+    }
+
+    function normalizeSectionCode(secStr) {
+      const s = String(secStr || "").toUpperCase().trim();
+      if (s === "A" || s.endsWith("-A") || s.endsWith(" A")) return "A";
+      if (s === "B" || s.endsWith("-B") || s.endsWith(" B")) return "B";
+      if (s === "C" || s.endsWith("-C") || s.endsWith(" C")) return "C";
+      if (s === "D" || s.endsWith("-D") || s.endsWith(" D")) return "D";
+      if (s === "E" || s.endsWith("-E") || s.endsWith(" E")) return "E";
+      return s;
+    }
+
+    function normalizeSex(sexStr) {
+      const s = String(sexStr || "").trim().toUpperCase();
+      if (s === "M" || s === "MALE") return "Male";
+      if (s === "F" || s === "FEMALE") return "Female";
+      if (s === "O" || s === "OTHER") return "Other";
+      return sexStr || "Other";
+    }
+
+    function getRemarkStatus(rec) {
+      const attempt = String(rec.attemptStatus || "").toLowerCase();
+      if (attempt !== "submitted" && attempt !== "auto_submitted") {
+        return "IN_PROGRESS";
+      }
+      return rec.totalScore >= PASSING_MIN && rec.totalScore <= MAX_SCORE ? "PASSED" : "FAILED";
+    }
+
+    // Check existing session on load
+    (function initTeacherSession() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY) || "null");
+        if (saved && saved.authenticated) {
+          showDashboard(saved.teacherName || "Instructor");
+        }
+      } catch (e) {}
+    })();
+
+    document.getElementById("teacherLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("teacherUsername").value.trim();
+      const password = document.getElementById("teacherPassword").value;
+      const errEl = document.getElementById("teacherLoginError");
+      const btn = document.getElementById("teacherLoginBtn");
+
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Authenticating...";
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "teacher_login",
+            username,
+            password
+          })
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          errEl.textContent = data.message || "Invalid teacher username or password.";
+          errEl.classList.remove("hidden");
+          btn.disabled = false;
+          btn.textContent = "Sign In to Dashboard →";
+          return;
+        }
+
+        const teacherName = data.teacher?.fullname || username;
+        sessionStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify({
+          authenticated: true,
+          teacherName,
+          token: data.token || ""
+        }));
+
+        showDashboard(teacherName);
+      } catch (err) {
+        errEl.textContent = "Server connection failed. Verify api.php is running.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In to Dashboard →";
+      }
+    });
+
+    function showDashboard(teacherName) {
+      document.getElementById("teacherLoginScreen").classList.add("hidden");
+      document.getElementById("teacherDashboardScreen").classList.remove("hidden");
+      document.getElementById("teacherHeaderActions").classList.remove("hidden");
+      document.getElementById("teacherNameBadge").textContent = teacherName;
+      loadExamRecords();
+    }
+
+    function teacherLogout() {
+      sessionStorage.removeItem(TEACHER_SESSION_KEY);
+      document.getElementById("teacherDashboardScreen").classList.add("hidden");
+      document.getElementById("teacherHeaderActions").classList.add("hidden");
+      document.getElementById("teacherLoginScreen").classList.remove("hidden");
+      document.getElementById("teacherLoginForm").reset();
+    }
+
+    async function loadExamRecords() {
+      const tbody = document.getElementById("recordsTableBody");
+      tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:24px; color:#94a3b8;">Fetching student records...</td></tr>`;
+
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(TEACHER_SESSION_KEY) || "{}");
+        const resp = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "get_teacher_report",
+            exam_id: EXAM_ID,
+            token: saved.token || ""
+          })
+        });
+        const data = await resp.json();
+
+        if (!data.ok) {
+          tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:24px; color:#f87171;">${escapeHtml(data.message || "Failed to load records.")}</td></tr>`;
+          return;
+        }
+
+        allRecords = (data.records || []).map(row => {
+          const mcScore = Number(row.mc_score ?? 0);
+          const codeScore = Number(row.code_score ?? 0);
+          const totalScore = Number(row.total_score ?? (mcScore + codeScore));
+          const lastName = row.lastname ? String(row.lastname).trim() : extractLastName(row.fullname);
+          const givenName = row.firstname ? String(row.firstname).trim() : extractGivenNames(row.fullname);
+          return {
+            studentId: row.student_id || "",
+            fullName: row.fullname || "",
+            lastName,
+            givenName,
+            sex: normalizeSex(row.sex || row.gender),
+            sectionRaw: row.yearandsection || row.section || "",
+            sectionCode: normalizeSectionCode(row.section || row.yearandsection),
+            mcScore,
+            codeScore,
+            totalScore,
+            attemptStatus: row.attempt_status || "in_progress",
+            examStatus: row.exam_status || row.status || "not published",
+            violations: Number(row.violation_count ?? 0),
+            submittedAt: row.submitted_at || "—"
+          };
+        });
+
+        applyFiltersAndSort();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:24px; color:#f87171;">Error connecting to api.php.</td></tr>`;
+      }
+    }
+
+    function toggleSort(field) {
+      const sortEl = document.getElementById("sortBy");
+      if (field === "lastname") {
+        sortEl.value = sortEl.value === "lastname_asc" ? "lastname_desc" : "lastname_asc";
+      } else if (field === "sex") {
+        sortEl.value = sortEl.value === "sex_asc" ? "sex_desc" : "sex_asc";
+      } else if (field === "score") {
+        sortEl.value = sortEl.value === "score_desc" ? "score_asc" : "score_desc";
+      }
+      applyFiltersAndSort();
+    }
+
+    function applyFiltersAndSort() {
+      const secFilter = document.getElementById("filterSection").value;
+      const sexFilter = document.getElementById("filterSex").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+      const sortMode = document.getElementById("sortBy").value;
+      const query = document.getElementById("searchStudent").value.trim().toLowerCase();
+
+      filteredRecords = allRecords.filter(rec => {
+        const matchesSection = secFilter === "ALL" || rec.sectionCode === secFilter;
+        const matchesSex = sexFilter === "ALL" || rec.sex === sexFilter;
+
+        const remark = getRemarkStatus(rec);
+        let matchesStatus = true;
+        if (statusFilter === "PASSED" || statusFilter === "FAILED" || statusFilter === "IN_PROGRESS") {
+          matchesStatus = remark === statusFilter;
+        } else if (statusFilter !== "ALL") {
+          matchesStatus = String(rec.attemptStatus).toLowerCase() === statusFilter.toLowerCase();
+        }
+
+        const matchesSearch = !query ||
+          rec.studentId.toLowerCase().includes(query) ||
+          rec.fullName.toLowerCase().includes(query) ||
+          rec.lastName.toLowerCase().includes(query);
+
+        return matchesSection && matchesSex && matchesStatus && matchesSearch;
+      });
+
+      filteredRecords.sort((a, b) => {
+        switch (sortMode) {
+          case "lastname_asc":
+            return a.lastName.localeCompare(b.lastName) || a.givenName.localeCompare(b.givenName);
+          case "lastname_desc":
+            return b.lastName.localeCompare(a.lastName) || b.givenName.localeCompare(a.givenName);
+          case "score_desc":
+            return b.totalScore - a.totalScore || a.lastName.localeCompare(b.lastName);
+          case "score_asc":
+            return a.totalScore - b.totalScore || a.lastName.localeCompare(b.lastName);
+          case "sex_asc":
+            return a.sex.localeCompare(b.sex) || a.lastName.localeCompare(b.lastName);
+          case "sex_desc":
+            return b.sex.localeCompare(a.sex) || a.lastName.localeCompare(b.lastName);
+          default:
+            return 0;
+        }
+      });
+
+      updateSummaryCards(filteredRecords);
+      renderTable(filteredRecords);
+    }
+
+    function updateSummaryCards(list) {
+      const count = list.length;
+      if (count === 0) {
+        document.getElementById("kpiTotalTakers").textContent = "0";
+        document.getElementById("kpiGenderSplit").textContent = "Male: 0 • Female: 0";
+        document.getElementById("kpiAvgScore").textContent = "0.0 / 60";
+        document.getElementById("kpiAvgBreakdown").textContent = "MC: 0.0/30 • SQL: 0.0/30";
+        document.getElementById("kpiHighLow").textContent = "0 / 0";
+        document.getElementById("kpiPassRate").textContent = "0%";
+        document.getElementById("kpiPassCount").textContent = "0 Passed • 0 Failed";
+        return;
+      }
+
+      const males = list.filter(r => r.sex === "Male").length;
+      const females = list.filter(r => r.sex === "Female").length;
+
+      const sumTotal = list.reduce((acc, r) => acc + r.totalScore, 0);
+      const sumMc = list.reduce((acc, r) => acc + r.mcScore, 0);
+      const sumSql = list.reduce((acc, r) => acc + r.codeScore, 0);
+
+      const scores = list.map(r => r.totalScore);
+      const highest = Math.max(...scores);
+      const lowest = Math.min(...scores);
+
+      const graded = list.filter(r => {
+        const st = String(r.attemptStatus || "").toLowerCase();
+        return st === "submitted" || st === "auto_submitted";
+      });
+      const passed = graded.filter(r => r.totalScore >= PASSING_MIN && r.totalScore <= MAX_SCORE).length;
+      const failed = graded.length - passed;
+      const passRate = graded.length > 0 ? ((passed / graded.length) * 100).toFixed(1) : "0.0";
+
+      document.getElementById("kpiTotalTakers").textContent = String(count);
+      document.getElementById("kpiGenderSplit").textContent = `Male: ${males} • Female: ${females}`;
+      document.getElementById("kpiAvgScore").textContent = `${(sumTotal / count).toFixed(1)} / 60`;
+      document.getElementById("kpiAvgBreakdown").textContent = `MC: ${(sumMc / count).toFixed(1)}/30 • SQL: ${(sumSql / count).toFixed(1)}/30`;
+      document.getElementById("kpiHighLow").textContent = `${highest} / ${lowest}`;
+      document.getElementById("kpiPassRate").textContent = `${passRate}%`;
+      document.getElementById("kpiPassCount").textContent = `${passed} Passed • ${failed} Failed`;
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById("recordsTableBody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:24px; color:#94a3b8;">No student exam records match the selected filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((rec, idx) => {
+        const remark = getRemarkStatus(rec);
+        const isSubmitted = String(rec.attemptStatus || "").toLowerCase() === "submitted" ||
+                            String(rec.attemptStatus || "").toLowerCase() === "auto_submitted";
+
+        const sexClass = rec.sex === "Male" ? "sex-m" : rec.sex === "Female" ? "sex-f" : "sex-o";
+        const statusClass = isSubmitted ? "status-submitted" : "status-progress";
+        const remarkClass = remark === "PASSED"
+          ? "remark-pass"
+          : remark === "FAILED"
+            ? "remark-fail"
+            : "remark-progress";
+
+        const remarkLabel = remark === "PASSED"
+          ? "PASSED (30–60)"
+          : remark === "FAILED"
+            ? "FAILED (< 30)"
+            : "IN PROGRESS";
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(rec.studentId)}</strong></td>
+            <td><strong>${escapeHtml(rec.lastName.toUpperCase())}</strong></td>
+            <td>${escapeHtml(rec.givenName.toUpperCase())}</td>
+            <td><span class="sex-pill ${sexClass}">${escapeHtml(rec.sex)}</span></td>
+            <td><span class="sec-pill">${escapeHtml(rec.sectionRaw || "Section " + rec.sectionCode)}</span></td>
+            <td>${rec.mcScore} / 30</td>
+            <td>${rec.codeScore} / 30</td>
+            <td><strong style="color:#ffffff; font-size:14px;">${rec.totalScore} / 60</strong></td>
+            <td><span class="status-pill ${statusClass}">${escapeHtml(rec.attemptStatus)}</span></td>
+            <td class="${remarkClass}">${remarkLabel}</td>
+            <td>${rec.violations}</td>
+            <td style="color:#94a3b8; font-size:12px;">${escapeHtml(rec.submittedAt)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportToExcel() {
+      if (filteredRecords.length === 0) {
+        alert("No records available to export for the current filter.");
+        return;
+      }
+
+      const secFilter = document.getElementById("filterSection").value;
+      const sexFilter = document.getElementById("filterSex").value;
+      const statusFilter = document.getElementById("filterStatus").value;
+      const sectionLabel = secFilter === "ALL" ? "All_Sections" : `Section_${secFilter}`;
+
+      const count = filteredRecords.length;
+      const males = filteredRecords.filter(r => r.sex === "Male").length;
+      const females = filteredRecords.filter(r => r.sex === "Female").length;
+      const avgTotal = (filteredRecords.reduce((s, r) => s + r.totalScore, 0) / count).toFixed(2);
+      const avgMc = (filteredRecords.reduce((s, r) => s + r.mcScore, 0) / count).toFixed(2);
+      const avgSql = (filteredRecords.reduce((s, r) => s + r.codeScore, 0) / count).toFixed(2);
+      const scores = filteredRecords.map(r => r.totalScore);
+      const graded = filteredRecords.filter(r => {
+        const st = String(r.attemptStatus || "").toLowerCase();
+        return st === "submitted" || st === "auto_submitted";
+      });
+      const passed = graded.filter(r => r.totalScore >= PASSING_MIN && r.totalScore <= MAX_SCORE).length;
+      const failed = graded.length - passed;
+
+      const summaryRows = [
+        ["PHP & SQL CRUD - Final Examination Summary Report"],
+        ["Section Filter", secFilter === "ALL" ? "All Sections" : `Section ${secFilter}`],
+        ["Sex Filter", sexFilter],
+        ["Status Filter", statusFilter],
+        ["Passing Range", "30 to 60 points"],
+        ["Generated Date", new Date().toLocaleString()],
+        [],
+        ["Metric", "Value"],
+        ["Total Exam Takers", count],
+        ["Male Takers", males],
+        ["Female Takers", females],
+        ["Average Multiple Choice Score (out of 30)", Number(avgMc)],
+        ["Average SQL Code Score (out of 30)", Number(avgSql)],
+        ["Average Overall Score (out of 60)", Number(avgTotal)],
+        ["Highest Score", Math.max(...scores)],
+        ["Lowest Score", Math.min(...scores)],
+        ["Passed (30–60)", passed],
+        ["Failed (< 30)", failed],
+        ["Passing Rate (%)", graded.length > 0 ? Number(((passed / graded.length) * 100).toFixed(2)) : 0]
+      ];
+
+      const studentRows = [
+        [
+          "No.",
+          "Student ID",
+          "Last Name",
+          "First & Middle Name",
+          "Sex",
+          "Section",
+          "Multiple Choice (30)",
+          "SQL Code Challenge (30)",
+          "Total Score (60)",
+          "Status",
+          "Remarks (30–60)",
+          "Proctor Warnings",
+          "Submitted Date & Time"
+        ],
+        ...filteredRecords.map((rec, i) => [
+          i + 1,
+          rec.studentId,
+          rec.lastName.toUpperCase(),
+          rec.givenName.toUpperCase(),
+          rec.sex,
+          rec.sectionRaw || `Section ${rec.sectionCode}`,
+          rec.mcScore,
+          rec.codeScore,
+          rec.totalScore,
+          rec.attemptStatus,
+          getRemarkStatus(rec),
+          rec.violations,
+          rec.submittedAt
+        ])
+      ];
+
+      const wb = XLSX.utils.book_new();
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+      const wsStudents = XLSX.utils.aoa_to_sheet(studentRows);
+
+      wsSummary["!cols"] = [{ wch: 40 }, { wch: 24 }];
+      wsStudents["!cols"] = [
+        { wch: 6 }, { wch: 16 }, { wch: 20 }, { wch: 26 },
+        { wch: 10 }, { wch: 18 }, { wch: 20 }, { wch: 22 },
+        { wch: 18 }, { wch: 14 }, { wch: 14 }, { wch: 16 }, { wch: 24 }
+      ];
+
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Exam Summary");
+      XLSX.utils.book_append_sheet(wb, wsStudents, "Student Scores");
+
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Final_Exam_Report_${sectionLabel}_${dateStamp}.xlsx`);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+  </script>
+</body>
+
+</html>
