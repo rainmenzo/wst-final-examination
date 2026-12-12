@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
+import TeacherDashboard from "./TeacherDashboard";
 
 const sections = [
   'MB BSIT 1-A',
@@ -29,6 +30,7 @@ const categories = [
 ];
 
 function App() {
+  const [showTeacherDashboard, setShowTeacherDashboard] = useState(false);
   const [studentId, setStudentId] = useState('');
   const [fullname, setFullname] = useState('');
   const [section, setSection] = useState('');
