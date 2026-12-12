@@ -384,6 +384,14 @@ function App() {
     </section>
   );
 
+  if (showTeacherDashboard) {
+    return (
+      <TeacherDashboard
+        onBackToExam={() => setShowTeacherDashboard(false)}
+      />
+    );
+  }
+
   return (
     <div className="exam-app">
       <header className="exam-header">
@@ -411,6 +419,15 @@ function App() {
             </div>
           </div>
         )}
+
+        <button
+          type="button"
+          className="teacher-portal-button"
+          onClick={() => setShowTeacherDashboard(true)}
+        >
+          <span aria-hidden="true">👨‍🏫</span>
+          Teacher Portal
+        </button>
       </header>
 
       <main className="main-wrapper">
