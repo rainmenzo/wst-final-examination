@@ -1,4 +1,3 @@
-
 :root {
   font-family: Inter, system-ui, Arial, sans-serif;
   color: #f8fafc;
@@ -19,7 +18,8 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -531,6 +531,293 @@ button:disabled {
   text-align: center;
 }
 
+/* =========================================
+   PHP CODE CHALLENGE
+========================================= */
+
+.coding-challenge {
+  margin-top: 28px;
+  padding: 28px;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  background: #0f172a;
+  box-shadow: 0 15px 35px #0005;
+}
+
+.coding-header {
+  margin-bottom: 24px;
+}
+
+.coding-header h2 {
+  margin: 10px 0;
+  color: #f8fafc;
+  font-size: clamp(22px, 3vw, 28px);
+}
+
+.coding-header p {
+  color: #94a3b8;
+  line-height: 1.7;
+}
+
+.challenge-instructions {
+  padding: 22px;
+  margin-bottom: 24px;
+  border: 1px solid #334155;
+  border-radius: 15px;
+  background: #020617;
+}
+
+.challenge-instructions h3 {
+  margin: 20px 0 10px;
+  color: #e2e8f0;
+  font-size: 15px;
+}
+
+.challenge-instructions h3:first-child {
+  margin-top: 0;
+}
+
+.challenge-instructions p,
+.challenge-instructions li {
+  color: #94a3b8;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.challenge-instructions ul {
+  padding-left: 22px;
+}
+
+.challenge-instructions code {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #1e293b;
+  color: #a5b4fc;
+}
+
+.temperature-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.temperature-table {
+  width: 100%;
+  min-width: 300px;
+  margin: 14px 0;
+  border-collapse: collapse;
+}
+
+.temperature-table th,
+.temperature-table td {
+  padding: 13px 15px;
+  border: 1px solid #334155;
+  text-align: left;
+  font-size: 13px;
+}
+
+.temperature-table th {
+  background: #1e293b;
+  color: #c7d2fe;
+}
+
+.temperature-table td {
+  color: #e2e8f0;
+}
+
+.speed-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.speed-badge.off {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+.speed-badge.low {
+  background: #064e3b;
+  color: #a7f3d0;
+}
+
+.speed-badge.medium {
+  background: #713f12;
+  color: #fde68a;
+}
+
+.speed-badge.high {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.grading-notice {
+  margin-top: 22px;
+  padding: 15px;
+  border: 1px solid #4f46e5;
+  border-radius: 12px;
+  background: #312e8133;
+}
+
+.grading-notice strong {
+  color: #c7d2fe;
+}
+
+.grading-notice p {
+  margin-bottom: 0;
+}
+
+.code-editor-section {
+  overflow: hidden;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  background: #020617;
+}
+
+.editor-heading,
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 17px;
+  background: #1e293b;
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.editor-heading {
+  border-bottom: 1px solid #334155;
+}
+
+.editor-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.editor-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #818cf8;
+}
+
+.editor-language {
+  color: #a5b4fc;
+  font-weight: 800;
+}
+
+.php-code-editor {
+  display: block;
+  width: 100%;
+  min-height: 430px;
+  padding: 22px;
+  resize: vertical;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: #020617;
+  color: #e2e8f0;
+  font-family: Consolas, Monaco, 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.8;
+  tab-size: 4;
+  white-space: pre;
+}
+
+.php-code-editor:focus {
+  border: 0;
+  box-shadow: inset 0 0 0 2px #6366f1;
+}
+
+.php-code-editor::placeholder {
+  color: #64748b;
+  opacity: 1;
+}
+
+.php-code-editor:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.editor-footer {
+  border-top: 1px solid #334155;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.submit-code-button {
+  margin-top: 22px;
+  background: #059669;
+}
+
+.submit-code-button:hover:not(:disabled) {
+  background: #10b981;
+}
+
+.submission-warning {
+  margin-top: 13px;
+  color: #fbbf24;
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.submission-success {
+  padding: 40px 25px;
+  border-color: #059669;
+  background: #064e3b22;
+}
+
+.submission-success h2 {
+  margin: 14px 0;
+  color: #a7f3d0;
+}
+
+.submission-success p {
+  color: #cbd5e1;
+  line-height: 1.7;
+}
+
+.success-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  background: #065f46;
+  color: #a7f3d0;
+  font-size: 35px;
+  font-weight: 900;
+}
+
+.submission-status {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  max-width: 450px;
+  margin: 25px auto;
+  padding: 18px;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #020617;
+  text-align: left;
+}
+
+.submission-status span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.submission-status strong {
+  color: #a7f3d0;
+  font-size: 12px;
+  text-align: right;
+}
+
 @media (max-width: 850px) {
   .categories-board {
     grid-template-columns: 1fr;
@@ -583,6 +870,30 @@ button:disabled {
 
   .modal-content {
     padding: 18px;
+  }
+
+  .coding-challenge {
+    padding: 17px;
+  }
+
+  .challenge-instructions {
+    padding: 16px;
+  }
+
+  .php-code-editor {
+    min-height: 350px;
+    padding: 15px;
+    font-size: 12px;
+  }
+
+  .temperature-table th,
+  .temperature-table td {
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .submission-status {
+    gap: 12px;
   }
 }
 
