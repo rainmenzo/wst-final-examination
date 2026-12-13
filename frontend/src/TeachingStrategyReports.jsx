@@ -185,6 +185,11 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     e.preventDefault();
     if (!subjectId) return;
     setSaving(true); setError(""); setNotice("");
+    const existingImages = strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || [];
+    if (existingImages.length + strategy.files.length > 3) {
+      setError(`This strategy already has ${existingImages.length} photo(s). A maximum of three photos is allowed.`);
+      setSaving(false); return;
+    }
     const payload = {
       subject_id: subjectId, strategy_title: strategy.strategy_title.trim(),
       activity_date: strategy.activity_date, assessment_type: strategy.assessment_type,
@@ -195,11 +200,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       : await supabase.from("teaching_strategies").insert(payload).select().single();
     if (result.error) { setError(result.error.message); setSaving(false); return; }
     const saved = result.data;
-    const existing = strategies.find((x) => x.id === saved.id)?.teaching_strategy_images || [];
-    if (existing.length + strategy.files.length > 3) {
-      setError(`This strategy already has ${existing.length} photo(s). A maximum of three photos is allowed.`);
-      setSaving(false); return;
-    }
+    const existing = existingImages;
     for (let i = 0; i < strategy.files.length; i += 1) {
       const file = strategy.files[i];
       const path = `${teacher.user_id}/strategies/${saved.id}/${Date.now()}-${i}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
