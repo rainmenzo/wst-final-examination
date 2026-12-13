@@ -10,6 +10,7 @@ const BUCKET = "teaching-strategy-assets";
 const TYPES = ["Oral Recitation", "Quiz", "Activity", "Discussion", "Laboratory Activity", "Other"];
 const STRATEGY_TITLES = ["Think-Pair-Share", "Collaborative Learning", "Group Discussion", "Lecture-Discussion", "Demonstration", "Problem-Based Learning", "Project-Based Learning", "Peer Teaching", "Flipped Classroom", "Hands-On Activity", "Guided Practice", "Other"];
 const SECTIONS = ["A", "B", "C", "D", "E"];
+const LESSON_OPTIONS = Array.from({ length: 8 }, (_, index) => index + 1);
 const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 const TERMS = ["Midterm", "Final Term", "Whole Semester"];
 const SEMESTERS = ["1st Semester", "2nd Semester", "Summer"];
@@ -24,7 +25,7 @@ const dateLabel = (value) => value
 
 const defaultStrategy = () => ({
   id: null, strategy_title: "", activity_date: new Date().toISOString().slice(0, 10),
-  assessment_type: "Discussion", topics: "", lesson_ids: [], year_and_section: "", caption: "", status: "draft", files: [], remove_image_ids: []
+  assessment_type: "Discussion", topics: "", lesson_number: "", year_and_section: "", caption: "", status: "draft", files: [], remove_image_ids: []
 });
 
 export default function TeachingStrategyReports({ teacher, onBack }) {
@@ -183,19 +184,17 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     setStrategy({
       id: item.id, strategy_title: item.strategy_title, activity_date: item.activity_date,
       assessment_type: item.assessment_type, topics: item.topics || "",
-      lesson_ids: item.lesson_ids || [], year_and_section: item.year_and_section || "",
+      lesson_number: item.lesson_number ? String(item.lesson_number) : (String(item.topics || "").match(/Lesson\s*(\d+)/i)?.[1] || ""), year_and_section: item.year_and_section || "",
       caption: item.caption || "", caption_is_manual: Boolean(item.caption_is_manual), status: item.status, files: [], remove_image_ids: []
     });
     setCaptionManuallyEdited(Boolean(item.caption_is_manual));
     setEditing(true); setActiveTab("strategies");
   };
 
-  const selectedLessonTitles = lessons
-    .filter((lesson) => strategy.lesson_ids.includes(lesson.id))
-    .map((lesson) => lesson.lesson_title);
+  const selectedLessonTitle = strategy.lesson_number ? `Lesson ${strategy.lesson_number}` : "";
   const generatedCaption = strategy.activity_date && strategy.assessment_type &&
-    selectedLessonTitles.length && subject && strategy.year_and_section
-    ? `These photos were taken on ${dateLabel(strategy.activity_date)}, during the ${strategy.assessment_type} regarding ${selectedLessonTitles.join(", ")}, in the ${subject.subject_title} subject, for ${strategy.year_and_section}.`
+    selectedLessonTitle && subject && strategy.year_and_section
+    ? `These photos were taken on ${dateLabel(strategy.activity_date)}, during the ${strategy.assessment_type} regarding ${selectedLessonTitle}, in the ${subject.subject_title} subject, for ${strategy.year_and_section}.`
     : "";
 
   useEffect(() => {
@@ -236,8 +235,9 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     const payload = {
       subject_id: subjectId, strategy_title: strategy.strategy_title.trim(),
       activity_date: strategy.activity_date, assessment_type: strategy.assessment_type,
-      topics: selectedLessonTitles.join(", ") || strategy.topics.trim(),
-      lesson_ids: strategy.lesson_ids, year_and_section: strategy.year_and_section,
+      topics: selectedLessonTitle || strategy.topics.trim(),
+      lesson_number: strategy.lesson_number ? Number(strategy.lesson_number) : null,
+      year_and_section: strategy.year_and_section,
       caption: strategy.caption.trim(), caption_is_manual: captionManuallyEdited, status: strategy.status
     };
     const result = strategy.id
@@ -370,12 +370,10 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
                   <label>Date<input type="date" required value={strategy.activity_date} onChange={(e) => setStrategy((p) => ({ ...p, activity_date: e.target.value }))} /></label>
                   <label>Assessment Type<select value={strategy.assessment_type} onChange={(e) => setStrategy((p) => ({ ...p, assessment_type: e.target.value }))}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select></label>
                 </div>
-                <label>Lesson / Topic(s) — select one or more
-                  <select multiple required value={strategy.lesson_ids} onChange={(e) => setStrategy((p) => ({ ...p, lesson_ids: Array.from(e.target.selectedOptions, (option) => option.value) }))}>
-                    {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.lesson_title}</option>)}
-                  </select>
-                  <small className="tsr-field-hint">Hold Ctrl (Windows) or Command (Mac) to select multiple lessons.</small>
-                </label>
+                <label>Lesson<select required value={strategy.lesson_number} onChange={(e) => setStrategy((p) => ({ ...p, lesson_number: e.target.value }))}>
+                  <option value="">Select lesson</option>
+                  {LESSON_OPTIONS.map((number) => <option key={number} value={number}>Lesson {number}</option>)}
+                </select></label>
                 <label>Year and Section<select required value={strategy.year_and_section} onChange={(e) => setStrategy((p) => ({ ...p, year_and_section: e.target.value }))}>
                   <option value="">Select year and section</option>
                   {SECTIONS.map((section) => <option key={section} value={`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}>{`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}</option>)}
