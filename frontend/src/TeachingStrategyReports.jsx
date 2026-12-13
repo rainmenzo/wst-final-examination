@@ -237,7 +237,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   }, [subject, strategies]);
 
   const openPrint = () => {
-    const w = window.open("", "_blank", "noopener,noreferrer");
+    const w = window.open("", "_blank");
     if (!w) { setError("Allow pop-ups to open the printable report."); return; }
     w.document.write(`<!doctype html><html><head><title>Teaching Strategy Report</title><style>
       @page{size:8.5in 13in;margin:1.86in .68in .19in}
