@@ -281,7 +281,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
         <p>Republic of the Philippines</p><p><strong>OCCIDENTAL MINDORO STATE COLLEGE</strong></p>
         <p>Mamburao, Occidental Mindoro</p><p>Website: www.omsc.edu.ph&nbsp;&nbsp; Email address: bsit.mamburao@omsc.ph.education</p>
         <p>Cell Phone Number: 0905-493-6316</p>
-        <h2>Bachelor of Science in Information Technology</h2>
+        <div class="degree-divider"></div><h2>Bachelor of Science in Information Technology</h2>
         <h1>Strategy Used</h1>
         <p class="assignment">${clean(subject.subject_code)} · ${clean(subject.subject_title)} · ${clean(subject.year_level)}<br>${clean(subject.academic_year)} · ${clean(subject.semester)} · ${clean(subject.term)}</p>
       </header>
@@ -293,12 +293,12 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     const w = window.open("", "_blank");
     if (!w) { setError("Allow pop-ups to open the printable report."); return; }
     w.document.write(`<!doctype html><html><head><title>Teaching Strategy Report</title><style>
-      @page{size:8.5in 13in;margin:1.86in .68in .19in}
-      *{box-sizing:border-box}body{font-family:"Times New Roman",serif;color:#111;font-size:11pt}
-      .report-header{text-align:center;margin-bottom:24px}.report-header p{margin:2px 0;font-size:10pt}
-      .report-header strong{font-size:11pt}.report-header h2{font-family:"Old English Text MT",serif;font-size:14pt;font-weight:normal;margin:8px 0}
+      @page{size:8.5in 13in;margin:.86in .68in .19in}
+      *{box-sizing:border-box}body{font-family:"Times New Roman",serif;color:#111;font-size:11pt;line-height:1;text-align:center}
+      .report-header{text-align:center;margin-bottom:24px}.report-header p{margin:2px 0;font-size:10pt} .degree-divider{border-top:3px double #111;margin:8px auto 4px;width:100%}
+      .report-header strong{font-size:11pt}.report-header h2{font-family:"Old English Text MT",serif;font-size:14pt;font-weight:normal;margin:4px 0}
       .report-header h1{font-size:16pt;margin:12px 0}.assignment{margin-top:12px!important}
-      .strategy{page-break-inside:avoid;margin:22px 0}.strategy h2{text-align:center;font-size:13pt}
+      .strategy{page-break-inside:avoid;margin:22px 0;text-align:center}.strategy h2{text-align:center;font-size:13pt}
       .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photos:empty{display:none}
       .photos img{width:100%;aspect-ratio:4/3;object-fit:cover}.caption{text-align:justify;line-height:1.45}
       @media screen{body{max-width:8.5in;margin:20px auto;padding:0 .68in}}
