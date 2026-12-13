@@ -132,8 +132,11 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
         for (const item of text.items) {
           if (!item.str?.trim()) continue;
           const y = Math.round(item.transform?.[5] || 0);
-          if (currentY !== null && Math.abs(y - currentY) > 3) pageLines.push("");
-          pageLines[pageLines.length - 1] = [pageLines[pageLines.length - 1], item.str.trim()].filter(Boolean).join(" ");
+          if (currentY === null || Math.abs(y - currentY) > 3) {
+            pageLines.push(item.str.trim());
+          } else {
+            pageLines[pageLines.length - 1] += ` ${item.str.trim()}`;
+          }
           currentY = y;
         }
         lines.push(...pageLines);
