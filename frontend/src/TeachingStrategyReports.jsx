@@ -8,6 +8,8 @@ GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const BUCKET = "teaching-strategy-assets";
 const TYPES = ["Oral Recitation", "Quiz", "Activity", "Discussion", "Laboratory Activity", "Other"];
+const STRATEGY_TITLES = ["Think-Pair-Share", "Collaborative Learning", "Group Discussion", "Lecture-Discussion", "Demonstration", "Problem-Based Learning", "Project-Based Learning", "Peer Teaching", "Flipped Classroom", "Hands-On Activity", "Guided Practice", "Other"];
+const SECTIONS = ["A", "B", "C", "D", "E"];
 const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
 const TERMS = ["Midterm", "Final Term", "Whole Semester"];
 const SEMESTERS = ["1st Semester", "2nd Semester", "Summer"];
@@ -22,7 +24,7 @@ const dateLabel = (value) => value
 
 const defaultStrategy = () => ({
   id: null, strategy_title: "", activity_date: new Date().toISOString().slice(0, 10),
-  assessment_type: "Discussion", topics: "", caption: "", status: "draft", files: []
+  assessment_type: "Discussion", topics: "", lesson_ids: [], year_and_section: "", caption: "", status: "draft", files: [], remove_image_ids: []
 });
 
 export default function TeachingStrategyReports({ teacher, onBack }) {
@@ -40,6 +42,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   const [lessonTitle, setLessonTitle] = useState("");
   const [strategy, setStrategy] = useState(defaultStrategy());
   const [editing, setEditing] = useState(false);
+  const [captionManuallyEdited, setCaptionManuallyEdited] = useState(false);
   const [syllabusFile, setSyllabusFile] = useState(null);
   const [syllabusLessons, setSyllabusLessons] = useState([]);
   const [extracting, setExtracting] = useState(false);
@@ -177,15 +180,55 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   };
 
   const startEdit = (item) => {
-    setStrategy({ id: item.id, strategy_title: item.strategy_title, activity_date: item.activity_date, assessment_type: item.assessment_type, topics: item.topics, caption: item.caption || "", status: item.status, files: [] });
+    setStrategy({
+      id: item.id, strategy_title: item.strategy_title, activity_date: item.activity_date,
+      assessment_type: item.assessment_type, topics: item.topics || "",
+      lesson_ids: item.lesson_ids || [], year_and_section: item.year_and_section || "",
+      caption: item.caption || "", status: item.status, files: [], remove_image_ids: []
+    });
+    setCaptionManuallyEdited(Boolean(item.caption));
     setEditing(true); setActiveTab("strategies");
+  };
+
+  const selectedLessonTitles = lessons
+    .filter((lesson) => strategy.lesson_ids.includes(lesson.id))
+    .map((lesson) => lesson.lesson_title);
+  const generatedCaption = strategy.activity_date && strategy.assessment_type &&
+    selectedLessonTitles.length && subject && strategy.year_and_section
+    ? `These photos were taken on ${dateLabel(strategy.activity_date)}, during the ${strategy.assessment_type} regarding ${selectedLessonTitles.join(", ")}, in the ${subject.subject_title} subject, for ${strategy.year_and_section}.`
+    : "";
+
+  useEffect(() => {
+    if (!captionManuallyEdited) {
+      setStrategy((current) => ({ ...current, caption: generatedCaption }));
+    }
+  }, [generatedCaption, captionManuallyEdited]);
+
+  const addPhotoFiles = (fileList) => {
+    const chosen = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+    const existingCount = (strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || [])
+      .filter((img) => !strategy.remove_image_ids.includes(img.id)).length;
+    const available = Math.max(0, 3 - existingCount - strategy.files.length);
+    if (chosen.length > available) setNotice(`Only ${available} additional photo(s) can be added. The maximum is three photos per report.`);
+    setStrategy((p) => ({ ...p, files: [...p.files, ...chosen.slice(0, available)] }));
+  };
+
+  const removeExistingPhoto = async (image) => {
+    const { error: storageError } = await supabase.storage.from(BUCKET).remove([image.storage_path]);
+    if (storageError) { setError(storageError.message); return; }
+    const { error: rowError } = await supabase.from("teaching_strategy_images").delete().eq("id", image.id);
+    if (rowError) { setError(rowError.message); return; }
+    setStrategies((current) => current.map((entry) => entry.id === strategy.id
+      ? { ...entry, teaching_strategy_images: entry.teaching_strategy_images.filter((img) => img.id !== image.id) }
+      : entry));
   };
 
   const saveStrategy = async (e) => {
     e.preventDefault();
     if (!subjectId) return;
     setSaving(true); setError(""); setNotice("");
-    const existingImages = strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || [];
+    const existingImages = (strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || [])
+      .filter((img) => !strategy.remove_image_ids.includes(img.id));
     if (existingImages.length + strategy.files.length > 3) {
       setError(`This strategy already has ${existingImages.length} photo(s). A maximum of three photos is allowed.`);
       setSaving(false); return;
@@ -193,7 +236,9 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     const payload = {
       subject_id: subjectId, strategy_title: strategy.strategy_title.trim(),
       activity_date: strategy.activity_date, assessment_type: strategy.assessment_type,
-      topics: strategy.topics.trim(), caption: strategy.caption.trim(), status: strategy.status
+      topics: selectedLessonTitles.join(", ") || strategy.topics.trim(),
+      lesson_ids: strategy.lesson_ids, year_and_section: strategy.year_and_section,
+      caption: strategy.caption.trim(), status: strategy.status
     };
     const result = strategy.id
       ? await supabase.from("teaching_strategies").update(payload).eq("id", strategy.id).select().single()
@@ -212,7 +257,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       if (imageError) { setError(imageError.message); setSaving(false); return; }
     }
     await loadSubjectContent(subjectId);
-    setStrategy(defaultStrategy()); setEditing(false);
+    setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false);
     setNotice("Teaching strategy saved successfully.");
     setSaving(false);
   };
@@ -228,7 +273,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     if (!subject) return "";
     const strategySections = strategies.map((item) => {
       const photos = (item.teaching_strategy_images || []).map((img) => `<img src="${clean(img.url)}" alt="${clean(img.file_name)}">`).join("");
-      const caption = item.caption || `These photos were taken on ${dateLabel(item.activity_date)}, during the ${item.assessment_type.toLowerCase()} regarding the ${item.topics}, in the ${subject.subject_title} subject.`;
+      const caption = item.caption || `These photos were taken on ${dateLabel(item.activity_date)}, during the ${item.assessment_type} regarding ${item.topics}, in the ${subject.subject_title} subject, for ${item.year_and_section || subject.year_level}.`;
       return `<section class="strategy"><h2>${clean(item.strategy_title)}</h2><div class="photos">${photos}</div><p class="caption">${clean(caption)}</p></section>`;
     }).join("");
     return `<article class="report-page">
@@ -319,15 +364,34 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
             {activeTab === "strategies" && <div className="tsr-content-grid">
               <form className="tsr-panel tsr-strategy-form" onSubmit={saveStrategy}>
                 <div className="tsr-panel-heading"><div><h3>{editing ? "Edit Teaching Strategy" : "Add Teaching Strategy"}</h3><p>Save a draft or mark it as final for documentation.</p></div>{editing && <button type="button" className="tsr-btn tsr-btn-small tsr-btn-ghost" onClick={() => { setStrategy(defaultStrategy()); setEditing(false); }}>Cancel</button>}</div>
-                <label>Strategy Title<input required value={strategy.strategy_title} onChange={(e) => setStrategy((p) => ({ ...p, strategy_title: e.target.value }))} placeholder="e.g. Think-Pair-Share Discussion" /></label>
+                <label>Subject Title<select required value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setStrategy(defaultStrategy()); setEditing(false); }}><option value="">Select subject</option>{subjects.map((item) => <option key={item.id} value={item.id}>{item.subject_title}</option>)}</select></label>
+                <label>Strategy Title<select required value={strategy.strategy_title} onChange={(e) => setStrategy((p) => ({ ...p, strategy_title: e.target.value }))}><option value="">Select strategy</option>{STRATEGY_TITLES.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
                 <div className="tsr-form-grid">
                   <label>Date<input type="date" required value={strategy.activity_date} onChange={(e) => setStrategy((p) => ({ ...p, activity_date: e.target.value }))} /></label>
                   <label>Assessment Type<select value={strategy.assessment_type} onChange={(e) => setStrategy((p) => ({ ...p, assessment_type: e.target.value }))}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select></label>
                 </div>
-                <label>Lesson / Topic(s)<textarea required rows="2" value={strategy.topics} onChange={(e) => setStrategy((p) => ({ ...p, topics: e.target.value }))} placeholder="Enter the lesson or topics covered…" /></label>
-                <label>Caption / Description<textarea rows="3" value={strategy.caption} onChange={(e) => setStrategy((p) => ({ ...p, caption: e.target.value }))} placeholder="Optional. Leave blank to use the standard caption template." /></label>
-                <label>Photos (maximum 3)<input type="file" accept="image/*" multiple onChange={(e) => setStrategy((p) => ({ ...p, files: Array.from(e.target.files || []).slice(0, 3) }))} /></label>
-                {strategy.files.length > 0 && <p className="tsr-muted">{strategy.files.length} new photo(s) selected.</p>}
+                <label>Lesson / Topic(s) — select one or more
+                  <select multiple required value={strategy.lesson_ids} onChange={(e) => setStrategy((p) => ({ ...p, lesson_ids: Array.from(e.target.selectedOptions, (option) => option.value) }))}>
+                    {lessons.map((lesson) => <option key={lesson.id} value={lesson.id}>{lesson.lesson_title}</option>)}
+                  </select>
+                  <small className="tsr-field-hint">Hold Ctrl (Windows) or Command (Mac) to select multiple lessons.</small>
+                </label>
+                <label>Year and Section<select required value={strategy.year_and_section} onChange={(e) => setStrategy((p) => ({ ...p, year_and_section: e.target.value }))}>
+                  <option value="">Select year and section</option>
+                  {SECTIONS.map((section) => <option key={section} value={`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}>{`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}</option>)}
+                </select></label>
+                <label>Caption / Description<textarea rows="4" value={strategy.caption} onChange={(e) => { setCaptionManuallyEdited(true); setStrategy((p) => ({ ...p, caption: e.target.value })); }} placeholder="Complete the required fields to generate a caption automatically." /></label>
+                <button type="button" className="tsr-btn tsr-btn-ghost tsr-caption-refresh" onClick={() => { setCaptionManuallyEdited(false); setStrategy((p) => ({ ...p, caption: generatedCaption })); }}>Regenerate Caption</button>
+                <div className="tsr-photo-inputs">
+                  <label>Take Photo (camera)<input type="file" accept="image/*" capture="environment" onChange={(e) => { addPhotoFiles(e.target.files); e.target.value = ""; }} /></label>
+                  <label>Upload Existing Photos<input type="file" accept="image/*" multiple onChange={(e) => { addPhotoFiles(e.target.files); e.target.value = ""; }} /></label>
+                </div>
+                <p className="tsr-field-hint">Maximum 3 photos. Images retain their original quality; previews and report layouts use a 4:3 crop without stretching.</p>
+                {(strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || []).map((img) => (
+                  <div className="tsr-photo-edit" key={img.id}><img src={img.url} alt={img.file_name} /><span>{img.file_name}</span><button type="button" onClick={() => removeExistingPhoto(img)}>Remove</button></div>
+                ))}
+                {strategy.files.map((file, index) => <div className="tsr-photo-edit" key={`${file.name}-${file.lastModified}-${index}`}><img src={URL.createObjectURL(file)} alt={file.name} /><span>{file.name}</span><button type="button" onClick={() => setStrategy((p) => ({ ...p, files: p.files.filter((_, i) => i !== index) }))}>Remove</button></div>)}
+                <p className="tsr-muted">{(strategies.find((x) => x.id === strategy.id)?.teaching_strategy_images || []).length + strategy.files.length} / 3 photos selected.</p>
                 <label>Report Status<select value={strategy.status} onChange={(e) => setStrategy((p) => ({ ...p, status: e.target.value }))}><option value="draft">Draft</option><option value="final">Final</option></select></label>
                 <button className="tsr-btn tsr-btn-primary" disabled={saving}>{saving ? "Saving…" : editing ? "Update Strategy" : "Save Strategy"}</button>
               </form>
