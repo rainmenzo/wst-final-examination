@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import "./TeacherDashboard.css";
+import TeachingStrategyReports from "./TeachingStrategyReports";
 
 const EXAM_ID = 1;
 
@@ -59,6 +60,7 @@ export default function TeacherDashboard({ onBackToExam }) {
   const [loadingSubmission, setLoadingSubmission] = useState(false);
 
   const [showLogin, setShowLogin] = useState(true);
+  const [activeModule, setActiveModule] = useState("exams");
 
   // Load teacher report.
   const loadReport = useCallback(async (selectedSection = section) => {
@@ -516,6 +518,10 @@ export default function TeacherDashboard({ onBackToExam }) {
     );
   }
 
+  if (activeModule === "strategies") {
+    return <TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} />;
+  }
+
   // Teacher dashboard.
   return (
     <main className="td-shell">
@@ -532,6 +538,7 @@ export default function TeacherDashboard({ onBackToExam }) {
         </div>
 
         <div className="td-header-actions">
+          <button className="td-secondary" onClick={() => setActiveModule("strategies")}>Teaching Strategy Reports</button>
           {onBackToExam && (
             <button
               className="td-secondary"
