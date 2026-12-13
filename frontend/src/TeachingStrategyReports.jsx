@@ -336,7 +336,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
         <aside className="tsr-sidebar">
           <div className="tsr-sidebar-title"><h2>My Subjects</h2><button className="tsr-btn tsr-btn-small" onClick={() => setShowSubjectForm((v) => !v)}>+ Add</button></div>
           {loading ? <p className="tsr-muted">Loading subjects…</p> : subjects.map((item) => (
-            <button key={item.id} className={`tsr-subject-link ${subjectId === item.id ? "active" : ""}`} onClick={() => { setSubjectId(item.id); setStrategy(defaultStrategy()); setEditing(false); }}>
+            <button key={item.id} className={`tsr-subject-link ${subjectId === item.id ? "active" : ""}`} onClick={() => { setSubjectId(item.id); setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}>
               <strong>{item.subject_code}</strong><span>{item.subject_title}</span><small>{item.academic_year} · {item.term}</small>
             </button>
           ))}
@@ -363,8 +363,8 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
             <nav className="tsr-tabs"><button className={activeTab === "strategies" ? "active" : ""} onClick={() => setActiveTab("strategies")}>Teaching Strategies ({strategies.length})</button><button className={activeTab === "syllabus" ? "active" : ""} onClick={() => setActiveTab("syllabus")}>Syllabus & Lessons ({lessons.length})</button><button className={activeTab === "preview" ? "active" : ""} onClick={() => setActiveTab("preview")}>Live Report Preview</button></nav>
             {activeTab === "strategies" && <div className="tsr-content-grid">
               <form className="tsr-panel tsr-strategy-form" onSubmit={saveStrategy}>
-                <div className="tsr-panel-heading"><div><h3>{editing ? "Edit Teaching Strategy" : "Add Teaching Strategy"}</h3><p>Save a draft or mark it as final for documentation.</p></div>{editing && <button type="button" className="tsr-btn tsr-btn-small tsr-btn-ghost" onClick={() => { setStrategy(defaultStrategy()); setEditing(false); }}>Cancel</button>}</div>
-                <label>Subject Title<select required value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setStrategy(defaultStrategy()); setEditing(false); }}><option value="">Select subject</option>{subjects.map((item) => <option key={item.id} value={item.id}>{item.subject_title}</option>)}</select></label>
+                <div className="tsr-panel-heading"><div><h3>{editing ? "Edit Teaching Strategy" : "Add Teaching Strategy"}</h3><p>Save a draft or mark it as final for documentation.</p></div>{editing && <button type="button" className="tsr-btn tsr-btn-small tsr-btn-ghost" onClick={() => { setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}>Cancel</button>}</div>
+                <label>Subject Title<select required value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}><option value="">Select subject</option>{subjects.map((item) => <option key={item.id} value={item.id}>{item.subject_title}</option>)}</select></label>
                 <label>Strategy Title<select required value={strategy.strategy_title} onChange={(e) => setStrategy((p) => ({ ...p, strategy_title: e.target.value }))}><option value="">Select strategy</option>{STRATEGY_TITLES.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
                 <div className="tsr-form-grid">
                   <label>Date<input type="date" required value={strategy.activity_date} onChange={(e) => setStrategy((p) => ({ ...p, activity_date: e.target.value }))} /></label>
