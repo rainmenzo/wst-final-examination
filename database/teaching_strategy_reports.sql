@@ -94,8 +94,8 @@ with check (exists (
 -- Public read allows report previews and exported Word files to display images.
 -- Upload/update/delete remain restricted to the owning instructor's folder.
 insert into storage.buckets (id, name, public)
-values ('teaching-strategy-assets', 'teaching-strategy-assets', true)
-on conflict (id) do update set public = true;
+values ('teaching-strategy-assets', 'teaching-strategy-assets', false)
+on conflict (id) do update set public = false;
 
 drop policy if exists "Teachers upload strategy assets" on storage.objects;
 create policy "Teachers upload strategy assets" on storage.objects
@@ -120,6 +120,14 @@ with check (
 drop policy if exists "Teachers delete strategy assets" on storage.objects;
 create policy "Teachers delete strategy assets" on storage.objects
 for delete to authenticated
+using (
+  bucket_id = 'teaching-strategy-assets'
+  and (storage.foldername(name))[1] = auth.uid()::text
+);
+
+drop policy if exists "Teachers read their strategy assets" on storage.objects;
+create policy "Teachers read their strategy assets" on storage.objects
+for select to authenticated
 using (
   bucket_id = 'teaching-strategy-assets'
   and (storage.foldername(name))[1] = auth.uid()::text
