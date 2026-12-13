@@ -74,10 +74,14 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     setLessons(lessonResult.data || []);
     const prepared = await Promise.all((strategyResult.data || []).map(async (item) => ({
       ...item,
-      teaching_strategy_images: (item.teaching_strategy_images || []).sort((a, b) => a.sort_order - b.sort_order).map((img) => ({
-        ...img,
-        url: supabase.storage.from(BUCKET).getPublicUrl(img.storage_path).data.publicUrl
-      }))
+      teaching_strategy_images: await Promise.all((item.teaching_strategy_images || [])
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map(async (img) => {
+          const { data: signed, error: signedError } = await supabase.storage
+            .from(BUCKET).createSignedUrl(img.storage_path, 60 * 60);
+          if (signedError) throw signedError;
+          return { ...img, url: signed.signedUrl };
+        }))
     })));
     setStrategies(prepared);
     setError("");
