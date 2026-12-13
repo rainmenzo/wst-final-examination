@@ -289,6 +289,10 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     </article>`;
   }, [subject, strategies]);
 
+  const exportReportHtml = reportHtml
+    .replace(/<p class="assignment">[\\s\\S]*?<\\/p>/, "")
+    .replace(/(<section class="strategy">)\\s*<h2>[\\s\\S]*?<\\/h2>/g, "$1");
+
   const openPrint = () => {
     const w = window.open("", "_blank");
     if (!w) { setError("Allow pop-ups to open the printable report."); return; }
@@ -302,7 +306,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       .photos{display:flex;flex-direction:column;align-items:center;gap:10px}.photos:empty{display:none}
       .photos img{display:block;width:4in;height:3in;object-fit:cover}.caption{text-align:center;line-height:1;margin-top:14px}
       @media screen{body{max-width:8.5in;margin:20px auto;padding:0 .68in}}
-    </style></head><body>${reportHtml}</body></html>`);
+    </style></head><body>${exportReportHtml}</body></html>`);
     w.document.close(); w.focus(); w.print();
   };
 
