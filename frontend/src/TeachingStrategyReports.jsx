@@ -290,8 +290,8 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   }, [subject, strategies]);
 
   const exportReportHtml = reportHtml
-    .replace(/<p class="assignment">[\\s\\S]*?<\\/p>/, "")
-    .replace(/(<section class="strategy">)\\s*<h2>[\\s\\S]*?<\\/h2>/g, "$1");
+    .replace(/<p class="assignment">[\s\S]*?<\/p>/, "")
+    .replace(/(<section class="strategy">)\s*<h2>[\s\S]*?<\/h2>/g, "$1");
 
   const openPrint = () => {
     const w = window.open("", "_blank");
