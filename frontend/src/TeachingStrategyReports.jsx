@@ -184,9 +184,9 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       id: item.id, strategy_title: item.strategy_title, activity_date: item.activity_date,
       assessment_type: item.assessment_type, topics: item.topics || "",
       lesson_ids: item.lesson_ids || [], year_and_section: item.year_and_section || "",
-      caption: item.caption || "", status: item.status, files: [], remove_image_ids: []
+      caption: item.caption || "", caption_is_manual: Boolean(item.caption_is_manual), status: item.status, files: [], remove_image_ids: []
     });
-    setCaptionManuallyEdited(Boolean(item.caption));
+    setCaptionManuallyEdited(Boolean(item.caption_is_manual));
     setEditing(true); setActiveTab("strategies");
   };
 
@@ -238,7 +238,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       activity_date: strategy.activity_date, assessment_type: strategy.assessment_type,
       topics: selectedLessonTitles.join(", ") || strategy.topics.trim(),
       lesson_ids: strategy.lesson_ids, year_and_section: strategy.year_and_section,
-      caption: strategy.caption.trim(), status: strategy.status
+      caption: strategy.caption.trim(), caption_is_manual: captionManuallyEdited, status: strategy.status
     };
     const result = strategy.id
       ? await supabase.from("teaching_strategies").update(payload).eq("id", strategy.id).select().single()
