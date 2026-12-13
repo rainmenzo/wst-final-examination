@@ -1,7 +1,8 @@
+
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
-import TeacherDashboard from "./TeacherDashboard";
+import TeacherDashboard from './TeacherDashboard';
 
 const sections = [
   'MB BSIT 1-A',
@@ -29,8 +30,33 @@ const categories = [
   },
 ];
 
+const resultValue = (data, ...keys) => {
+  for (const key of keys) {
+    if (data?.[key] !== undefined && data?.[key] !== null) {
+      return data[key];
+    }
+  }
+  return null;
+};
+
+const formatDate = (value) => {
+  if (!value) return '—';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return '—';
+
+  return date.toLocaleString('en-PH', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+  });
+};
+
 function App() {
   const [showTeacherDashboard, setShowTeacherDashboard] = useState(false);
+
+  const [portalMode, setPortalMode] = useState('exam');
+
   const [studentId, setStudentId] = useState('');
   const [fullname, setFullname] = useState('');
   const [section, setSection] = useState('');
@@ -48,6 +74,15 @@ function App() {
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionDone, setSubmissionDone] = useState(false);
+
+  // Published result portal state.
+  const [resultStudentId, setResultStudentId] = useState('');
+  const [resultFullname, setResultFullname] = useState('');
+  const [resultSection, setResultSection] = useState('');
+  const [resultPin, setResultPin] = useState('');
+  const [publishedResult, setPublishedResult] = useState(null);
+  const [resultError, setResultError] = useState('');
+  const [checkingResult, setCheckingResult] = useState(false);
 
   const restoreStarted = useRef(false);
   const totalAnswered = answeredIds.length;
@@ -158,6 +193,7 @@ function App() {
     restoreExam();
   }, []);
 
+  // Verify student and start a new examination.
   const handleVerification = async (e) => {
     e.preventDefault();
     setError('');
@@ -200,6 +236,7 @@ function App() {
     }
   };
 
+  // Resume an existing examination.
   const handleResumeAttempt = async (e) => {
     e.preventDefault();
 
@@ -250,9 +287,57 @@ function App() {
     }
   };
 
-  const openQuestion = (question) => {
-    if (answeredIds.includes(Number(question.id))) return;
-    setActiveQuestion(question);
+  // Verify identity and PIN for a published examination result.
+  const handleCheckResult = async (e) => {
+    e.preventDefault();
+
+    setResultError('');
+    setPublishedResult(null);
+
+    if (!/^\d{6}$/.test(resultPin)) {
+      setResultError('Please enter your six-digit result PIN.');
+      return;
+    }
+
+    setCheckingResult(true);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        'verify_published_exam_result',
+        {
+          p_student_id: resultStudentId.trim(),
+          p_fullname: resultFullname.trim(),
+          p_section: resultSection,
+          p_pin: resultPin,
+          p_exam_id: 1,
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data || data.ok !== true) {
+        throw new Error(
+          data?.message ||
+          'Unable to verify your result. Check your information and PIN.'
+        );
+      }
+
+      // Some RPC implementations return the result in a nested object.
+      const record =
+        data.result ||
+        data.record ||
+        data.student_result ||
+        data;
+
+      setPublishedResult(record);
+    } catch (err) {
+      console.error('Published result verification error:', err);
+      setResultError(
+        err.message || 'Unable to retrieve your published result.'
+      );
+    } finally {
+      setCheckingResult(false);
+    }
   };
 
   const handleAnswer = async (selectedAnswer) => {
@@ -370,7 +455,9 @@ function App() {
               key={question.id}
               type="button"
               className={`question-tile ${isAnswered ? 'answered' : ''}`}
-              onClick={() => openQuestion(question)}
+              onClick={() => {
+                if (!isAnswered) setActiveQuestion(question);
+              }}
               disabled={isAnswered}
             >
               <span className="question-number">{index + 1}</span>
@@ -382,6 +469,60 @@ function App() {
         })}
       </div>
     </section>
+  );
+
+  // Normalize score fields from the published-result RPC.
+  const resultStudentName = resultValue(
+    publishedResult,
+    'fullname',
+    'student_name',
+    'name'
+  ) || resultFullname;
+
+  const resultStudentNumber = resultValue(
+    publishedResult,
+    'student_id',
+    'studentid'
+  ) || resultStudentId;
+
+  const resultStudentSection = resultValue(
+    publishedResult,
+    'yearandsection',
+    'section'
+  ) || resultSection;
+
+  const mcScore = Number(
+    resultValue(publishedResult, 'mc_score', 'multiple_choice_score') ?? 0
+  );
+
+  const codeScore = Number(
+    resultValue(publishedResult, 'code_score', 'php_score') ?? 0
+  );
+
+  const totalScore = Number(
+    resultValue(publishedResult, 'total_score', 'score', 'final_score')
+      ?? mcScore + codeScore
+  );
+
+  const maximumScore = Number(
+    resultValue(publishedResult, 'max_score', 'maximum_score') ?? 60
+  );
+
+  const isPassed =
+    resultValue(publishedResult, 'passed', 'is_passed') ??
+    totalScore >= 30;
+
+  const submittedAt = resultValue(
+    publishedResult,
+    'submitted_at',
+    'exam_date',
+    'created_at'
+  );
+
+  const publishedAt = resultValue(
+    publishedResult,
+    'published_at',
+    'publication_date'
   );
 
   if (showTeacherDashboard) {
@@ -432,89 +573,299 @@ function App() {
 
       <main className="main-wrapper">
         {!verifiedStudent ? (
-          <section className="verification-card">
-            <span className="pill-badge">
-              Official Assessment · Database Verification Required
-            </span>
-
-            <h2>Web Systems and Technology - Final Examination</h2>
-
-            <p className="description">
-              Enter your Student ID Number, Full Name, and Section
-              to verify your examination record.
-            </p>
-
-            <form onSubmit={handleVerification}>
-              <div className="form-row">
-                <div>
-                  <label htmlFor="studentId">Student ID Number</label>
-                  <input
-                    id="studentId"
-                    value={studentId}
-                    onChange={(e) => setStudentId(e.target.value)}
-                    placeholder="Enter your Student ID"
-                    required
-                    disabled={isLoading}
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="section">Section</label>
-                  <select
-                    id="section"
-                    value={section}
-                    onChange={(e) => setSection(e.target.value)}
-                    required
-                    disabled={isLoading}
-                  >
-                    <option value="">Select your section</option>
-                    {sections.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <label htmlFor="fullname">Full Name</label>
-              <input
-                id="fullname"
-                value={fullname}
-                onChange={(e) => setFullname(e.target.value)}
-                placeholder="Enter your complete name"
-                required
-                disabled={isLoading}
-              />
-
-              {error && <p className="error-message">{error}</p>}
-
+          <>
+            <div className="student-portal-tabs">
               <button
-                type="submit"
-                className="primary-button"
-                disabled={isLoading}
+                type="button"
+                className={portalMode === 'exam' ? 'active' : ''}
+                onClick={() => {
+                  setPortalMode('exam');
+                  setError('');
+                }}
               >
-                {isLoading ? 'Verifying...' : 'Verify & Start Examination →'}
+                Take Examination
               </button>
 
               <button
                 type="button"
-                className="secondary-button"
-                onClick={handleResumeAttempt}
-                disabled={isLoading}
+                className={portalMode === 'result' ? 'active' : ''}
+                onClick={() => {
+                  setPortalMode('result');
+                  setError('');
+                  setResultError('');
+                }}
               >
-                {isLoading ? 'Please wait...' : 'Resume Examination'}
+                View Published Result
               </button>
-            </form>
-
-            <div className="exam-notice">
-              <strong>Stage 1: Multiple Choice</strong>
-              <p>12 Remembering + 18 Synthesizing = 30 questions</p>
-              <hr />
-              <strong>Stage 2: PHP Code Challenge — 30 Points</strong>
-              <p>Unlocks after completing all 30 multiple-choice questions.</p>
             </div>
-          </section>
+
+            {portalMode === 'exam' ? (
+              <section className="verification-card">
+                <span className="pill-badge">
+                  Official Assessment · Database Verification Required
+                </span>
+
+                <h2>Web Systems and Technology - Final Examination</h2>
+
+                <p className="description">
+                  Enter your Student ID Number, Full Name, and Section
+                  to verify your examination record.
+                </p>
+
+                <form onSubmit={handleVerification}>
+                  <div className="form-row">
+                    <div>
+                      <label htmlFor="studentId">Student ID Number</label>
+                      <input
+                        id="studentId"
+                        value={studentId}
+                        onChange={(e) => setStudentId(e.target.value)}
+                        placeholder="Enter your Student ID"
+                        required
+                        disabled={isLoading}
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="section">Section</label>
+                      <select
+                        id="section"
+                        value={section}
+                        onChange={(e) => setSection(e.target.value)}
+                        required
+                        disabled={isLoading}
+                      >
+                        <option value="">Select your section</option>
+                        {sections.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  <label htmlFor="fullname">Full Name</label>
+                  <input
+                    id="fullname"
+                    value={fullname}
+                    onChange={(e) => setFullname(e.target.value)}
+                    placeholder="Enter your complete name"
+                    required
+                    disabled={isLoading}
+                  />
+
+                  {error && <p className="error-message">{error}</p>}
+
+                  <button
+                    type="submit"
+                    className="primary-button"
+                    disabled={isLoading}
+                  >
+                    {isLoading
+                      ? 'Verifying...'
+                      : 'Verify & Start Examination →'}
+                  </button>
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={handleResumeAttempt}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? 'Please wait...' : 'Resume Examination'}
+                  </button>
+                </form>
+
+                <div className="exam-notice">
+                  <strong>Stage 1: Multiple Choice</strong>
+                  <p>12 Remembering + 18 Synthesizing = 30 questions</p>
+                  <hr />
+                  <strong>Stage 2: PHP Code Challenge — 30 Points</strong>
+                  <p>
+                    Unlocks after completing all 30 multiple-choice questions.
+                  </p>
+                </div>
+              </section>
+            ) : (
+              <section className="verification-card result-verification-card">
+                <span className="pill-badge">
+                  Secure Result Access · PIN Verification Required
+                </span>
+
+                <h2>View Your Examination Result</h2>
+
+                <p className="description">
+                  Enter the same student information used during your
+                  examination and the six-digit PIN provided by your
+                  instructor.
+                </p>
+
+                {!publishedResult ? (
+                  <form onSubmit={handleCheckResult}>
+                    <label htmlFor="resultStudentId">
+                      Student ID Number
+                    </label>
+                    <input
+                      id="resultStudentId"
+                      value={resultStudentId}
+                      onChange={(e) => setResultStudentId(e.target.value)}
+                      placeholder="Enter your Student ID"
+                      autoComplete="username"
+                      required
+                      disabled={checkingResult}
+                    />
+
+                    <label htmlFor="resultFullname">Full Name</label>
+                    <input
+                      id="resultFullname"
+                      value={resultFullname}
+                      onChange={(e) => setResultFullname(e.target.value)}
+                      placeholder="Enter your complete name"
+                      required
+                      disabled={checkingResult}
+                    />
+
+                    <label htmlFor="resultSection">Section</label>
+                    <select
+                      id="resultSection"
+                      value={resultSection}
+                      onChange={(e) => setResultSection(e.target.value)}
+                      required
+                      disabled={checkingResult}
+                    >
+                      <option value="">Select your section</option>
+                      {sections.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+
+                    <label htmlFor="resultPin">Six-Digit Result PIN</label>
+                    <input
+                      id="resultPin"
+                      type="password"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      minLength={6}
+                      value={resultPin}
+                      onChange={(e) =>
+                        setResultPin(e.target.value.replace(/\D/g, '').slice(0, 6))
+                      }
+                      placeholder="Enter your 6-digit PIN"
+                      autoComplete="one-time-code"
+                      required
+                      disabled={checkingResult}
+                    />
+
+                    {resultError && (
+                      <p className="error-message">{resultError}</p>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="primary-button"
+                      disabled={checkingResult}
+                    >
+                      {checkingResult
+                        ? 'Verifying result...'
+                        : 'Verify PIN & View Result →'}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="published-result">
+                    <div className="result-card-heading">
+                      <span className="result-institution">
+                        OCCIDENTAL MINDORO STATE UNIVERSITY
+                      </span>
+                      <span className="result-department">
+                        Department of Information Technology
+                      </span>
+                      <h3>Student Examination Record</h3>
+                      <p>Web Systems and Technology · Final Examination</p>
+                    </div>
+
+                    <div className="result-student-details">
+                      <div>
+                        <span>Student Name</span>
+                        <strong>{resultStudentName}</strong>
+                      </div>
+                      <div>
+                        <span>Student ID</span>
+                        <strong>{resultStudentNumber}</strong>
+                      </div>
+                      <div>
+                        <span>Section</span>
+                        <strong>{resultStudentSection}</strong>
+                      </div>
+                    </div>
+
+                    <div className="result-total">
+                      <span>Final Examination Score</span>
+                      <strong>
+                        {totalScore}
+                        <small> / {maximumScore}</small>
+                      </strong>
+                      <span className={`result-remark ${isPassed ? 'passed' : 'failed'}`}>
+                        {isPassed ? 'PASSED' : 'FAILED'}
+                      </span>
+                    </div>
+
+                    <div className="result-breakdown">
+                      <div>
+                        <span>Multiple Choice</span>
+                        <strong>{mcScore} / 30</strong>
+                      </div>
+                      <div>
+                        <span>PHP Code Challenge</span>
+                        <strong>{codeScore} / 30</strong>
+                      </div>
+                    </div>
+
+                    <div className="result-dates">
+                      <p>
+                        <span>Examination Date</span>
+                        <strong>{formatDate(submittedAt)}</strong>
+                      </p>
+                      <p>
+                        <span>Publication Date</span>
+                        <strong>{formatDate(publishedAt)}</strong>
+                      </p>
+                    </div>
+
+                    <p className="result-confidential-note">
+                      This is an official examination record. Keep a copy
+                      for your reference.
+                    </p>
+
+                    <div className="result-actions">
+                      <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => window.print()}
+                      >
+                        Print / Save as PDF
+                      </button>
+
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => {
+                          setPublishedResult(null);
+                          setResultPin('');
+                          setResultError('');
+                        }}
+                      >
+                        Check Another Result
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+          </>
         ) : (
           <>
             <section className="board-banner">
