@@ -299,8 +299,8 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       .report-header strong{font-size:11pt}.report-header h2{font-family:"Old English Text MT",serif;font-size:14pt;font-weight:normal;margin:4px 0}
       .report-header h1{font-size:16pt;margin:12px 0}.assignment{margin-top:12px!important}
       .strategy{page-break-inside:avoid;margin:22px 0;text-align:center}.strategy h2{text-align:center;font-size:13pt}
-      .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photos:empty{display:none}
-      .photos img{width:100%;aspect-ratio:4/3;object-fit:cover}.caption{text-align:justify;line-height:1.45}
+      .photos{display:flex;flex-direction:column;align-items:center;gap:10px}.photos:empty{display:none}
+      .photos img{display:block;width:4in;height:3in;object-fit:cover}.caption{text-align:center;line-height:1;margin-top:14px}
       @media screen{body{max-width:8.5in;margin:20px auto;padding:0 .68in}}
     </style></head><body>${reportHtml}</body></html>`);
     w.document.close(); w.focus(); w.print();
@@ -308,13 +308,13 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
 
   const downloadWord = () => {
     const doc = `<!doctype html><html><head><meta charset="utf-8"><style>
-      @page{size:8.5in 13in;margin:1.86in .68in .19in}
-      body{font-family:"Times New Roman";font-size:11pt}.report-header{text-align:center}
+      @page{size:8.5in 13in;margin:.86in .68in .19in}
+      body{font-family:"Times New Roman";font-size:11pt;line-height:1;text-align:center}.report-header{text-align:center}
       .report-header p{font-size:10pt;margin:2px}.report-header strong{font-size:11pt}
-      .report-header h2{font-family:"Old English Text MT";font-size:14pt;font-weight:normal}
-      .strategy{page-break-inside:avoid;margin:22px 0}.strategy h2{text-align:center;font-size:13pt}
-      .photos{display:flex;gap:8px}.photos img{width:32%;height:auto;aspect-ratio:4/3;object-fit:cover}
-      .caption{text-align:justify;line-height:1.45}
+      .report-header h2{font-family:"Old English Text MT";font-size:14pt;font-weight:normal;margin:4px 0}.degree-divider{border-top:3px double #111;margin:8px auto 4px;width:100%}
+      .strategy{page-break-inside:avoid;margin:22px 0;text-align:center}.strategy h2{text-align:center;font-size:13pt}
+      .photos{display:flex;flex-direction:column;align-items:center;gap:10px}.photos img{display:block;width:4in;height:3in;object-fit:cover}
+      .caption{text-align:center;line-height:1;margin-top:14px}
     </style></head><body>${reportHtml}</body></html>`;
     const blob = new Blob(["\ufeff", doc], { type: "application/msword" });
     const url = URL.createObjectURL(blob);
