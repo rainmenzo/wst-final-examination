@@ -40,3 +40,11 @@
 .admin-footnote { margin: 15px 0 0; color: #77849a; font-size: 11px; line-height: 1.6; }
 @media (max-width: 800px) { .admin-layout { grid-template-columns: 1fr; } .admin-sidebar { padding: 14px 18px; } .admin-side-label, .admin-nav-note { display: none; } .admin-stat-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .admin-filter-grid { grid-template-columns: 1fr; } .admin-panel { padding: 15px; } }
+
+.admin-nav-item { display: flex; align-items: center; gap: 10px; width: 100%; margin: 5px 0; border: 0; color: #eaf0f8; text-align: left; cursor: pointer; background: transparent; }
+.admin-nav-item.active, .admin-nav-item:hover { background: rgba(255,255,255,.14); }
+.admin-quick-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 20px; }
+.admin-quick-links button { display: grid; gap: 8px; padding: 18px; border: 1px solid #e5eaf1; border-radius: 11px; background: #fff; color: #263750; text-align: left; cursor: pointer; }
+.admin-quick-links button:hover { border-color: #9eb2cf; background: #f8faff; }
+.admin-quick-links span { color: #718096; font-size: 12px; }
+@media(max-width:560px){.admin-quick-links{grid-template-columns:1fr}}
