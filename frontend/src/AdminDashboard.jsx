@@ -4,6 +4,7 @@ import "./AdminDashboard.css";
 import SubjectManagement from "./SubjectManagement";
 import InstructorManagement from "./InstructorManagement";
 import AcademicManagement from "./AcademicManagement";
+import CategoryManagement from "./CategoryManagement";
 import "./SubjectManagement.css";
 
 const displayName = (student) =>
@@ -157,11 +158,14 @@ export default function AdminDashboard({ onSignOut }) {
           <button type="button" className={`admin-nav-item ${activePage === "subjects" ? "active" : ""}`} onClick={() => setActivePage("subjects")}>▤ <span>Subject Management</span></button>
           <button type="button" className={`admin-nav-item ${activePage === "instructors" ? "active" : ""}`} onClick={() => setActivePage("instructors")}>♙ <span>Instructor Management</span></button>
           <button type="button" className={`admin-nav-item ${activePage === "academic" ? "active" : ""}`} onClick={() => setActivePage("academic")}>▦ <span>Academic Management</span></button>
+          <button type="button" className={`admin-nav-item ${activePage === "categories" ? "active" : ""}`} onClick={() => setActivePage("categories")}>☷ <span>Category Management</span></button>
           <button type="button" className={`admin-nav-item ${activePage === "classlists" ? "active" : ""}`} onClick={() => setActivePage("classlists")}>▣ <span>Classlist Management</span></button>
           <div className="admin-nav-note">More administration modules will be added in upcoming stages.</div>
         </aside>
 
-        {activePage === "academic" ? (
+        {activePage === "categories" ? (
+          <CategoryManagement />
+        ) : activePage === "academic" ? (
           <AcademicManagement />
         ) : activePage === "instructors" ? (
           <InstructorManagement />
@@ -180,6 +184,7 @@ export default function AdminDashboard({ onSignOut }) {
                 <button type="button" onClick={() => setActivePage("subjects")}><strong>Subject Management</strong><span>Maintain the shared subject catalog.</span></button>
                 <button type="button" onClick={() => setActivePage("instructors")}><strong>Instructor Management</strong><span>Review instructor profiles and teaching assignments.</span></button>
                 <button type="button" onClick={() => setActivePage("academic")}><strong>Academic Management</strong><span>Manage academic years, semesters, and terms.</span></button>
+                <button type="button" onClick={() => setActivePage("categories")}><strong>Category Management</strong><span>Set shared assignment and assessment categories.</span></button>
                 <button type="button" onClick={() => setActivePage("classlists")}><strong>Classlist Management</strong><span>Review students enrolled in subject offerings.</span></button>
               </div>
             </section>
