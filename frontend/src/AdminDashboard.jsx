@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import "./AdminDashboard.css";
 import SubjectManagement from "./SubjectManagement";
+import InstructorManagement from "./InstructorManagement";
 import "./SubjectManagement.css";
 
 const displayName = (student) =>
@@ -153,11 +154,14 @@ export default function AdminDashboard({ onSignOut }) {
           <p className="admin-side-label">WORKSPACE</p>
           <button type="button" className={`admin-nav-item ${activePage === "overview" ? "active" : ""}`} onClick={() => setActivePage("overview")}>▦ <span>Dashboard</span></button>
           <button type="button" className={`admin-nav-item ${activePage === "subjects" ? "active" : ""}`} onClick={() => setActivePage("subjects")}>▤ <span>Subject Management</span></button>
+          <button type="button" className={`admin-nav-item ${activePage === "instructors" ? "active" : ""}`} onClick={() => setActivePage("instructors")}>♙ <span>Instructor Management</span></button>
           <button type="button" className={`admin-nav-item ${activePage === "classlists" ? "active" : ""}`} onClick={() => setActivePage("classlists")}>▣ <span>Classlist Management</span></button>
           <div className="admin-nav-note">More administration modules will be added in upcoming stages.</div>
         </aside>
 
-        {activePage === "subjects" ? (
+        {activePage === "instructors" ? (
+          <InstructorManagement />
+        ) : activePage === "subjects" ? (
           <SubjectManagement />
         ) : activePage === "overview" ? (
           <section className="admin-content">
@@ -170,6 +174,7 @@ export default function AdminDashboard({ onSignOut }) {
             <section className="admin-panel"><div className="admin-panel-heading"><div><h2>Administrator tools</h2><p>Choose a workspace from the sidebar to continue.</p></div></div>
               <div className="admin-quick-links">
                 <button type="button" onClick={() => setActivePage("subjects")}><strong>Subject Management</strong><span>Maintain the shared subject catalog.</span></button>
+                <button type="button" onClick={() => setActivePage("instructors")}><strong>Instructor Management</strong><span>Review instructor profiles and teaching assignments.</span></button>
                 <button type="button" onClick={() => setActivePage("classlists")}><strong>Classlist Management</strong><span>Review students enrolled in subject offerings.</span></button>
               </div>
             </section>
