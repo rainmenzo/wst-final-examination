@@ -6,6 +6,7 @@ import InstructorManagement from "./InstructorManagement";
 import InstructorInvite from "./InstructorInvite";
 import AcademicManagement from "./AcademicManagement";
 import CategoryManagement from "./CategoryManagement";
+import ClasslistManagement from "./ClasslistManagement";
 import "./SubjectManagement.css";
 
 const displayName = (student) =>
@@ -165,7 +166,9 @@ export default function AdminDashboard({ onSignOut }) {
           <div className="admin-nav-note">More administration modules will be added in upcoming stages.</div>
         </aside>
 
-        {activePage === "invite-instructor" ? (
+        {activePage === "classlists" ? (
+          <ClasslistManagement />
+        ) : activePage === "invite-instructor" ? (
           <InstructorInvite />
         ) : activePage === "categories" ? (
           <CategoryManagement />
