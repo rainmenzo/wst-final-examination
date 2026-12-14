@@ -4,7 +4,7 @@ import TeacherDashboard from "./TeacherDashboard";
 import AdminDashboard from "./AdminDashboard";
 import "./StaffPortal.css";
 
-export default function StaffPortal({ onBackToExam }) {
+export default function StaffPortal({ onBackToExam, expectedRole }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(null);
@@ -32,6 +32,9 @@ export default function StaffPortal({ onBackToExam }) {
       if (roleError) throw roleError;
       if (!roleRecord || !["admin", "instructor"].includes(roleRecord.role)) {
         throw new Error("This account does not have an administrator or instructor role.");
+      }
+      if (roleRecord.role !== expectedRole) {
+        throw new Error(`This account is not registered as an ${expectedRole === "admin" ? "administrator" : "instructor"}. Please choose the correct account type.`);
       }
 
       if (roleRecord.role === "instructor") {
