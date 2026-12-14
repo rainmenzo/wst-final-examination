@@ -380,7 +380,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
                 </select></label>
                 <label>Year and Section<select required value={strategy.year_and_section} onChange={(e) => setStrategy((p) => ({ ...p, year_and_section: e.target.value }))}>
                   <option value="">Select year and section</option>
-                  {SECTIONS.map((section) => <option key={section} value={`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}>{`BSIT ${String(subject.year_level || "").match(/\\d/)?.[0] || "1"}-${section}`}</option>)}
+                  {SECTIONS.map((section) => <option key={section} value={`BSIT ${String(subject.year_level || "").match(/\d/)?.[0] || "1"}-${section}`}>{`BSIT ${String(subject.year_level || "").match(/\d/)?.[0] || "1"}-${section}`}</option>)}
                 </select></label>
                 <label>Caption / Description<textarea rows="4" value={strategy.caption} onChange={(e) => { setCaptionManuallyEdited(true); setStrategy((p) => ({ ...p, caption: e.target.value })); }} placeholder="Complete the required fields to generate a caption automatically." /></label>
                 <button type="button" className="tsr-btn tsr-btn-ghost tsr-caption-refresh" onClick={() => { setCaptionManuallyEdited(false); setStrategy((p) => ({ ...p, caption: generatedCaption })); }}>Regenerate Caption</button>
