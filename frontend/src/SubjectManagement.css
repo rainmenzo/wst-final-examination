@@ -14,3 +14,6 @@
 .instructor-assignment-form select { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #dce3ed; border-radius: 9px; background: #fff; color: #172033; font: inherit; }
 .subject-action-button { padding: 7px 10px; border: 1px solid #dce3ed; border-radius: 7px; background: #fff; color: #314563; cursor: pointer; font-size: 12px; font-weight: 700; }
 .instructor-load-panel { margin-top: 18px; }
+
+.academic-period-form .academic-active-check { display: flex; align-items: center; gap: 9px; align-self: end; min-height: 42px; }
+.academic-period-form .academic-active-check input { width: 16px; min-height: 16px; margin: 0; }
