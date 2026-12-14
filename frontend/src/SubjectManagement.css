@@ -36,3 +36,8 @@
 .classlist-row-actions select { max-width:150px; min-height:32px; border:1px solid #dce3ed; border-radius:7px; padding:5px; color:#314563; background:#fff; }
 .classlist-row-actions button { padding:6px 9px; border:1px solid #dce3ed; border-radius:7px; background:#fff; color:#314563; cursor:pointer; font-size:11px; font-weight:700; }
 .classlist-row-actions button:disabled { opacity:.5; cursor:not-allowed; }
+
+.instructor-invite-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.instructor-created-panel { margin-bottom:18px; }
+.instructor-created-panel p { color:#53627a; margin:8px 0; }
+@media(max-width:560px){.instructor-invite-form{grid-template-columns:1fr}}
