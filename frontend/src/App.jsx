@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
 import StaffPortal from './StaffPortal';
+import AccountTypeSelection from './AccountTypeSelection';
 
 const sections = [
   'MB BSIT 1-A',
@@ -53,7 +54,7 @@ const formatDate = (value) => {
 };
 
 function App() {
-  const [showTeacherDashboard, setShowTeacherDashboard] = useState(false);
+  const [selectedAccountType, setSelectedAccountType] = useState(null);
 
   const [portalMode, setPortalMode] = useState('exam');
 
@@ -139,7 +140,7 @@ function App() {
 
   // Restore an in-progress attempt automatically after a page refresh.
   useEffect(() => {
-    if (restoreStarted.current) return;
+    if (selectedAccountType !== 'student' || restoreStarted.current) return;
     restoreStarted.current = true;
 
     const restoreExam = async () => {
@@ -191,7 +192,7 @@ function App() {
     };
 
     restoreExam();
-  }, []);
+  }, [selectedAccountType]);
 
   // Verify student and start a new examination.
   const handleVerification = async (e) => {
@@ -525,10 +526,15 @@ function App() {
     'publication_date'
   );
 
-  if (showTeacherDashboard) {
+  if (!selectedAccountType) {
+    return <AccountTypeSelection onSelect={setSelectedAccountType} />;
+  }
+
+  if (selectedAccountType === 'admin' || selectedAccountType === 'instructor') {
     return (
       <StaffPortal
-        onBackToExam={() => setShowTeacherDashboard(false)}
+        expectedRole={selectedAccountType}
+        onBackToExam={() => setSelectedAccountType(null)}
       />
     );
   }
@@ -564,10 +570,10 @@ function App() {
         <button
           type="button"
           className="teacher-portal-button"
-          onClick={() => setShowTeacherDashboard(true)}
+          onClick={() => setSelectedAccountType(null)}
         >
-          <span aria-hidden="true">👨‍🏫</span>
-          Staff Portal
+          <span aria-hidden="true">←</span>
+          Change Portal
         </button>
       </header>
 
