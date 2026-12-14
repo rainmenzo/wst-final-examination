@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
-import TeacherDashboard from './TeacherDashboard';
+import StaffPortal from './StaffPortal';
 
 const sections = [
   'MB BSIT 1-A',
@@ -527,7 +527,7 @@ function App() {
 
   if (showTeacherDashboard) {
     return (
-      <TeacherDashboard
+      <StaffPortal
         onBackToExam={() => setShowTeacherDashboard(false)}
       />
     );
@@ -567,7 +567,7 @@ function App() {
           onClick={() => setShowTeacherDashboard(true)}
         >
           <span aria-hidden="true">👨‍🏫</span>
-          Teacher Portal
+          Staff Portal
         </button>
       </header>
 
