@@ -1,0 +1,117 @@
+import { useState } from "react";
+import { supabase } from "./lib/supabase";
+import TeacherDashboard from "./TeacherDashboard";
+import AdminDashboard from "./AdminDashboard";
+import "./StaffPortal.css";
+
+export default function StaffPortal({ onBackToExam }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signInError) throw signInError;
+
+      const { data: roleRecord, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (roleError) throw roleError;
+      if (!roleRecord || !["admin", "instructor"].includes(roleRecord.role)) {
+        throw new Error("This account does not have an administrator or instructor role.");
+      }
+
+      if (roleRecord.role === "instructor") {
+        const { data: profile, error: profileError } = await supabase
+          .from("teacher_profiles")
+          .select("user_id")
+          .eq("user_id", data.user.id)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (profileError) throw profileError;
+        if (!profile) throw new Error("Your instructor profile is inactive or missing.");
+      }
+
+      setRole(roleRecord.role);
+    } catch (loginError) {
+      await supabase.auth.signOut();
+      setError(loginError.message || "Unable to sign in.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const returnToExam = async () => {
+    await supabase.auth.signOut();
+    setRole(null);
+    setPassword("");
+    setError("");
+    onBackToExam?.();
+  };
+
+  if (role === "admin") {
+    return <AdminDashboard onSignOut={returnToExam} />;
+  }
+
+  if (role === "instructor") {
+    return <TeacherDashboard onBackToExam={returnToExam} />;
+  }
+
+  return (
+    <main className="staff-entry">
+      <form className="staff-entry-card" onSubmit={handleLogin}>
+        <div className="staff-mark">WST</div>
+        <p className="staff-eyebrow">STAFF PORTAL</p>
+        <h1>Welcome back</h1>
+        <p className="staff-muted">Sign in with your administrator or instructor account.</p>
+
+        {error && <div className="staff-error" role="alert">{error}</div>}
+
+        <label htmlFor="staff-email">Email address</label>
+        <input
+          id="staff-email"
+          type="email"
+          autoComplete="username"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@omsu.edu.ph"
+          required
+          disabled={loading}
+        />
+
+        <label htmlFor="staff-password">Password</label>
+        <input
+          id="staff-password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="Enter your password"
+          required
+          disabled={loading}
+        />
+
+        <button className="staff-submit" type="submit" disabled={loading}>
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+        <button className="staff-back" type="button" onClick={onBackToExam}>
+          Back to student examination
+        </button>
+      </form>
+    </main>
+  );
+}
