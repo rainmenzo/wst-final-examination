@@ -1,0 +1,72 @@
+.account-selection-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+  background: radial-gradient(circle at 15% 5%, #26366b 0, #111a36 42%, #0b1022 100%);
+}
+.account-selection-card {
+  width: min(100%, 680px);
+  padding: 42px;
+  border: 1px solid #34436e;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #192342, #141d38);
+  box-shadow: 0 24px 70px #050a1c88;
+  color: #e8ecff;
+  text-align: center;
+}
+.account-selection-logo {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #778cff, #575fcb);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+}
+.account-selection-eyebrow {
+  margin: 0;
+  color: #94a8ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.account-selection-card h1 {
+  margin: 10px 0;
+  color: #fff;
+  font: 700 clamp(28px, 5vw, 38px) 'Space Grotesk', sans-serif;
+}
+.account-selection-description { color: #9da9ca; margin: 0 0 28px; }
+.account-selection-options { display: grid; gap: 13px; text-align: left; }
+.account-selection-options button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #34436e;
+  border-radius: 14px;
+  background: #0e1730;
+  color: #e8ecff;
+  cursor: pointer;
+  text-align: left;
+  transition: .2s ease;
+}
+.account-selection-options button:hover {
+  border-color: #8495ff;
+  background: #202b4b;
+  transform: translateY(-2px);
+}
+.account-option-icon { font-size: 28px; }
+.account-option-copy { display: grid; gap: 5px; flex: 1; }
+.account-option-copy strong { color: #fff; font-size: 16px; }
+.account-option-copy small { color: #9da9ca; line-height: 1.5; }
+.account-option-arrow { color: #aebcff; font-size: 22px; }
+.account-selection-footer { margin: 25px 0 0; color: #7785a8; font-size: 11px; }
+@media (max-width: 520px) {
+  .account-selection-card { padding: 28px 18px; }
+  .account-selection-options button { padding: 15px 13px; gap: 12px; }
+}
