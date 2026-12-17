@@ -1668,3 +1668,77 @@ html, body, #root {
   background: var(--wst-accent) !important;
   color: var(--wst-accent-contrast) !important;
 }
+
+
+/* Login role selection: neutral, high-contrast cards — no green role buttons. */
+.account-selection-options button,
+:root[data-theme="dark"] .account-selection-options button {
+  display: flex !important;
+  width: 100%;
+  min-height: 76px !important;
+  padding: 18px 20px !important;
+  background: var(--wst-surface) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+  border-radius: 16px !important;
+  text-align: left;
+  box-shadow: 0 2px 8px rgba(20,30,25,.04) !important;
+}
+.account-selection-options button:hover,
+:root[data-theme="dark"] .account-selection-options button:hover {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+  border-color: #64748b !important;
+  box-shadow: 0 0 0 3px rgba(100,116,139,.16) !important;
+  transform: translateY(-1px);
+}
+.account-option-copy strong { color: var(--wst-text) !important; }
+.account-option-copy small { color: var(--wst-muted) !important; }
+.account-option-arrow { color: #52647d !important; }
+:root[data-theme="dark"] .account-option-arrow { color: #cbd5e1 !important; }
+.account-option-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  background: #eef2f7 !important;
+  color: #334155 !important;
+  font-size: 23px;
+}
+:root[data-theme="dark"] .account-option-icon {
+  background: #35404b !important;
+  color: #e2e8f0 !important;
+}
+/* Staff sign-in submit: charcoal in light mode, light neutral in dark mode. */
+.staff-entry .staff-submit {
+  background: #202a35 !important;
+  color: #ffffff !important;
+  border: 1px solid #202a35 !important;
+  font-weight: 700 !important;
+}
+.staff-entry .staff-submit:hover:not(:disabled) {
+  background: #344354 !important;
+  border-color: #344354 !important;
+  color: #ffffff !important;
+}
+:root[data-theme="dark"] .staff-entry .staff-submit {
+  background: #e2e8f0 !important;
+  color: #17212b !important;
+  border-color: #e2e8f0 !important;
+}
+:root[data-theme="dark"] .staff-entry .staff-submit:hover:not(:disabled) {
+  background: #ffffff !important;
+  color: #17212b !important;
+  border-color: #ffffff !important;
+}
+.staff-entry .staff-back {
+  background: transparent !important;
+  color: var(--wst-muted) !important;
+  border: 1px solid var(--wst-border) !important;
+}
+.staff-entry .staff-back:hover:not(:disabled) {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+}
