@@ -1797,7 +1797,8 @@ html, body, #root {
 
 /* Fixed-height portal shell: only the content viewport scrolls. */
 html, body, #root { height: 100%; min-height: 0; }
-body { overflow: hidden; }
+body { overflow-x: hidden; overflow-y: auto; }
+body:has(.wst-portal-layout) { overflow: hidden; }
 
 .admin-shell,
 .td-shell {
