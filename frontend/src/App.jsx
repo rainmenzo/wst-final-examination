@@ -545,45 +545,10 @@ function App() {
 
   return (
     <div className="exam-app">
-      <header className="exam-header">
-        <div className="brand">
-          <div className="brand-logo">&lt;/&gt;</div>
-          <div>
-            <span className="brand-subtitle">
-              Web Systems and Technology
-            </span>
-            <h1>Final Examination</h1>
-          </div>
-        </div>
-
-        {verifiedStudent && (
-          <div className="student-hud">
-            <div>
-              <strong>{verifiedStudent.fullname}</strong>
-              <small>
-                {verifiedStudent.student_id} · {verifiedStudent.yearandsection}
-              </small>
-            </div>
-            <div className="progress-box">
-              <small>MC Progress</small>
-              <strong>{totalAnswered} / 30</strong>
-            </div>
-          </div>
-        )}
-
-        <button
-          type="button"
-          className="teacher-portal-button"
-          onClick={() => setSelectedAccountType(null)}
-        >
-          <span aria-hidden="true">←</span>
-          Change Portal
-        </button>
-      </header>
 
       {verifiedStudent && (
         <div className="wst-portal-layout student-portal-layout">
-          <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
+          <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={() => setSelectedAccountType(null)} switchLabel="Change portal" items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
           <div className="wst-portal-main">
             {studentPage === "profile" || studentPage === "settings" ? (
               <section className="account-center">
@@ -613,6 +578,7 @@ function App() {
         {!verifiedStudent ? (
           <>
             <div className="student-portal-tabs">
+              <button type="button" className="student-portal-change" onClick={() => setSelectedAccountType(null)}>Change portal</button>
               <button
                 type="button"
                 className={portalMode === 'exam' ? 'active' : ''}
