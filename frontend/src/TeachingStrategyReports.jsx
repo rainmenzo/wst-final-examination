@@ -80,13 +80,22 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   const loadSubjectContent = useCallback(async (id) => {
     if (!id) { setSubject(null); setLessons([]); setStrategies([]); return; }
     const [subjectResult, lessonResult, strategyResult] = await Promise.all([
-      supabase.from("teaching_subjects").select("*").eq("id", id).single(),
+      supabase.from("teaching_subjects")
+        .select("*, subjects!inner(subject_code, subject_title, is_active)")
+        .eq("id", id)
+        .eq("subjects.is_active", true)
+        .single(),
       supabase.from("teaching_lessons").select("*").eq("subject_id", id).order("lesson_order"),
       supabase.from("teaching_strategies").select("*, teaching_strategy_images(*)").eq("subject_id", id).order("activity_date", { ascending: false })
     ]);
     const problem = subjectResult.error || lessonResult.error || strategyResult.error;
     if (problem) { setError(problem.message); return; }
-    setSubject(subjectResult.data);
+    const { subjects: catalogSubject, ...assignment } = subjectResult.data;
+    setSubject({
+      ...assignment,
+      subject_code: catalogSubject.subject_code,
+      subject_title: catalogSubject.subject_title,
+    });
     setLessons(lessonResult.data || []);
     const prepared = await Promise.all((strategyResult.data || []).map(async (item) => ({
       ...item,
