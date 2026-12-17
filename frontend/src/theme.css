@@ -1505,3 +1505,166 @@ html, body, #root {
   .staff-entry-card,.account-selection-card { padding: 24px 18px !important; }
   .exam-app .main-wrapper { padding: 18px 12px !important; }
 }
+
+
+/* Accessible, consistent button hierarchy across every portal */
+:root {
+  --wst-btn-primary-bg: #25291b;
+  --wst-btn-primary-text: #ffffff;
+  --wst-btn-primary-hover: #383e27;
+  --wst-btn-secondary-bg: #ffffff;
+  --wst-btn-secondary-text: #25291b;
+  --wst-btn-secondary-border: #cbd3ce;
+  --wst-btn-secondary-hover: #edf1ed;
+  --wst-btn-quiet-bg: transparent;
+  --wst-btn-quiet-text: #39423c;
+  --wst-btn-danger-bg: #fff0ee;
+  --wst-btn-danger-text: #a12e27;
+  --wst-btn-danger-border: #e8b8b3;
+  --wst-btn-disabled-bg: #e4e8e5;
+  --wst-btn-disabled-text: #737c76;
+}
+:root[data-theme="dark"] {
+  --wst-btn-primary-bg: #d4ed53;
+  --wst-btn-primary-text: #171914;
+  --wst-btn-primary-hover: #e2f77a;
+  --wst-btn-secondary-bg: #303637;
+  --wst-btn-secondary-text: #f2f5f1;
+  --wst-btn-secondary-border: #596260;
+  --wst-btn-secondary-hover: #3b4443;
+  --wst-btn-quiet-bg: transparent;
+  --wst-btn-quiet-text: #e0e7e1;
+  --wst-btn-danger-bg: #482b2b;
+  --wst-btn-danger-text: #ffc1ba;
+  --wst-btn-danger-border: #87504a;
+  --wst-btn-disabled-bg: #292f2f;
+  --wst-btn-disabled-text: #89928d;
+}
+
+/* Baseline: controls are visible against the panel, never low-contrast ghost buttons. */
+:where(.admin-content button:not(.admin-nav-item),
+  .td-shell button,
+  .exam-app button,
+  .staff-entry button,
+  .account-selection-page button) {
+  color: var(--wst-btn-secondary-text);
+  background: var(--wst-btn-secondary-bg);
+  border: 1px solid var(--wst-btn-secondary-border);
+  border-radius: 12px;
+  font-weight: 600;
+  text-shadow: none !important;
+  box-shadow: none;
+  min-height: 38px;
+}
+:where(.admin-content button:not(.admin-nav-item),
+  .td-shell button,.exam-app button,
+  .staff-entry button,.account-selection-page button):not(:disabled):hover {
+  background: var(--wst-btn-secondary-hover);
+  border-color: var(--wst-btn-secondary-border);
+  color: var(--wst-btn-secondary-text);
+}
+:where(.admin-content button:not(.admin-nav-item),
+  .td-shell button,.exam-app button,
+  .staff-entry button,.account-selection-page button):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--wst-accent) 55%, transparent) !important;
+  outline-offset: 2px;
+}
+:where(.admin-content button,.td-shell button,.exam-app button,
+  .staff-entry button,.account-selection-page button):disabled,
+:where(.admin-content button,.td-shell button,.exam-app button,
+  .staff-entry button,.account-selection-page button)[aria-disabled="true"] {
+  background: var(--wst-btn-disabled-bg) !important;
+  color: var(--wst-btn-disabled-text) !important;
+  border-color: var(--wst-border) !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+}
+
+/* Primary actions — create, save, submit, continue, invite. */
+:where(.admin-content .admin-primary,.admin-content .admin-submit,
+  .admin-content .primary-button,.admin-content .submit-button,
+  .td-shell .td-primary,.td-shell .primary-button,
+  .exam-app .primary-button,.exam-app .submit-button,
+  .staff-entry .staff-submit,.account-selection-page .account-selection-options button) {
+  background: var(--wst-btn-primary-bg) !important;
+  color: var(--wst-btn-primary-text) !important;
+  border: 1px solid var(--wst-btn-primary-bg) !important;
+  font-weight: 700 !important;
+}
+:where(.admin-content .admin-primary,.admin-content .admin-submit,
+  .admin-content .primary-button,.admin-content .submit-button,
+  .td-shell .td-primary,.td-shell .primary-button,
+  .exam-app .primary-button,.exam-app .submit-button,
+  .staff-entry .staff-submit,.account-selection-page .account-selection-options button):not(:disabled):hover {
+  background: var(--wst-btn-primary-hover) !important;
+  border-color: var(--wst-btn-primary-hover) !important;
+  color: var(--wst-btn-primary-text) !important;
+  transform: translateY(-1px);
+}
+
+/* Secondary actions — cancel, refresh, back, filters and utility controls. */
+:where(.admin-content .admin-refresh,.admin-content .admin-signout,
+  .td-shell .td-secondary,.td-shell .td-small-btn,
+  .exam-app .secondary-button,.staff-entry .staff-back) {
+  background: var(--wst-btn-secondary-bg) !important;
+  color: var(--wst-btn-secondary-text) !important;
+  border: 1px solid var(--wst-btn-secondary-border) !important;
+  font-weight: 600 !important;
+}
+:where(.admin-content .admin-refresh,.admin-content .admin-signout,
+  .td-shell .td-secondary,.td-shell .td-small-btn,
+  .exam-app .secondary-button,.staff-entry .staff-back):not(:disabled):hover {
+  background: var(--wst-btn-secondary-hover) !important;
+  color: var(--wst-btn-secondary-text) !important;
+}
+
+/* Quiet/text actions remain readable without competing with primary actions. */
+:where(.admin-content .admin-quiet,.td-shell .td-quiet,
+  .exam-app .text-button,.staff-entry .text-button) {
+  background: var(--wst-btn-quiet-bg) !important;
+  color: var(--wst-btn-quiet-text) !important;
+  border-color: transparent !important;
+}
+:root[data-theme="dark"] :where(.admin-content .admin-quiet,.td-shell .td-quiet,
+  .exam-app .text-button,.staff-entry .text-button) {
+  color: var(--wst-btn-quiet-text) !important;
+}
+
+/* Destructive actions — archive/delete/revoke are distinct from normal actions. */
+:where(.admin-content .admin-delete,.admin-content .admin-danger,
+  .admin-content .danger-button,.admin-content [data-variant="danger"],
+  .td-shell .td-danger,.exam-app .danger-button) {
+  background: var(--wst-btn-danger-bg) !important;
+  color: var(--wst-btn-danger-text) !important;
+  border: 1px solid var(--wst-btn-danger-border) !important;
+  font-weight: 700 !important;
+}
+:where(.admin-content .admin-delete,.admin-content .admin-danger,
+  .admin-content .danger-button,.admin-content [data-variant="danger"],
+  .td-shell .td-danger,.exam-app .danger-button):not(:disabled):hover {
+  filter: brightness(.96);
+}
+
+/* Student answer choices should be calm, readable surfaces, not solid accent blocks. */
+:where(.exam-app .choice-button,.exam-app .question-tile) {
+  background: var(--wst-btn-secondary-bg) !important;
+  color: var(--wst-btn-secondary-text) !important;
+  border: 1px solid var(--wst-btn-secondary-border) !important;
+}
+:where(.exam-app .choice-button[aria-pressed="true"],
+  .exam-app .choice-button.selected,.exam-app .question-tile.answered) {
+  background: var(--wst-accent-soft) !important;
+  color: var(--wst-text) !important;
+  border: 2px solid var(--wst-accent) !important;
+}
+.exam-app .question-tile:not(.answered) {
+  background: var(--wst-btn-secondary-bg) !important;
+  color: var(--wst-btn-secondary-text) !important;
+  border-color: var(--wst-btn-secondary-border) !important;
+}
+
+/* Sidebar selection remains the one intentionally high-emphasis navigation state. */
+.admin-nav-item.active {
+  background: var(--wst-accent) !important;
+  color: var(--wst-accent-contrast) !important;
+}
