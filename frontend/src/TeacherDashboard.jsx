@@ -556,14 +556,6 @@ export default function TeacherDashboard({ onBackToExam }) {
               Student view
             </button>
           )}
-
-          <button
-            className="td-secondary"
-            onClick={handleLogout}
-            disabled={loading}
-          >
-            Sign out
-          </button>
         </div>
       </header>
 
