@@ -7,7 +7,7 @@ function readTheme() {
     const saved = localStorage.getItem(KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {}
-  return "light";
+  return "dark";
 }
 
 export default function ThemeToggle() {
