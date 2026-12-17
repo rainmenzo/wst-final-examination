@@ -49,6 +49,27 @@ Deno.serve(async (req: Request) => {
     return reply({ student });
   }
 
+  if (body.action === "start-exam" || body.action === "resume-exam") {
+    const { data: student, error: studentError } = await admin.from("students")
+      .select("id, auth_user_id, studentid, firstname, lastname, email, yearandsection, must_change_password, is_active")
+      .eq("auth_user_id", authData.user.id)
+      .maybeSingle();
+    if (studentError) return reply({ error: "Unable to retrieve your student profile." }, 500);
+    if (!student || student.is_active === false) return reply({ error: "No active student record is linked to this account." }, 403);
+    if (student.must_change_password) return reply({ error: "You must change your temporary password before accessing examinations." }, 403);
+
+    const rpcName = body.action === "start-exam" ? "verify_student" : "resume_student_attempt";
+    const { data: attempt, error: attemptError } = await admin.rpc(rpcName, {
+      p_student_id: student.studentid,
+      p_fullname: [student.firstname, student.lastname].filter(Boolean).join(" "),
+      p_section: student.yearandsection,
+      p_exam_id: 1,
+    });
+    if (attemptError) return reply({ error: attemptError.message }, 400);
+    if (!attempt?.ok) return reply({ error: attempt?.message || "Unable to initialize your examination." }, 400);
+    return reply({ ...attempt, student: { ...attempt.student, email: student.email } });
+  }
+
   if (body.action === "change-password") {
     const currentPassword = typeof body.current_password === "string" ? body.current_password : "";
     const newPassword = typeof body.new_password === "string" ? body.new_password : "";
