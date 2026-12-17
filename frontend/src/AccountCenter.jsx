@@ -3,7 +3,7 @@ import { supabase } from "./lib/supabase";
 
 const initials = (name) => (name || "User").trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 
-export default function AccountCenter({ role = "Account", onBack }) {
+export default function AccountCenter({ role = "Account", profile = null, onBack }) {
   const [user, setUser] = useState(null);
   const [photo, setPhoto] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -53,7 +53,7 @@ export default function AccountCenter({ role = "Account", onBack }) {
     } finally { setUploading(false); event.target.value = ""; }
   };
 
-  const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Account";
+  const name = profile?.name || user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || "Account";
   return (
     <section className="account-center">
       <div className="account-center-heading">
@@ -65,7 +65,7 @@ export default function AccountCenter({ role = "Account", onBack }) {
           <h2>Profile</h2>
           <div className="account-avatar-wrap">
             {photo ? <img className="account-avatar" src={photo} alt="Profile" /> : <div className="account-avatar account-avatar-fallback">{initials(name)}</div>}
-            <div><strong>{name}</strong><span>{user?.email || "Signed-in account"}</span><small>{role}</small></div>
+            <div><strong>{name}</strong><span>{profile?.email || user?.email || "Signed-in account"}</span><small>{profile?.department || role}</small></div>
           </div>
           <label className="account-upload-button">
             {uploading ? "Uploading…" : "Change profile picture"}
