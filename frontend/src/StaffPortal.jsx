@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 import TeacherDashboard from "./TeacherDashboard";
 import AdminDashboard from "./AdminDashboard";
@@ -10,6 +10,71 @@ export default function StaffPortal({ onBackToExam, expectedRole }) {
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  // Supabase persists the auth session in browser storage. Restore the staff
+  // role on reload so the portal does not return to the login form.
+  useEffect(() => {
+    let active = true;
+    const restoreRole = async (session) => {
+      if (!session?.user) {
+        if (active) setRole(null);
+        return;
+      }
+      try {
+        const { data: roleRecord, error: roleError } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", session.user.id)
+          .maybeSingle();
+        if (roleError) throw roleError;
+        if (!roleRecord || !["admin", "instructor"].includes(roleRecord.role)) {
+          throw new Error("This account does not have an administrator or instructor role.");
+        }
+        if (roleRecord.role !== expectedRole) {
+          throw new Error("This account is not registered for this portal.");
+        }
+        if (roleRecord.role === "instructor") {
+          const { data: profile, error: profileError } = await supabase
+            .from("teacher_profiles")
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .eq("is_active", true)
+            .maybeSingle();
+          if (profileError) throw profileError;
+          if (!profile) throw new Error("Your instructor profile is inactive or missing.");
+        }
+        if (active) setRole(roleRecord.role);
+      } catch (restoreError) {
+        console.error("Staff session restoration error:", restoreError);
+        if (active) {
+          setRole(null);
+          setError(restoreError.message || "Unable to restore your staff session.");
+        }
+      }
+    };
+
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (sessionError) {
+        if (active) setError(sessionError.message);
+        return;
+      }
+      restoreRole(data.session);
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        if (active) setRole(null);
+      } else if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+        // Defer database calls until after the auth callback completes.
+        Promise.resolve().then(() => restoreRole(session));
+      }
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, [expectedRole]);
 
   const handleLogin = async (event) => {
     event.preventDefault();
