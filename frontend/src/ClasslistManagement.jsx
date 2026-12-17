@@ -160,6 +160,7 @@ export default function ClasslistManagement() {
     const pattern = `%${term.replace(/[%_,]/g, " ")}%`;
     const { data, error: e } = await supabase.from("students")
       .select("id, studentid, firstname, lastname, email, sex, program, year_level, section")
+      .eq("is_active", true)
       .or(`studentid.ilike.${pattern},firstname.ilike.${pattern},lastname.ilike.${pattern}`)
       .limit(25).order("lastname");
     if (e) setError(e.message);
