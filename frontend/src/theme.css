@@ -1111,3 +1111,162 @@ body {
     inset-inline: auto !important;
   }
 }
+
+
+/* Parent layout breathing room + consistent rounded surfaces */
+:root {
+  --ui-shell-gap: 16px;
+  --ui-page-inset: clamp(18px, 2vw, 30px);
+  --ui-card-radius: 22px;
+  --ui-panel-radius: 18px;
+}
+.admin-topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1250 !important;
+  min-height: 72px;
+  border-radius: 0 0 18px 18px !important;
+  margin: 0 0 14px !important;
+}
+.admin-layout {
+  display: grid !important;
+  grid-template-columns: 238px minmax(0,1fr) !important;
+  align-items: start !important;
+  gap: var(--ui-shell-gap) !important;
+  padding: 0 var(--ui-shell-gap) var(--ui-shell-gap) !important;
+  min-height: calc(100vh - 86px) !important;
+  background: transparent !important;
+}
+.admin-sidebar {
+  position: sticky !important;
+  top: 86px !important;
+  height: calc(100vh - 102px) !important;
+  max-height: calc(100vh - 102px) !important;
+  min-height: 420px;
+  overflow-y: auto !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-card-radius) !important;
+  padding: 22px 14px !important;
+}
+.admin-content {
+  min-width: 0;
+  margin: 0 !important;
+  padding: var(--ui-page-inset) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-card-radius) !important;
+  background: var(--ui-surface-2) !important;
+  box-shadow: var(--ui-shadow) !important;
+}
+.admin-page-heading {
+  margin: 0 0 24px !important;
+  padding: 2px 2px 4px !important;
+}
+.admin-panel {
+  margin: 18px 0 0 !important;
+  padding: clamp(20px, 2vw, 28px) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-panel-radius) !important;
+  overflow: visible;
+}
+.admin-stat-grid {
+  gap: 16px !important;
+  margin: 22px 0 !important;
+}
+.admin-stat-card {
+  min-width: 0;
+  padding: 20px 22px !important;
+  border-radius: var(--ui-panel-radius) !important;
+}
+.admin-filter-grid { gap: 16px !important; margin: 24px 0 18px !important; }
+.admin-table-wrap {
+  margin-top: 18px !important;
+  border-radius: 14px !important;
+  overflow: auto !important;
+}
+:where(.admin-alert,.admin-notice,.admin-empty,.instructor-created-panel) {
+  border-radius: 14px !important;
+}
+:where(.subject-form,.instructor-invite-form,.admin-content form) {
+  gap: 18px !important;
+}
+:where(.admin-content input,.admin-content select,.admin-content textarea) {
+  min-height: 44px;
+  padding: 10px 13px !important;
+  border-radius: 12px !important;
+}
+:where(.admin-content button) { border-radius: 12px !important; }
+:where(.admin-content .admin-nav-item) { border-radius: 999px !important; }
+:where(.admin-content .admin-page-heading + .admin-panel) { margin-top: 22px !important; }
+
+/* Keep teacher workspace panels separated from the page edges. */
+.td-shell {
+  padding: 18px !important;
+}
+.td-header {
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 18px !important;
+  margin-bottom: 18px !important;
+  padding: 18px 22px !important;
+}
+:where(.td-panel,.td-login-card,.td-stats article) {
+  border-radius: var(--ui-panel-radius) !important;
+  margin-block: 14px !important;
+}
+.td-panel { padding: clamp(18px, 2vw, 26px) !important; }
+.td-stats { gap: 16px !important; }
+
+/* Student exam sections: give the page and each content group its own space. */
+.exam-app { padding: 14px !important; }
+.exam-header {
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 18px !important;
+  margin: 0 0 18px !important;
+  padding: 14px 20px !important;
+}
+:where(.main-wrapper,.exam-content,.exam-layout) {
+  padding: 18px !important;
+  border-radius: var(--ui-card-radius) !important;
+}
+:where(.verification-card,.coding-challenge,.question-modal,.completion-card,.board-banner,.progress-box) {
+  margin-block: 14px !important;
+  padding: clamp(18px, 2vw, 26px) !important;
+  border-radius: var(--ui-panel-radius) !important;
+}
+:where(.admin-content > *, .td-shell > *, .main-wrapper > *) { min-width: 0; }
+
+@media (min-width: 801px) {
+  .admin-layout { grid-template-columns: 238px minmax(0,1fr) !important; }
+}
+@media (max-width: 800px) {
+  .admin-topbar { margin-bottom: 10px !important; border-radius: 0 0 14px 14px !important; }
+  .admin-layout {
+    display: block !important;
+    padding: 0 12px 96px !important;
+  }
+  .admin-sidebar {
+    top: 72px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 0 12px !important;
+    border-radius: 16px !important;
+  }
+  .admin-content {
+    padding: 20px 16px !important;
+    border-radius: 20px !important;
+  }
+  .td-shell { padding: 12px 12px 108px !important; }
+  .td-header { border-radius: 16px !important; }
+  .exam-app { padding: 10px !important; }
+  :where(.main-wrapper,.exam-content,.exam-layout) { padding: 12px !important; }
+}
+@media (max-width: 560px) {
+  .admin-layout { padding-inline: 9px !important; }
+  .admin-content { padding: 17px 13px !important; }
+  .admin-panel { padding: 17px !important; margin-top: 14px !important; }
+  .admin-stat-grid { gap: 10px !important; }
+  .td-shell { padding-inline: 9px !important; }
+  .td-panel { padding: 16px !important; }
+  .exam-app { padding: 8px !important; }
+  .exam-header { padding: 12px !important; }
+}
