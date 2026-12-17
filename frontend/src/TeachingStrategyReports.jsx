@@ -35,7 +35,6 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   const [lessons, setLessons] = useState([]);
   const [strategies, setStrategies] = useState([]);
   const [activeTab, setActiveTab] = useState("strategies");
-  const [showSubjectForm, setShowSubjectForm] = useState(false);
   const [subjectForm, setSubjectForm] = useState({
     subject_code: "", year_level: "1st Year", subject_title: "",
     academic_year: "", semester: "1st Semester", term: "Midterm"
@@ -56,11 +55,24 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     setLoading(true);
     setError("");
     const { data, error: queryError } = await supabase
-      .from("teaching_subjects").select("*").order("created_at", { ascending: false });
+      .from("teaching_subjects")
+      .select("*, subjects!inner(subject_code, subject_title, is_active)")
+      .eq("user_id", teacher.user_id)
+      .not("subject_id", "is", null)
+      .eq("subjects.is_active", true)
+      .order("created_at", { ascending: false });
     if (queryError) setError(queryError.message);
     else {
-      setSubjects(data || []);
-      if (data?.length && !subjectId) setSubjectId(data[0].id);
+      const assignedSubjects = (data || []).map(({ subjects: catalogSubject, ...item }) => ({
+        ...item,
+        subject_code: catalogSubject.subject_code,
+        subject_title: catalogSubject.subject_title,
+      }));
+      setSubjects(assignedSubjects);
+      if (assignedSubjects.length && !assignedSubjects.some((item) => item.id === subjectId)) {
+        setSubjectId(assignedSubjects[0].id);
+      }
+      if (!assignedSubjects.length) setSubjectId("");
     }
     setLoading(false);
   }, [subjectId]);
@@ -102,7 +114,6 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
     if (insertError) setError(insertError.message);
     else {
       setSubjects((p) => [data, ...p]); setSubjectId(data.id);
-      setShowSubjectForm(false);
       setSubjectForm({ subject_code: "", year_level: "1st Year", subject_title: "", academic_year: "", semester: "1st Semester", term: "Midterm" });
       setNotice("Subject and academic assignment created.");
     }
@@ -338,7 +349,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
       {notice && <div className="tsr-notice">{notice}</div>}
       <section className="tsr-workspace">
         <aside className="tsr-sidebar">
-          <div className="tsr-sidebar-title"><h2>My Subjects</h2><button className="tsr-btn tsr-btn-small" onClick={() => setShowSubjectForm((v) => !v)}>+ Add</button></div>
+          <div className="tsr-sidebar-title"><h2>My Subjects</h2></div>
           {loading ? <p className="tsr-muted">Loading subjects…</p> : subjects.map((item) => (
             <button key={item.id} className={`tsr-subject-link ${subjectId === item.id ? "active" : ""}`} onClick={() => { setSubjectId(item.id); setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}>
               <strong>{item.subject_code}</strong><span>{item.subject_title}</span><small>{item.academic_year} · {item.term}</small>
@@ -347,20 +358,9 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
           {!loading && !subjects.length && <p className="tsr-muted">No subjects yet. Add your first subject.</p>}
         </aside>
         <div className="tsr-main">
-          {showSubjectForm && <form className="tsr-panel tsr-subject-form" onSubmit={createSubject}>
-            <div className="tsr-panel-heading"><div><h2>Add Subject / Teaching Assignment</h2><p>Each record is private to your teacher account.</p></div><button type="button" className="tsr-icon-btn" onClick={() => setShowSubjectForm(false)}>×</button></div>
-            <div className="tsr-form-grid">
-              <label>Subject Code<input required value={subjectForm.subject_code} onChange={(e) => updateSubjectField("subject_code", e.target.value)} placeholder="e.g. WST 1" /></label>
-              <label>Year Level<select value={subjectForm.year_level} onChange={(e) => updateSubjectField("year_level", e.target.value)}>{YEARS.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label className="tsr-span-2">Subject Title<input required value={subjectForm.subject_title} onChange={(e) => updateSubjectField("subject_title", e.target.value)} placeholder="Web Systems and Technology" /></label>
-              <label>Academic Year<input required value={subjectForm.academic_year} onChange={(e) => updateSubjectField("academic_year", e.target.value)} placeholder="2026–2027" /></label>
-              <label>Semester<select value={subjectForm.semester} onChange={(e) => updateSubjectField("semester", e.target.value)}>{SEMESTERS.map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label>Term<select value={subjectForm.term} onChange={(e) => updateSubjectField("term", e.target.value)}>{TERMS.map((x) => <option key={x}>{x}</option>)}</select></label>
-            </div>
-            <button className="tsr-btn tsr-btn-primary" disabled={saving}>{saving ? "Saving…" : "Save Subject"}</button>
-          </form>}
 
-          {!subject ? <section className="tsr-empty"><div className="tsr-empty-icon">▤</div><h2>Select or add a subject</h2><p>Your strategies, syllabus lessons, and consolidated report will be organized under each subject and academic assignment.</p><button className="tsr-btn tsr-btn-primary" onClick={() => setShowSubjectForm(true)}>Add your first subject</button></section> : <>
+
+          {!subject ? <section className="tsr-empty"><div className="tsr-empty-icon">▤</div><h2>Select or add a subject</h2><p>Your strategies, syllabus lessons, and consolidated report will be organized under each subject and academic assignment.</p></section> : <>
             <div className="tsr-subject-heading"><div><p className="tsr-eyebrow">{subject.subject_code} · {subject.year_level}</p><h2>{subject.subject_title}</h2><p>{subject.academic_year} · {subject.semester} · {subject.term}</p></div>
               <div className="tsr-export-actions"><button className="tsr-btn tsr-btn-ghost" onClick={downloadWord}>Download Word</button><button className="tsr-btn tsr-btn-primary" onClick={openPrint}>Print / Save PDF</button></div>
             </div>
