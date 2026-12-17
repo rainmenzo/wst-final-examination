@@ -9,6 +9,8 @@ import CategoryManagement from "./CategoryManagement";
 import ClasslistManagement from "./ClasslistManagement";
 import StrategyManagement from "./StrategyManagement";
 import "./SubjectManagement.css";
+import AppSidebar from "./AppSidebar";
+import AccountCenter from "./AccountCenter";
 
 const displayName = (student) =>
   [student?.firstname, student?.lastname].filter(Boolean).join(" ") || "Unnamed student";
@@ -154,21 +156,21 @@ export default function AdminDashboard({ onSignOut }) {
         <button type="button" className="admin-signout" onClick={onSignOut}>Sign out</button>
       </header>
 
-      <div className="admin-layout">
-        <aside className="admin-sidebar">
-          <p className="admin-side-label">WORKSPACE</p>
-          <button type="button" className={`admin-nav-item ${activePage === "overview" ? "active" : ""}`} onClick={() => setActivePage("overview")}>▦ <span>Dashboard</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "subjects" ? "active" : ""}`} onClick={() => setActivePage("subjects")}>▤ <span>Subject Management</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "instructors" ? "active" : ""}`} onClick={() => setActivePage("instructors")}>♙ <span>Instructor Management</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "invite-instructor" ? "active" : ""}`} onClick={() => setActivePage("invite-instructor")}>＋ <span>Create Instructor Account</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "academic" ? "active" : ""}`} onClick={() => setActivePage("academic")}>▦ <span>Academic Management</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "categories" ? "active" : ""}`} onClick={() => setActivePage("categories")}>☷ <span>Category Management</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "classlists" ? "active" : ""}`} onClick={() => setActivePage("classlists")}>▣ <span>Classlist Management</span></button>
-          <button type="button" className={`admin-nav-item ${activePage === "strategies" ? "active" : ""}`} onClick={() => setActivePage("strategies")}>✦ <span>Strategy Management</span></button>
-          <div className="admin-nav-note">More administration modules will be added in upcoming stages.</div>
-        </aside>
+      <div className="admin-layout wst-portal-layout">
+        <AppSidebar role="Administrator" active={activePage} onNavigate={setActivePage} onSignOut={onSignOut} items={[
+          { id: "overview", label: "Dashboard", icon: "overview" },
+          { id: "subjects", label: "Subject Management", icon: "subjects" },
+          { id: "instructors", label: "Instructor Management", icon: "instructors" },
+          { id: "invite-instructor", label: "Create Instructor Account", icon: "instructors" },
+          { id: "academic", label: "Academic Management", icon: "academic" },
+          { id: "categories", label: "Category Management", icon: "categories" },
+          { id: "classlists", label: "Classlist Management", icon: "classlists" },
+          { id: "strategies", label: "Strategy Management", icon: "strategies" },
+        ]} />
 
-        {activePage === "strategies" ? (
+        {activePage === "profile" || activePage === "settings" ? (
+          <div className="wst-portal-main"><AccountCenter role="Administrator" onBack={() => setActivePage("overview")} /></div>
+        ) : activePage === "strategies" ? (
           <StrategyManagement />
         ) : activePage === "classlists" ? (
           <ClasslistManagement />
