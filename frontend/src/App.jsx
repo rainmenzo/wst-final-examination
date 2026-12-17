@@ -550,6 +550,7 @@ function App() {
         <div className="wst-portal-layout student-portal-layout">
           <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={() => setSelectedAccountType(null)} switchLabel="Change portal" items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
           <div className="wst-portal-main">
+            <div className="wst-content-scroll student-content-scroll">
             {studentPage === "profile" || studentPage === "settings" ? (
               <section className="account-center">
                 <div className="account-center-heading"><div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>{studentPage === "profile" ? "Profile" : "Settings"}</h1><p>{studentPage === "profile" ? "Your verified examination identity." : "Choose your examination display preference."}</p></div><button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button></div>
@@ -574,8 +575,7 @@ function App() {
                 )}
               </section>
             ) : null}
-      <div className="wst-content-scroll student-content-scroll" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
-      <main className="main-wrapper">
+      <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
         {!verifiedStudent ? (
           <>
             <div className="student-portal-tabs">
@@ -1049,7 +1049,7 @@ function adjustFanSpeed() {
           </>
         )}
       </main>
-      </div>
+            </div>
           </div>
         </div>
       )}
