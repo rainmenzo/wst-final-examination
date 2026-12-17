@@ -10,6 +10,12 @@ export default function ClasslistManagement() {
   const [selectedId, setSelectedId] = useState("");
   const [enrollments, setEnrollments] = useState([]);
   const [students, setStudents] = useState([]);
+  const [registry, setRegistry] = useState([]);
+  const [registryQuery, setRegistryQuery] = useState("");
+  const [showArchivedStudents, setShowArchivedStudents] = useState(false);
+  const [studentForm, setStudentForm] = useState({ studentid: "", firstname: "", lastname: "", email: "", sex: "Male", program: "BSIT", year_level: "1st Year", section: "" });
+  const [editingStudentId, setEditingStudentId] = useState(null);
+  const [showStudentForm, setShowStudentForm] = useState(false);
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState([]);
   const [transferTargets, setTransferTargets] = useState({});
@@ -38,6 +44,72 @@ export default function ClasslistManagement() {
       const result = getValue(a, sa).localeCompare(getValue(b, sb), undefined, { numeric: true });
       return sortBy.endsWith("-desc") ? -result : result;
     });
+
+
+  const loadRegistry = async () => {
+    const { data, error: e } = await supabase.from("students")
+      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section, is_active")
+      .order("lastname").order("firstname");
+    if (e) setError(e.message);
+    else setRegistry(data || []);
+  };
+
+  const resetStudentForm = () => {
+    setStudentForm({ studentid: "", firstname: "", lastname: "", email: "", sex: "Male", program: "BSIT", year_level: "1st Year", section: "" });
+    setEditingStudentId(null);
+    setShowStudentForm(false);
+  };
+
+  const saveStudent = async (event) => {
+    event.preventDefault();
+    setBusy("student-save"); setError(""); setNotice("");
+    const payload = {
+      studentid: studentForm.studentid.trim(), firstname: studentForm.firstname.trim(),
+      lastname: studentForm.lastname.trim(), email: studentForm.email.trim().toLowerCase(),
+      sex: studentForm.sex, program: studentForm.program.trim(), year_level: studentForm.year_level,
+      section: studentForm.section.trim(),
+      yearandsection: [studentForm.program.trim(), studentForm.year_level, studentForm.section.trim()].filter(Boolean).join(" "),
+    };
+    if (Object.values(payload).some((value) => !value)) {
+      setError("Please complete all student fields."); setBusy(""); return;
+    }
+    const result = editingStudentId
+      ? await supabase.from("students").update(payload).eq("id", editingStudentId)
+      : await supabase.from("students").insert(payload);
+    if (result.error) setError(result.error.code === "23505" ? "Student ID or email already exists." : result.error.message);
+    else {
+      setNotice(editingStudentId ? "Student record updated." : "Student added to the registry.");
+      resetStudentForm(); await loadRegistry();
+      if (selectedId) await loadClasslist(selectedId);
+    }
+    setBusy("");
+  };
+
+  const editStudent = (student) => {
+    setStudentForm({ studentid: student.studentid || "", firstname: student.firstname || "", lastname: student.lastname || "", email: student.email || "", sex: student.sex || "Male", program: student.program || "BSIT", year_level: student.year_level || "1st Year", section: student.section || "" });
+    setEditingStudentId(student.id); setShowStudentForm(true); setError(""); setNotice("");
+  };
+
+  const toggleStudentArchive = async (student) => {
+    setBusy(String(student.id)); setError(""); setNotice("");
+    const { error: e } = await supabase.from("students").update({ is_active: student.is_active === false }).eq("id", student.id);
+    if (e) setError(e.message);
+    else { setNotice(student.is_active === false ? "Student restored to the active registry." : "Student archived. Enrollments and history are preserved."); await loadRegistry(); }
+    setBusy("");
+  };
+
+  const deleteStudent = async (student) => {
+    if (!window.confirm("Permanently delete " + fullName(student) + " (" + student.studentid + ")? This is only allowed when the student has no enrollment history. Archive is safer for existing students.")) return;
+    setBusy(String(student.id)); setError(""); setNotice("");
+    const { count, error: checkError } = await supabase.from("classlist_enrollments")
+      .select("id", { count: "exact", head: true }).eq("student_id", student.id);
+    if (checkError) { setError(checkError.message); setBusy(""); return; }
+    if (count > 0) { setError("This student has enrollment history and cannot be deleted. Archive the record instead."); setBusy(""); return; }
+    const { error: deleteError } = await supabase.from("students").delete().eq("id", student.id);
+    if (deleteError) setError(deleteError.message);
+    else { setNotice("Student record deleted."); await loadRegistry(); }
+    setBusy("");
+  };
 
   const loadOfferings = async () => {
     const { data, error: e } = await supabase.from("teaching_subjects")
@@ -78,7 +150,7 @@ export default function ClasslistManagement() {
     setLoading(false);
   };
 
-  useEffect(() => { loadOfferings(); }, []);
+  useEffect(() => { loadOfferings(); loadRegistry(); }, []);
   useEffect(() => { if (selectedId) loadClasslist(selectedId); }, [selectedId]);
 
   const searchStudents = async () => {
@@ -182,6 +254,30 @@ export default function ClasslistManagement() {
       <div className="admin-page-heading"><div><p className="admin-eyebrow">STUDENT RECORDS</p><h1>Classlist Management</h1><p>Enroll students, transfer between subject offerings, and manage enrollment status without deleting history.</p></div></div>
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="admin-notice" role="status">{notice}</div>}
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
+        {showStudentForm && <form className="subject-form category-form" onSubmit={saveStudent}>
+          <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>Adding a registry record does not automatically enroll the student in a subject.</p></div></div>
+          <div className="student-registry-form-grid">
+            <label>Student ID<input value={studentForm.studentid} onChange={(e) => setStudentForm((v) => ({...v,studentid:e.target.value}))} required maxLength={50} /></label>
+            <label>First name<input value={studentForm.firstname} onChange={(e) => setStudentForm((v) => ({...v,firstname:e.target.value}))} required maxLength={100} /></label>
+            <label>Last name<input value={studentForm.lastname} onChange={(e) => setStudentForm((v) => ({...v,lastname:e.target.value}))} required maxLength={100} /></label>
+            <label>Email<input type="email" value={studentForm.email} onChange={(e) => setStudentForm((v) => ({...v,email:e.target.value}))} required maxLength={150} /></label>
+            <label>Sex<select value={studentForm.sex} onChange={(e) => setStudentForm((v) => ({...v,sex:e.target.value}))}><option>Male</option><option>Female</option><option>Other</option></select></label>
+            <label>Program<input value={studentForm.program} onChange={(e) => setStudentForm((v) => ({...v,program:e.target.value}))} required /></label>
+            <label>Year level<select value={studentForm.year_level} onChange={(e) => setStudentForm((v) => ({...v,year_level:e.target.value}))}><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></label>
+            <label>Section<input value={studentForm.section} onChange={(e) => setStudentForm((v) => ({...v,section:e.target.value}))} required placeholder="e.g. A" /></label>
+          </div>
+          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "student-save"}>{busy === "student-save" ? "Saving…" : editingStudentId ? "Save changes" : "Add student"}</button><button className="admin-refresh" type="button" onClick={resetStudentForm}>Cancel</button></div>
+        </form>}
+        <div className="classlist-search-row"><input value={registryQuery} onChange={(e) => setRegistryQuery(e.target.value)} placeholder="Search registry by student ID or name…" /><button type="button" className="admin-refresh" onClick={loadRegistry}>Refresh</button></div>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Sex</th><th>Program</th><th>Year</th><th>Section</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          {registry.filter((student) => showArchivedStudents || student.is_active !== false).filter((student) => [student.studentid,student.firstname,student.lastname].some((v) => String(v || "").toLowerCase().includes(registryQuery.toLowerCase()))).map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{student.sex || "—"}</td><td>{student.program || "—"}</td><td>{student.year_level || "—"}</td><td>{student.section || "—"}</td><td>{student.email || "—"}</td><td><span className={student.is_active === false ? "subject-inactive" : "admin-status"}>{student.is_active === false ? "Archived" : "Active"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editStudent(student)}>Edit</button><button type="button" disabled={Boolean(busy)} onClick={() => toggleStudentArchive(student)}>{student.is_active === false ? "Restore" : "Archive"}</button><button type="button" disabled={Boolean(busy)} onClick={() => deleteStudent(student)}>Delete</button></div></td></tr>)}
+          {registry.length === 0 && <tr><td colSpan="9" className="admin-empty">No student records found.</td></tr>}
+        </tbody></table></div>
+        <p className="admin-footnote">Archiving preserves student details and history. Permanent deletion is blocked when enrollment history exists.</p>
+      </section>
       <section className="admin-panel classlist-tools">
         <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
         <div className="classlist-filter-stack">
