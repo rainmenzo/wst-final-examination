@@ -1270,3 +1270,22 @@ body {
   .exam-app { padding: 8px !important; }
   .exam-header { padding: 12px !important; }
 }
+
+
+/* Classlist page: content shell should end with its last section, not viewport height. */
+.admin-layout > .admin-content {
+  align-self: start !important;
+  height: fit-content !important;
+  min-height: 0 !important;
+  block-size: fit-content !important;
+  box-sizing: border-box !important;
+}
+.admin-layout > .admin-content > .admin-page-heading {
+  flex: 0 0 auto;
+}
+@media (max-width: 800px) {
+  .admin-layout > .admin-content {
+    height: fit-content !important;
+    min-height: 0 !important;
+  }
+}
