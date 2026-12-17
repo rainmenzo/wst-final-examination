@@ -521,7 +521,7 @@ export default function TeacherDashboard({ onBackToExam }) {
   }
 
   if (activeModule === "profile" || activeModule === "settings") {
-    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><AccountCenter role="Instructor" onBack={() => setActiveModule("exams")} /></div></div></main>;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><AccountCenter role="Instructor" profile={{ name: teacher.fullname, email: teacher.email, department: teacher.department }} onBack={() => setActiveModule("exams")} /></div></div></main>;
   }
 
   if (activeModule === "strategies") {
