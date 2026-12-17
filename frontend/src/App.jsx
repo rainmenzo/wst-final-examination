@@ -6,6 +6,7 @@ import StaffPortal from './StaffPortal';
 import AccountTypeSelection from './AccountTypeSelection';
 import AppSidebar from './AppSidebar';
 import AccountCenter from './AccountCenter';
+import StudentAuthPortal from './StudentAuthPortal';
 
 
 const sections = [
@@ -199,6 +200,29 @@ function App() {
   }, [selectedAccountType]);
 
   // Verify student and start a new examination.
+  const handleStudentReady = async (student) => {
+    setIsLoading(true);
+    setError("");
+    try {
+      let attemptResult = await supabase.functions.invoke("student-auth", { body: { action: "start-exam" } });
+      if (attemptResult.error || attemptResult.data?.error) {
+        attemptResult = await supabase.functions.invoke("student-auth", { body: { action: "resume-exam" } });
+      }
+      if (attemptResult.error || attemptResult.data?.error) {
+        throw new Error(attemptResult.data?.error || attemptResult.error?.message || "Unable to open your examination.");
+      }
+      const attempt = attemptResult.data;
+      await getQuestions(attempt.attempt_token);
+      setVerifiedStudent({ ...attempt.student, attempt_token: attempt.attempt_token });
+      setStudentId(student.studentid || "");
+      setFullname([student.firstname, student.lastname].filter(Boolean).join(" "));
+      setSection(student.yearandsection || "");
+    } catch (err) {
+      console.error("Student examination initialization error:", err);
+      setError(err.message || "Unable to initialize your examination.");
+    } finally { setIsLoading(false); }
+  };
+
   const handleVerification = async (e) => {
     e.preventDefault();
     setError('');
@@ -605,93 +629,10 @@ function App() {
             </div>
 
             {portalMode === 'exam' ? (
-              <section className="verification-card">
-                <span className="pill-badge">
-                  Official Assessment · Database Verification Required
-                </span>
-
-                <h2>Web Systems and Technology - Final Examination</h2>
-
-                <p className="description">
-                  Enter your Student ID Number, Full Name, and Section
-                  to verify your examination record.
-                </p>
-
-                <form onSubmit={handleVerification}>
-                  <div className="form-row">
-                    <div>
-                      <label htmlFor="studentId">Student ID Number</label>
-                      <input
-                        id="studentId"
-                        value={studentId}
-                        onChange={(e) => setStudentId(e.target.value)}
-                        placeholder="Enter your Student ID"
-                        required
-                        disabled={isLoading}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="section">Section</label>
-                      <select
-                        id="section"
-                        value={section}
-                        onChange={(e) => setSection(e.target.value)}
-                        required
-                        disabled={isLoading}
-                      >
-                        <option value="">Select your section</option>
-                        {sections.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <label htmlFor="fullname">Full Name</label>
-                  <input
-                    id="fullname"
-                    value={fullname}
-                    onChange={(e) => setFullname(e.target.value)}
-                    placeholder="Enter your complete name"
-                    required
-                    disabled={isLoading}
-                  />
-
-                  {error && <p className="error-message">{error}</p>}
-
-                  <button
-                    type="submit"
-                    className="primary-button"
-                    disabled={isLoading}
-                  >
-                    {isLoading
-                      ? 'Verifying...'
-                      : 'Verify & Start Examination →'}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleResumeAttempt}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Please wait...' : 'Resume Examination'}
-                  </button>
-                </form>
-
-                <div className="exam-notice">
-                  <strong>Stage 1: Multiple Choice</strong>
-                  <p>12 Remembering + 18 Synthesizing = 30 questions</p>
-                  <hr />
-                  <strong>Stage 2: PHP Code Challenge — 30 Points</strong>
-                  <p>
-                    Unlocks after completing all 30 multiple-choice questions.
-                  </p>
-                </div>
-              </section>
+              <>
+                {!verifiedStudent && <StudentAuthPortal onStudentReady={handleStudentReady} onBack={() => { supabase.auth.signOut(); setSelectedAccountType(null); }} />}
+                {error && !verifiedStudent && <p className="error-message" role="alert">{error}</p>}
+                {verifiedStudent && <div className="exam-notice"><strong>Stage 1: Multiple Choice</strong><p>12 Remembering + 18 Synthesizing = 30 questions</p><hr/><strong>Stage 2: PHP Code Challenge — 30 Points</strong><p>Unlocks after completing all 30 multiple-choice questions.</p></div>}
             ) : (
               <section className="verification-card result-verification-card">
                 <span className="pill-badge">
