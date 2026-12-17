@@ -521,43 +521,20 @@ export default function TeacherDashboard({ onBackToExam }) {
   }
 
   if (activeModule === "profile" || activeModule === "settings") {
-    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><AccountCenter role="Instructor" profile={{ name: teacher.fullname, email: teacher.email, department: teacher.department }} onBack={() => setActiveModule("exams")} /></div></div></main>;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><AccountCenter role="Instructor" profile={{ name: teacher.fullname, email: teacher.email, department: teacher.department }} onBack={() => setActiveModule("exams")} /></div></div></main>;
   }
 
   if (activeModule === "strategies") {
-    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} /></div></div></main>;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} /></div></div></main>;
   }
 
   // Teacher dashboard.
   return (
     <main className="td-shell">
       <div className="wst-portal-layout">
-      <AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} />
+      <AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} />
       <div className="wst-portal-main">
-      <header className="td-header">
-        <div>
-          <p className="td-eyebrow">WST FINAL EXAMINATION</p>
-
-          <h1>Examination Analytics &amp; Records</h1>
-
-          <p className="td-muted">
-            Welcome, {teacher.fullname} ·{" "}
-            {teacher.department || "Faculty"}
-          </p>
-        </div>
-
-        <div className="td-header-actions">
-          <button className="td-secondary" onClick={() => setActiveModule("strategies")}>Teaching Strategy Reports</button>
-          {onBackToExam && (
-            <button
-              className="td-secondary"
-              onClick={onBackToExam}
-            >
-              Student view
-            </button>
-          )}
-        </div>
-      </header>
+      <div className="td-page-heading"><p className="td-eyebrow">WST FINAL EXAMINATION</p><h1>Examination Analytics &amp; Records</h1><p className="td-muted">Welcome, {teacher.fullname} · {teacher.department || "Faculty"}</p></div>
 
       {error && <div className="td-alert">{error}</div>}
 
