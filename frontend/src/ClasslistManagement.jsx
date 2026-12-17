@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
+import "./ClasslistManagement.css";
 
 const fullName = (student) => [student?.firstname, student?.lastname].filter(Boolean).join(" ") || "Unnamed student";
 
 export default function ClasslistManagement() {
   const [offerings, setOfferings] = useState([]);
+  const [activePeriods, setActivePeriods] = useState([]);
   const [selectedId, setSelectedId] = useState("");
   const [enrollments, setEnrollments] = useState([]);
   const [students, setStudents] = useState([]);
@@ -44,6 +46,14 @@ export default function ClasslistManagement() {
     if (e) { setError(e.message); return; }
     setOfferings(data || []);
     if (!selectedId && data?.length) setSelectedId(data[0].id);
+    const { data: periods, error: periodError } = await supabase.from("academic_periods")
+      .select("id, academic_year, semester, term")
+      .eq("is_active", true)
+      .order("academic_year", { ascending: false })
+      .order("semester")
+      .order("term");
+    if (periodError) setError(periodError.message);
+    else setActivePeriods(periods || []);
   };
 
   const loadClasslist = async (subjectId = selectedId) => {
@@ -174,15 +184,15 @@ export default function ClasslistManagement() {
       {notice && <div className="admin-notice" role="status">{notice}</div>}
       <section className="admin-panel classlist-tools">
         <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
-        <div className="classlist-search-row">
+        <div className="classlist-filter-stack">
           <label className="classlist-subject-select">Semester
-            <select value={semesterFilter} onChange={(event) => { const value = event.target.value; setSemesterFilter(value); const available = offerings.filter((item) => value === "all" || item.semester === value); if (available.length && !available.some((item) => item.id === selectedId)) setSelectedId(available[0].id); }}>
+            <select value={semesterFilter} onChange={(event) => { const value = event.target.value; setSemesterFilter(value); const available = offerings.filter((item) => value === "all" || item.semester === value); if (available.length) setSelectedId(available[0].id); }}>
               <option value="all">All semesters</option>
-              {[...new Set(offerings.map((item) => item.semester).filter(Boolean))].sort().map((semester) => <option key={semester} value={semester}>{semester}</option>)}
+              {[...new Set(activePeriods.map((period) => period.semester).filter(Boolean))].sort().map((semester) => <option key={semester} value={semester}>{semester}</option>)}
             </select>
           </label>
           <label className="classlist-subject-select">Teaching subject
-            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.length}>
+            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.filter((item) => semesterFilter === "all" || item.semester === semesterFilter).length}>
               {offerings.filter((item) => semesterFilter === "all" || item.semester === semesterFilter).map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title} · {item.year_level} · {item.academic_year} {item.semester} {item.term}</option>)}
             </select>
           </label>
@@ -199,7 +209,7 @@ export default function ClasslistManagement() {
       </section>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Classlist records</h2><p>{enrollments.filter((item) => item.enrollment_status === "enrolled").length} enrolled · {enrollments.filter((item) => item.enrollment_status !== "enrolled").length} historical/dropped</p></div><label className="classlist-history-toggle"><input type="checkbox" checked={showDropped} onChange={(event) => setShowDropped(event.target.checked)} /> Show dropped records</label></div>
-        <div className="classlist-search-row">
+        <div className="classlist-filter-stack">
           <label className="classlist-subject-select">Section
             <select value={sectionFilter} onChange={(event) => setSectionFilter(event.target.value)}><option value="all">All sections</option>{[...new Set(enrollments.map((item) => item.section || studentMap.get(item.student_id)?.section).filter(Boolean))].sort().map((value) => <option key={value} value={value}>{value}</option>)}</select>
           </label>
