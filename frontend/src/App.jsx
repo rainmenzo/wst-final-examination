@@ -580,6 +580,7 @@ function App() {
                 {!verifiedStudent && <StudentAuthPortal onStudentReady={handleStudentReady} onBack={() => { supabase.auth.signOut(); setSelectedAccountType(null); }} />}
                 {error && !verifiedStudent && <p className="error-message" role="alert">{error}</p>}
                 {verifiedStudent && <div className="exam-notice"><strong>Stage 1: Multiple Choice</strong><p>12 Remembering + 18 Synthesizing = 30 questions</p><hr/><strong>Stage 2: PHP Code Challenge — 30 Points</strong><p>Unlocks after completing all 30 multiple-choice questions.</p></div>}
+              </>
             ) : (
               <section className="verification-card result-verification-card">
                 <span className="pill-badge">
