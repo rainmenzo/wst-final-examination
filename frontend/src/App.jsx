@@ -1,11 +1,12 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
 import StaffPortal from './StaffPortal';
 import AccountTypeSelection from './AccountTypeSelection';
 import AppSidebar from './AppSidebar';
 import AccountCenter from './AccountCenter';
+import StudentAuthPortal from './StudentAuthPortal';
 
 
 const sections = [
@@ -61,10 +62,6 @@ function App() {
 
   const [portalMode, setPortalMode] = useState('exam');
 
-  const [studentId, setStudentId] = useState('');
-  const [fullname, setFullname] = useState('');
-  const [section, setSection] = useState('');
-
   const [error, setError] = useState('');
   const [verifiedStudent, setVerifiedStudent] = useState(null);
   const [studentPage, setStudentPage] = useState('exam');
@@ -89,19 +86,7 @@ function App() {
   const [resultError, setResultError] = useState('');
   const [checkingResult, setCheckingResult] = useState(false);
 
-  const restoreStarted = useRef(false);
   const totalAnswered = answeredIds.length;
-
-  const saveStudentSession = (student) => {
-    sessionStorage.setItem(
-      'wst_exam_student',
-      JSON.stringify({
-        studentId: student.studentId,
-        fullname: student.fullname,
-        section: student.section,
-      })
-    );
-  };
 
   const getQuestions = async (attemptToken) => {
     const { data, error } = await supabase.rpc('get_exam_questions', {
@@ -142,154 +127,28 @@ function App() {
     return retrievedQuestions;
   };
 
-  // Restore an in-progress attempt automatically after a page refresh.
-  useEffect(() => {
-    if (selectedAccountType !== 'student' || restoreStarted.current) return;
-    restoreStarted.current = true;
-
-    const restoreExam = async () => {
-      const savedStudent = sessionStorage.getItem('wst_exam_student');
-      if (!savedStudent) return;
-
-      try {
-        const student = JSON.parse(savedStudent);
-
-        if (!student.studentId || !student.fullname || !student.section) {
-          throw new Error('Saved student information is incomplete.');
-        }
-
-        setIsLoading(true);
-        setError('');
-        setStudentId(student.studentId);
-        setFullname(student.fullname);
-        setSection(student.section);
-
-        const { data, error } = await supabase.rpc(
-          'resume_student_attempt',
-          {
-            p_student_id: student.studentId,
-            p_fullname: student.fullname,
-            p_section: student.section,
-            p_exam_id: 1,
-          }
-        );
-
-        if (error) throw error;
-        if (!data?.ok) {
-          throw new Error(data?.message || 'Unable to restore examination.');
-        }
-
-        await getQuestions(data.attempt_token);
-
-        setVerifiedStudent({
-          ...data.student,
-          attempt_token: data.attempt_token,
-        });
-
-        console.log('Examination automatically restored.');
-      } catch (err) {
-        console.error('Automatic restoration error:', err);
-        setError(err.message || 'Unable to restore your examination.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    restoreExam();
-  }, [selectedAccountType]);
+  // Student sessions are restored and validated by StudentAuthPortal.
+  // Legacy identity-only sessionStorage records must never authorize examination access.
 
   // Verify student and start a new examination.
-  const handleVerification = async (e) => {
-    e.preventDefault();
-    setError('');
+  const handleStudentReady = async (student) => {
     setIsLoading(true);
-
+    setError("");
     try {
-      const { data, error } = await supabase.rpc('verify_student', {
-        p_student_id: studentId.trim(),
-        p_fullname: fullname.trim(),
-        p_section: section,
-        p_exam_id: 1,
-      });
-
-      if (error) throw error;
-      if (!data?.ok) {
-        throw new Error(data?.message || 'Student verification failed.');
+      let attemptResult = await supabase.functions.invoke("student-auth", { body: { action: "start-exam" } });
+      if (attemptResult.error || attemptResult.data?.error) {
+        attemptResult = await supabase.functions.invoke("student-auth", { body: { action: "resume-exam" } });
       }
-
-      await getQuestions(data.attempt_token);
-
-      saveStudentSession({
-        studentId: studentId.trim(),
-        fullname: fullname.trim(),
-        section,
-      });
-
-      setVerifiedStudent({
-        ...data.student,
-        attempt_token: data.attempt_token,
-      });
-
-      alert(
-        `Welcome, ${data.student.fullname}!\nYour examination is ready.`
-      );
-    } catch (err) {
-      console.error('Verification error:', err);
-      setError(err.message || 'Unable to initialize examination.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Resume an existing examination.
-  const handleResumeAttempt = async (e) => {
-    e.preventDefault();
-
-    setError('');
-    setIsLoading(true);
-    setVerifiedStudent(null);
-    setQuestions([]);
-    setAnsweredIds([]);
-    setActiveQuestion(null);
-
-    try {
-      const { data, error } = await supabase.rpc(
-        'resume_student_attempt',
-        {
-          p_student_id: studentId.trim(),
-          p_fullname: fullname.trim(),
-          p_section: section,
-          p_exam_id: 1,
-        }
-      );
-
-      if (error) throw error;
-      if (!data?.ok) {
-        throw new Error(data?.message || 'Unable to resume examination.');
+      if (attemptResult.error || attemptResult.data?.error) {
+        throw new Error(attemptResult.data?.error || attemptResult.error?.message || "Unable to open your examination.");
       }
-
-      await getQuestions(data.attempt_token);
-
-      saveStudentSession({
-        studentId: studentId.trim(),
-        fullname: fullname.trim(),
-        section,
-      });
-
-      setVerifiedStudent({
-        ...data.student,
-        attempt_token: data.attempt_token,
-      });
-
-      alert(
-        `Welcome back, ${data.student.fullname}!\nYour examination has been resumed.`
-      );
+      const attempt = attemptResult.data;
+      await getQuestions(attempt.attempt_token);
+      setVerifiedStudent({ ...attempt.student, attempt_token: attempt.attempt_token });
     } catch (err) {
-      console.error('Resume error:', err);
-      setError(err.message || 'Unable to resume examination.');
-    } finally {
-      setIsLoading(false);
-    }
+      console.error("Student examination initialization error:", err);
+      setError(err.message || "Unable to initialize your examination.");
+    } finally { setIsLoading(false); }
   };
 
   // Verify identity and PIN for a published examination result.
@@ -548,7 +407,7 @@ function App() {
 
       {verifiedStudent && (
         <div className="wst-portal-layout student-portal-layout">
-          <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={() => setSelectedAccountType(null)} switchLabel="Change portal" items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
+          <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
           <div className="wst-portal-main">
             <div className="wst-content-scroll student-content-scroll">
             {studentPage === "profile" || studentPage === "settings" ? (
@@ -605,93 +464,11 @@ function App() {
             </div>
 
             {portalMode === 'exam' ? (
-              <section className="verification-card">
-                <span className="pill-badge">
-                  Official Assessment · Database Verification Required
-                </span>
-
-                <h2>Web Systems and Technology - Final Examination</h2>
-
-                <p className="description">
-                  Enter your Student ID Number, Full Name, and Section
-                  to verify your examination record.
-                </p>
-
-                <form onSubmit={handleVerification}>
-                  <div className="form-row">
-                    <div>
-                      <label htmlFor="studentId">Student ID Number</label>
-                      <input
-                        id="studentId"
-                        value={studentId}
-                        onChange={(e) => setStudentId(e.target.value)}
-                        placeholder="Enter your Student ID"
-                        required
-                        disabled={isLoading}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="section">Section</label>
-                      <select
-                        id="section"
-                        value={section}
-                        onChange={(e) => setSection(e.target.value)}
-                        required
-                        disabled={isLoading}
-                      >
-                        <option value="">Select your section</option>
-                        {sections.map((item) => (
-                          <option key={item} value={item}>
-                            {item}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <label htmlFor="fullname">Full Name</label>
-                  <input
-                    id="fullname"
-                    value={fullname}
-                    onChange={(e) => setFullname(e.target.value)}
-                    placeholder="Enter your complete name"
-                    required
-                    disabled={isLoading}
-                  />
-
-                  {error && <p className="error-message">{error}</p>}
-
-                  <button
-                    type="submit"
-                    className="primary-button"
-                    disabled={isLoading}
-                  >
-                    {isLoading
-                      ? 'Verifying...'
-                      : 'Verify & Start Examination →'}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={handleResumeAttempt}
-                    disabled={isLoading}
-                  >
-                    {isLoading ? 'Please wait...' : 'Resume Examination'}
-                  </button>
-                </form>
-
-                <div className="exam-notice">
-                  <strong>Stage 1: Multiple Choice</strong>
-                  <p>12 Remembering + 18 Synthesizing = 30 questions</p>
-                  <hr />
-                  <strong>Stage 2: PHP Code Challenge — 30 Points</strong>
-                  <p>
-                    Unlocks after completing all 30 multiple-choice questions.
-                  </p>
-                </div>
-              </section>
+              <>
+                {!verifiedStudent && <StudentAuthPortal onStudentReady={handleStudentReady} onBack={() => { supabase.auth.signOut(); setSelectedAccountType(null); }} />}
+                {error && !verifiedStudent && <p className="error-message" role="alert">{error}</p>}
+                {verifiedStudent && <div className="exam-notice"><strong>Stage 1: Multiple Choice</strong><p>12 Remembering + 18 Synthesizing = 30 questions</p><hr/><strong>Stage 2: PHP Code Challenge — 30 Points</strong><p>Unlocks after completing all 30 multiple-choice questions.</p></div>}
+              </>
             ) : (
               <section className="verification-card result-verification-card">
                 <span className="pill-badge">

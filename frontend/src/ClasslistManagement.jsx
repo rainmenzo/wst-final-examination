@@ -15,6 +15,9 @@ export default function ClasslistManagement() {
   const [showArchivedStudents, setShowArchivedStudents] = useState(false);
   const [studentForm, setStudentForm] = useState({ studentid: "", firstname: "", lastname: "", email: "", sex: "Male", program: "BSIT", year_level: "1st Year", section: "" });
   const [editingStudentId, setEditingStudentId] = useState(null);
+  const [temporaryPassword, setTemporaryPassword] = useState("");
+  const [provisioningStudent, setProvisioningStudent] = useState(null);
+  const [provisionPassword, setProvisionPassword] = useState("");
   const [showStudentForm, setShowStudentForm] = useState(false);
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState([]);
@@ -48,7 +51,7 @@ export default function ClasslistManagement() {
 
   const loadRegistry = async () => {
     const { data, error: e } = await supabase.from("students")
-      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section, is_active")
+      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section, is_active, auth_user_id, must_change_password")
       .order("lastname").order("firstname");
     if (e) setError(e.message);
     else setRegistry(data || []);
@@ -57,6 +60,7 @@ export default function ClasslistManagement() {
   const resetStudentForm = () => {
     setStudentForm({ studentid: "", firstname: "", lastname: "", email: "", sex: "Male", program: "BSIT", year_level: "1st Year", section: "" });
     setEditingStudentId(null);
+    setTemporaryPassword("");
     setShowStudentForm(false);
   };
 
@@ -68,19 +72,53 @@ export default function ClasslistManagement() {
       lastname: studentForm.lastname.trim(), email: studentForm.email.trim().toLowerCase(),
       sex: studentForm.sex, program: studentForm.program.trim(), year_level: studentForm.year_level,
       section: studentForm.section.trim(),
-      yearandsection: [studentForm.program.trim(), studentForm.year_level, studentForm.section.trim()].filter(Boolean).join(" "),
+      yearandsection: `MB ${studentForm.program.trim()} ${String(studentForm.year_level).match(/\\d+/)?.[0] || studentForm.year_level}-${studentForm.section.trim()}`.trim(),
     };
     if (Object.values(payload).some((value) => !value)) {
       setError("Please complete all student fields."); setBusy(""); return;
     }
-    const result = editingStudentId
-      ? await supabase.from("students").update(payload).eq("id", editingStudentId)
-      : await supabase.from("students").insert(payload);
-    if (result.error) setError(result.error.code === "23505" ? "Student ID or email already exists." : result.error.message);
+    if (editingStudentId) {
+      const result = await supabase.from("students").update(payload).eq("id", editingStudentId);
+      if (result.error) setError(result.error.code === "23505" ? "Student ID or email already exists." : result.error.message);
+      else {
+        setNotice("Student record updated. Existing login credentials were not changed.");
+        resetStudentForm(); await loadRegistry();
+        if (selectedId) await loadClasslist(selectedId);
+      }
+    } else {
+      if (temporaryPassword.length < 8) {
+        setError("Set a temporary password with at least 8 characters.");
+        setBusy("");
+        return;
+      }
+      const { data, error: createError } = await supabase.functions.invoke("student-auth", {
+        body: { action: "create", student: payload, temporary_password: temporaryPassword },
+      });
+      if (createError || data?.error) {
+        setError(data?.error || createError?.message || "Unable to create the student account.");
+      } else {
+        setNotice("Student record and Supabase Auth account created. The student must change the temporary password on first login.");
+        resetStudentForm(); await loadRegistry();
+        if (selectedId) await loadClasslist(selectedId);
+      }
+    }
+    setBusy("");
+  };
+
+  const provisionExistingStudent = async (event) => {
+    event.preventDefault();
+    if (!provisioningStudent || provisionPassword.length < 8) {
+      setError("Enter a temporary password with at least 8 characters.");
+      return;
+    }
+    setBusy("provision-" + provisioningStudent.id); setError(""); setNotice("");
+    const { data, error: invokeError } = await supabase.functions.invoke("student-auth", {
+      body: { action: "provision-existing", student_id: provisioningStudent.id, temporary_password: provisionPassword },
+    });
+    if (invokeError || data?.error) setError(data?.error || invokeError?.message || "Unable to provision student login.");
     else {
-      setNotice(editingStudentId ? "Student record updated." : "Student added to the registry.");
-      resetStudentForm(); await loadRegistry();
-      if (selectedId) await loadClasslist(selectedId);
+      setNotice("Supabase Auth login created for " + fullName(provisioningStudent) + ". Give the temporary password to the student.");
+      setProvisioningStudent(null); setProvisionPassword(""); await loadRegistry();
     }
     setBusy("");
   };
@@ -267,7 +305,7 @@ export default function ClasslistManagement() {
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
         {showStudentForm && <form className="subject-form category-form" onSubmit={saveStudent}>
-          <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>Adding a registry record does not automatically enroll the student in a subject.</p></div></div>
+          <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>New students receive a Supabase login. Provide a temporary password; the student must change it at first login. Editing a record does not reset credentials.</p></div></div>
           <div className="student-registry-form-grid">
             <label>Student ID<input value={studentForm.studentid} onChange={(e) => setStudentForm((v) => ({...v,studentid:e.target.value}))} required maxLength={50} /></label>
             <label>First name<input value={studentForm.firstname} onChange={(e) => setStudentForm((v) => ({...v,firstname:e.target.value}))} required maxLength={100} /></label>
@@ -277,13 +315,19 @@ export default function ClasslistManagement() {
             <label>Program<input value={studentForm.program} onChange={(e) => setStudentForm((v) => ({...v,program:e.target.value}))} required /></label>
             <label>Year level<select value={studentForm.year_level} onChange={(e) => setStudentForm((v) => ({...v,year_level:e.target.value}))}><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></label>
             <label>Section<input value={studentForm.section} onChange={(e) => setStudentForm((v) => ({...v,section:e.target.value}))} required placeholder="e.g. A" /></label>
+            {!editingStudentId && <label className="student-temp-password-field">Temporary password<input type="password" value={temporaryPassword} onChange={(e) => setTemporaryPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="At least 8 characters" /><small>Give this temporary password to the student. They must change it after their first login.</small></label>}
           </div>
           <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "student-save"}>{busy === "student-save" ? "Saving…" : editingStudentId ? "Save changes" : "Add student"}</button><button className="admin-refresh" type="button" onClick={resetStudentForm}>Cancel</button></div>
         </form>}
+        {provisioningStudent && <form className="subject-form category-form" onSubmit={provisionExistingStudent}>
+          <div className="admin-panel-heading"><div><h3>Create login for {fullName(provisioningStudent)}</h3><p>{provisioningStudent.email} · {provisioningStudent.studentid}</p></div></div>
+          <label>Temporary password<input type="password" value={provisionPassword} onChange={(e) => setProvisionPassword(e.target.value)} minLength={8} required autoComplete="new-password" placeholder="At least 8 characters" /><small>The student must change this password after their first login.</small></label>
+          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "provision-" + provisioningStudent.id}>{busy === "provision-" + provisioningStudent.id ? "Creating…" : "Create login"}</button><button className="admin-refresh" type="button" onClick={() => { setProvisioningStudent(null); setProvisionPassword(""); }}>Cancel</button></div>
+        </form>}
         <div className="classlist-search-row"><input value={registryQuery} onChange={(e) => setRegistryQuery(e.target.value)} placeholder="Search registry by student ID or name…" /><button type="button" className="admin-refresh" onClick={loadRegistry}>Refresh</button></div>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Sex</th><th>Program</th><th>Year</th><th>Section</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-          {registry.filter((student) => showArchivedStudents || student.is_active !== false).filter((student) => [student.studentid,student.firstname,student.lastname].some((v) => String(v || "").toLowerCase().includes(registryQuery.toLowerCase()))).map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{student.sex || "—"}</td><td>{student.program || "—"}</td><td>{student.year_level || "—"}</td><td>{student.section || "—"}</td><td>{student.email || "—"}</td><td><span className={student.is_active === false ? "subject-inactive" : "admin-status"}>{student.is_active === false ? "Archived" : "Active"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editStudent(student)}>Edit</button><button type="button" disabled={Boolean(busy)} onClick={() => toggleStudentArchive(student)}>{student.is_active === false ? "Restore" : "Archive"}</button><button type="button" disabled={Boolean(busy)} onClick={() => deleteStudent(student)}>Delete</button></div></td></tr>)}
-          {registry.length === 0 && <tr><td colSpan="9" className="admin-empty">No student records found.</td></tr>}
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Sex</th><th>Program</th><th>Year</th><th>Section</th><th>Email</th><th>Status</th><th>Login</th><th>Actions</th></tr></thead><tbody>
+          {registry.filter((student) => showArchivedStudents || student.is_active !== false).filter((student) => [student.studentid,student.firstname,student.lastname].some((v) => String(v || "").toLowerCase().includes(registryQuery.toLowerCase()))).map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{student.sex || "—"}</td><td>{student.program || "—"}</td><td>{student.year_level || "—"}</td><td>{student.section || "—"}</td><td>{student.email || "—"}</td><td><span className={student.is_active === false ? "subject-inactive" : "admin-status"}>{student.is_active === false ? "Archived" : "Active"}</span></td><td>{student.auth_user_id ? <span className="admin-status">Linked</span> : <button type="button" disabled={Boolean(busy) || student.is_active === false} onClick={() => { setProvisioningStudent(student); setProvisionPassword(""); setError(""); setNotice(""); }}>Create login</button>}</td><td><div className="subject-row-actions"><button type="button" onClick={() => editStudent(student)}>Edit</button><button type="button" disabled={Boolean(busy)} onClick={() => toggleStudentArchive(student)}>{student.is_active === false ? "Restore" : "Archive"}</button><button type="button" disabled={Boolean(busy)} onClick={() => deleteStudent(student)}>Delete</button></div></td></tr>)}
+          {registry.length === 0 && <tr><td colSpan="10" className="admin-empty">No student records found.</td></tr>}
         </tbody></table></div>
         <p className="admin-footnote">Archiving preserves student details and history. Permanent deletion is blocked when enrollment history exists.</p>
       </section>
