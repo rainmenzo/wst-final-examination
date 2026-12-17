@@ -145,17 +145,8 @@ export default function AdminDashboard({ onSignOut }) {
 
   return (
     <main className="admin-shell">
-      <header className="admin-topbar">
-        <div className="admin-brand">
-          <div className="admin-brand-mark">WST</div>
-          <div>
-            <span>ADMINISTRATION</span>
-            <strong>Learning Management System</strong>
-          </div>
-        </div>
-      </header>
-
       <div className="admin-layout wst-portal-layout">
+        <div className="wst-portal-main admin-scroll-content">
         <AppSidebar role="Administrator" active={activePage} onNavigate={setActivePage} onSignOut={onSignOut} items={[
           { id: "overview", label: "Dashboard", icon: "overview" },
           { id: "subjects", label: "Subject Management", icon: "subjects" },
@@ -168,7 +159,7 @@ export default function AdminDashboard({ onSignOut }) {
         ]} />
 
         {activePage === "profile" || activePage === "settings" ? (
-          <div className="wst-portal-main"><AccountCenter role="Administrator" onBack={() => setActivePage("overview")} /></div>
+          <AccountCenter role="Administrator" onBack={() => setActivePage("overview")} />
         ) : activePage === "strategies" ? (
           <StrategyManagement />
         ) : activePage === "classlists" ? (
@@ -241,6 +232,7 @@ export default function AdminDashboard({ onSignOut }) {
           </section>
         </section>
         )}
+        </div>
       </div>
     </main>
   );
