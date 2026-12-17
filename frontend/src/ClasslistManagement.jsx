@@ -51,7 +51,7 @@ export default function ClasslistManagement() {
 
   const loadRegistry = async () => {
     const { data, error: e } = await supabase.from("students")
-      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section, is_active")
+      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section, is_active, auth_user_id, must_change_password")
       .order("lastname").order("firstname");
     if (e) setError(e.message);
     else setRegistry(data || []);
