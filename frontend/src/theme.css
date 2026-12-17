@@ -1289,3 +1289,19 @@ body {
     min-height: 0 !important;
   }
 }
+
+
+/* Align the admin page shell with the sidebar height on desktop.
+   It can still grow naturally when a page contains more content. */
+@media (min-width: 801px) {
+  .admin-layout > .admin-content {
+    min-height: calc(100vh - 102px) !important;
+    height: auto !important;
+    align-self: start !important;
+    box-sizing: border-box !important;
+  }
+  .admin-layout > .admin-sidebar {
+    height: calc(100vh - 102px) !important;
+    min-height: 420px !important;
+  }
+}
