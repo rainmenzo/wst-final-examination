@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 import { supabase } from './lib/supabase';
 import StaffPortal from './StaffPortal';
@@ -62,10 +62,6 @@ function App() {
 
   const [portalMode, setPortalMode] = useState('exam');
 
-  const [studentId, setStudentId] = useState('');
-  const [fullname, setFullname] = useState('');
-  const [section, setSection] = useState('');
-
   const [error, setError] = useState('');
   const [verifiedStudent, setVerifiedStudent] = useState(null);
   const [studentPage, setStudentPage] = useState('exam');
@@ -90,19 +86,7 @@ function App() {
   const [resultError, setResultError] = useState('');
   const [checkingResult, setCheckingResult] = useState(false);
 
-  const restoreStarted = useRef(false);
   const totalAnswered = answeredIds.length;
-
-  const saveStudentSession = (student) => {
-    sessionStorage.setItem(
-      'wst_exam_student',
-      JSON.stringify({
-        studentId: student.studentId,
-        fullname: student.fullname,
-        section: student.section,
-      })
-    );
-  };
 
   const getQuestions = async (attemptToken) => {
     const { data, error } = await supabase.rpc('get_exam_questions', {
@@ -161,106 +145,10 @@ function App() {
       const attempt = attemptResult.data;
       await getQuestions(attempt.attempt_token);
       setVerifiedStudent({ ...attempt.student, attempt_token: attempt.attempt_token });
-      setStudentId(student.studentid || "");
-      setFullname([student.firstname, student.lastname].filter(Boolean).join(" "));
-      setSection(student.yearandsection || "");
     } catch (err) {
       console.error("Student examination initialization error:", err);
       setError(err.message || "Unable to initialize your examination.");
     } finally { setIsLoading(false); }
-  };
-
-  const handleVerification = async (e) => {
-    e.preventDefault();
-    setError('');
-    setIsLoading(true);
-
-    try {
-      const { data, error } = await supabase.rpc('verify_student', {
-        p_student_id: studentId.trim(),
-        p_fullname: fullname.trim(),
-        p_section: section,
-        p_exam_id: 1,
-      });
-
-      if (error) throw error;
-      if (!data?.ok) {
-        throw new Error(data?.message || 'Student verification failed.');
-      }
-
-      await getQuestions(data.attempt_token);
-
-      saveStudentSession({
-        studentId: studentId.trim(),
-        fullname: fullname.trim(),
-        section,
-      });
-
-      setVerifiedStudent({
-        ...data.student,
-        attempt_token: data.attempt_token,
-      });
-
-      alert(
-        `Welcome, ${data.student.fullname}!\nYour examination is ready.`
-      );
-    } catch (err) {
-      console.error('Verification error:', err);
-      setError(err.message || 'Unable to initialize examination.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Resume an existing examination.
-  const handleResumeAttempt = async (e) => {
-    e.preventDefault();
-
-    setError('');
-    setIsLoading(true);
-    setVerifiedStudent(null);
-    setQuestions([]);
-    setAnsweredIds([]);
-    setActiveQuestion(null);
-
-    try {
-      const { data, error } = await supabase.rpc(
-        'resume_student_attempt',
-        {
-          p_student_id: studentId.trim(),
-          p_fullname: fullname.trim(),
-          p_section: section,
-          p_exam_id: 1,
-        }
-      );
-
-      if (error) throw error;
-      if (!data?.ok) {
-        throw new Error(data?.message || 'Unable to resume examination.');
-      }
-
-      await getQuestions(data.attempt_token);
-
-      saveStudentSession({
-        studentId: studentId.trim(),
-        fullname: fullname.trim(),
-        section,
-      });
-
-      setVerifiedStudent({
-        ...data.student,
-        attempt_token: data.attempt_token,
-      });
-
-      alert(
-        `Welcome back, ${data.student.fullname}!\nYour examination has been resumed.`
-      );
-    } catch (err) {
-      console.error('Resume error:', err);
-      setError(err.message || 'Unable to resume examination.');
-    } finally {
-      setIsLoading(false);
-    }
   };
 
   // Verify identity and PIN for a published examination result.
