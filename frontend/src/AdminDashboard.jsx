@@ -153,7 +153,6 @@ export default function AdminDashboard({ onSignOut }) {
             <strong>Learning Management System</strong>
           </div>
         </div>
-        <button type="button" className="admin-signout" onClick={onSignOut}>Sign out</button>
       </header>
 
       <div className="admin-layout wst-portal-layout">
