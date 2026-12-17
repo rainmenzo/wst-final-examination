@@ -143,61 +143,8 @@ function App() {
     return retrievedQuestions;
   };
 
-  // Restore an in-progress attempt automatically after a page refresh.
-  useEffect(() => {
-    if (selectedAccountType !== 'student' || restoreStarted.current) return;
-    restoreStarted.current = true;
-
-    const restoreExam = async () => {
-      const savedStudent = sessionStorage.getItem('wst_exam_student');
-      if (!savedStudent) return;
-
-      try {
-        const student = JSON.parse(savedStudent);
-
-        if (!student.studentId || !student.fullname || !student.section) {
-          throw new Error('Saved student information is incomplete.');
-        }
-
-        setIsLoading(true);
-        setError('');
-        setStudentId(student.studentId);
-        setFullname(student.fullname);
-        setSection(student.section);
-
-        const { data, error } = await supabase.rpc(
-          'resume_student_attempt',
-          {
-            p_student_id: student.studentId,
-            p_fullname: student.fullname,
-            p_section: student.section,
-            p_exam_id: 1,
-          }
-        );
-
-        if (error) throw error;
-        if (!data?.ok) {
-          throw new Error(data?.message || 'Unable to restore examination.');
-        }
-
-        await getQuestions(data.attempt_token);
-
-        setVerifiedStudent({
-          ...data.student,
-          attempt_token: data.attempt_token,
-        });
-
-        console.log('Examination automatically restored.');
-      } catch (err) {
-        console.error('Automatic restoration error:', err);
-        setError(err.message || 'Unable to restore your examination.');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    restoreExam();
-  }, [selectedAccountType]);
+  // Student sessions are restored and validated by StudentAuthPortal.
+  // Legacy identity-only sessionStorage records must never authorize examination access.
 
   // Verify student and start a new examination.
   const handleStudentReady = async (student) => {
