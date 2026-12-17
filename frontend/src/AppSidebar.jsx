@@ -14,7 +14,7 @@ const paths = {
 function Icon({ name }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name] || paths.overview} /></svg>;
 }
-export default function AppSidebar({ role = "Workspace", active = "overview", onNavigate, onSignOut, items = [] }) {
+export default function AppSidebar({ role = "Workspace", active = "overview", onNavigate, onSignOut, onSwitchPortal, switchLabel = "Switch portal", items = [] }) {
   const workspace = items.length ? items : [{ id: "overview", label: "Dashboard", icon: "overview" }];
   return <aside className="wst-sidebar">
     <div className="wst-sidebar-brand"><div className="wst-sidebar-mark">WST</div><div><strong>WST LMS</strong><span>{role}</span></div></div>
@@ -24,7 +24,7 @@ export default function AppSidebar({ role = "Workspace", active = "overview", on
     <div className="wst-sidebar-bottom"><span className="wst-sidebar-label">ACCOUNT</span>
       <button type="button" className={`wst-sidebar-link ${active === "profile" ? "active" : ""}`} onClick={() => onNavigate("profile")}><Icon name="profile"/><span>Profile</span></button>
       <button type="button" className={`wst-sidebar-link ${active === "settings" ? "active" : ""}`} onClick={() => onNavigate("settings")}><Icon name="settings"/><span>Settings</span></button>
-      {onSignOut && <button type="button" className="wst-sidebar-signout" onClick={onSignOut}>Sign out</button>}
+      {onSwitchPortal && <button type="button" className="wst-sidebar-signout" onClick={onSwitchPortal}>{switchLabel}</button>}{onSignOut && <button type="button" className="wst-sidebar-signout" onClick={onSignOut}>Sign out</button>}
     </div>
   </aside>;
 }
