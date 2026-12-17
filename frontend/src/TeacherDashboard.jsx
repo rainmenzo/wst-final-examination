@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import "./TeacherDashboard.css";
 import TeachingStrategyReports from "./TeachingStrategyReports";
+import AppSidebar from "./AppSidebar";
+import AccountCenter from "./AccountCenter";
 
 const EXAM_ID = 1;
 
@@ -518,13 +520,20 @@ export default function TeacherDashboard({ onBackToExam }) {
     );
   }
 
+  if (activeModule === "profile" || activeModule === "settings") {
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><AccountCenter role="Instructor" onBack={() => setActiveModule("exams")} /></div></div></main>;
+  }
+
   if (activeModule === "strategies") {
-    return <TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} />;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} /></div></div></main>;
   }
 
   // Teacher dashboard.
   return (
     <main className="td-shell">
+      <div className="wst-portal-layout">
+      <AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} />
+      <div className="wst-portal-main">
       <header className="td-header">
         <div>
           <p className="td-eyebrow">WST FINAL EXAMINATION</p>
@@ -847,6 +856,8 @@ export default function TeacherDashboard({ onBackToExam }) {
           </section>
         </div>
       )}
+      </div>
+      </div>
     </main>
   );
 }
