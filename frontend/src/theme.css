@@ -1793,3 +1793,143 @@ html, body, #root {
   .wst-sidebar { border-right: 0 !important; border-bottom: 1px solid #e7ebea !important; }
   :root[data-theme="dark"] .wst-sidebar { border-bottom-color: var(--ui-border) !important; }
 }
+
+
+/* Fixed-height portal shell: only the content viewport scrolls. */
+html, body, #root { height: 100%; min-height: 0; }
+body { overflow: hidden; }
+
+.admin-shell,
+.td-shell {
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+.admin-layout.wst-portal-layout,
+.td-shell > .wst-portal-layout {
+  display: grid !important;
+  grid-template-columns: 248px minmax(0,1fr) !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  padding: 16px !important;
+  overflow: hidden !important;
+}
+.wst-portal-layout > .wst-sidebar {
+  position: relative !important;
+  top: auto !important;
+  align-self: stretch !important;
+  width: auto !important;
+  height: calc(100dvh - 32px) !important;
+  min-height: 0 !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+.wst-portal-main {
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: calc(100dvh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.wst-content-scroll {
+  flex: 1 1 auto !important;
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.admin-scroll-content { padding: 0 !important; }
+.admin-scroll-content > .admin-content { min-height: 100%; }
+.td-shell .wst-content-scroll { padding: 0 2px 20px; }
+.td-page-heading { padding: 24px 24px 4px; }
+.td-page-heading h1 { margin: 5px 0 8px; font-size: clamp(25px,3vw,34px); }
+.td-page-heading p:last-child { margin: 0; }
+.admin-shell .admin-content { min-height: 100%; }
+
+/* Student verification and exam: fixed shell after identity verification. */
+.exam-app:has(.student-portal-layout) {
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.student-portal-layout {
+  display: grid !important;
+  grid-template-columns: 248px minmax(0,1fr) !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  width: 100%;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+  padding: 16px !important;
+  overflow: hidden !important;
+}
+.student-portal-layout > .wst-sidebar {
+  position: relative !important;
+  top: auto !important;
+  height: calc(100dvh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+}
+.student-portal-layout > .wst-portal-main {
+  height: calc(100dvh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+}
+.student-content-scroll { padding: 0 4px 20px; }
+.exam-app:has(.student-portal-layout) > .exam-footer { display: none !important; }
+
+/* On small screens the navigation stays compact above the independently scrolling content. */
+@media (max-width: 900px) {
+  .admin-layout.wst-portal-layout,
+  .td-shell > .wst-portal-layout,
+  .student-portal-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: 10px !important;
+  }
+  .wst-portal-layout > .wst-sidebar,
+  .student-portal-layout > .wst-sidebar {
+    position: relative !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .wst-portal-main,
+  .student-portal-layout > .wst-portal-main {
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+  }
+  .wst-content-scroll { min-height: 0 !important; }
+  .td-page-heading { padding: 14px 12px 2px; }
+}
+@media (max-width: 620px) {
+  .admin-layout.wst-portal-layout,
+  .td-shell > .wst-portal-layout,
+  .student-portal-layout { padding: 8px !important; gap: 8px !important; }
+  .wst-sidebar { padding: 9px !important; }
+}
