@@ -105,6 +105,14 @@ export default function ClasslistManagement() {
       .select("id", { count: "exact", head: true }).eq("student_id", student.id);
     if (checkError) { setError(checkError.message); setBusy(""); return; }
     if (count > 0) { setError("This student has enrollment history and cannot be deleted. Archive the record instead."); setBusy(""); return; }
+    const { count: attempts, error: attemptError } = await supabase.from("examination_summary")
+      .select("id", { count: "exact", head: true }).eq("student_id", student.id);
+    if (attemptError) { setError(attemptError.message); setBusy(""); return; }
+    if (attempts > 0) { setError("This student has examination records and cannot be deleted. Archive the record instead."); setBusy(""); return; }
+    const { count: violations, error: violationError } = await supabase.from("exam_violations")
+      .select("id", { count: "exact", head: true }).eq("student_id", student.id);
+    if (violationError) { setError(violationError.message); setBusy(""); return; }
+    if (violations > 0) { setError("This student has examination violation history and cannot be deleted. Archive the record instead."); setBusy(""); return; }
     const { error: deleteError } = await supabase.from("students").delete().eq("id", student.id);
     if (deleteError) setError(deleteError.message);
     else { setNotice("Student record deleted."); await loadRegistry(); }
