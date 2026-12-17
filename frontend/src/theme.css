@@ -218,3 +218,219 @@ button { transition: background-color .18s ease, border-color .18s ease, color .
   .question-modal { max-height:calc(100dvh - 24px);overflow-y:auto; }
   .theme-toggle { right:12px;bottom:calc(86px + env(safe-area-inset-bottom)); }
 }
+
+
+/* ---------------------------------------------------------
+   Professional refinement: restrained spacing, clear type,
+   deliberate action hierarchy, and accessible state feedback.
+---------------------------------------------------------- */
+:root {
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 18px;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-7: 32px;
+  --ui-focus: 0 0 0 3px color-mix(in srgb, var(--ui-purple) 24%, transparent);
+}
+:where(.admin-shell,.td-shell,.exam-app) {
+  font-family: Inter, "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+:where(.admin-shell h1,.td-shell h1,.exam-app h1) {
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  font-weight: 750;
+}
+:where(.admin-shell h2,.td-shell h2,.exam-app h2) {
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+:where(.admin-shell h3,.td-shell h3,.exam-app h3) {
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+}
+:where(.admin-shell p,.td-shell p,.exam-app p) { line-height: 1.55; }
+:where(.admin-eyebrow,.td-eyebrow,.stage-label,.brand-subtitle) {
+  font-size: 0.6875rem !important;
+  line-height: 1.3;
+  letter-spacing: .11em !important;
+  font-weight: 750;
+}
+:where(.admin-page-heading,.td-header) { margin-bottom: 24px !important; }
+:where(.admin-page-heading p:last-child,.td-muted) { font-size: .875rem !important; }
+:where(.admin-stat-card,.td-stats article) { padding: 18px 20px !important; }
+:where(.admin-stat-card span,.td-stats span) {
+  font-size: .75rem !important; line-height: 1.35; font-weight: 600;
+}
+:where(.admin-stat-card strong,.td-stats strong) {
+  margin-top: 7px !important; font-size: clamp(1.45rem,2vw,1.8rem) !important;
+  line-height: 1.15; font-weight: 750; letter-spacing: -.035em;
+}
+:where(.admin-panel,.td-panel) { padding: 22px !important; }
+:where(.admin-stat-card,.admin-panel,.td-stats article,.td-panel) {
+  border-radius: var(--ui-radius-lg) !important;
+}
+:where(.admin-stat-grid,.td-stats) { gap: 14px !important; }
+:where(.admin-quick-links) { gap: 12px !important; margin-top: 16px !important; }
+.admin-quick-links button {
+  min-height: 104px; padding: 16px !important; gap: 6px !important;
+  border-radius: var(--ui-radius-md) !important;
+}
+.admin-quick-links button strong { font-size: .9rem; line-height: 1.35; }
+.admin-quick-links button span { font-size: .8rem; line-height: 1.45; }
+
+/* Action hierarchy: primary, secondary, quiet, destructive, disabled. */
+:where(.admin-shell button,.td-shell button,.exam-app button) {
+  font: inherit;
+  font-weight: 650;
+  border-radius: var(--ui-radius-sm);
+}
+:where(.admin-shell button:not(.admin-nav-item):not(.admin-quick-links button),
+       .td-shell button,.exam-app button) {
+  min-height: 38px;
+}
+:where(.admin-shell button:focus-visible,.td-shell button:focus-visible,.exam-app button:focus-visible,
+       .admin-shell a:focus-visible,.td-shell a:focus-visible,.exam-app a:focus-visible,
+       .admin-shell input:focus-visible,.admin-shell select:focus-visible,
+       .td-shell input:focus-visible,.td-shell select:focus-visible,
+       .exam-app input:focus-visible,.exam-app select:focus-visible) {
+  outline: none !important; box-shadow: var(--ui-focus) !important;
+}
+:where(.admin-shell button:disabled,.td-shell button:disabled,.exam-app button:disabled) {
+  opacity: .48 !important; cursor: not-allowed !important; transform: none !important;
+  box-shadow: none !important;
+}
+:where(.admin-signout,.admin-refresh,.td-secondary,.td-small-btn,.teacher-portal-button) {
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+  border: 1px solid var(--ui-border) !important;
+  box-shadow: none !important;
+  font-size: .8125rem !important;
+  font-weight: 650 !important;
+}
+:where(.admin-signout:hover,.admin-refresh:hover,.td-secondary:hover,.td-small-btn:hover,.teacher-portal-button:hover) {
+  background: var(--ui-purple-soft) !important;
+  color: var(--ui-purple) !important;
+  border-color: color-mix(in srgb,var(--ui-purple) 40%,var(--ui-border)) !important;
+}
+:where(.admin-quick-links button:hover) { transform: translateY(-1px); }
+:where(.td-primary,.primary-button,.admin-primary,.admin-submit,.submit-code-button) {
+  background: var(--ui-purple) !important;
+  color: #fff !important;
+  border: 1px solid var(--ui-purple) !important;
+  box-shadow: 0 4px 10px color-mix(in srgb,var(--ui-purple) 18%,transparent) !important;
+  font-weight: 700 !important;
+}
+:where(.td-primary:hover,.primary-button:hover,.admin-primary:hover,.admin-submit:hover,.submit-code-button:hover) {
+  background: var(--ui-purple-dark,#6d28d9) !important;
+  filter: none !important; transform: translateY(-1px);
+}
+:where(.td-link-btn,.admin-text-button) {
+  background: transparent !important; color: var(--ui-purple) !important;
+  border: 0 !important; box-shadow: none !important;
+}
+:where(.admin-delete,.admin-danger,.danger-button,[data-variant="danger"]) {
+  background: #fff1f2 !important; color: #be123c !important;
+  border: 1px solid #fecdd3 !important;
+}
+:root[data-theme="dark"] :where(.admin-delete,.admin-danger,.danger-button,[data-variant="danger"]) {
+  background: #48202d !important; color: #fda4af !important; border-color: #713044 !important;
+}
+
+/* Consistent semantic state labels; preserve success/warning/error distinctions. */
+:where(.admin-status,.td-status,.status-badge,.pill-badge) {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 24px; padding: 4px 9px !important;
+  border-radius: 999px !important; font-size: .6875rem !important;
+  line-height: 1.2; font-weight: 700 !important; letter-spacing: .01em;
+}
+:where(.admin-status,.td-status) { background: var(--ui-purple-soft) !important; color: var(--ui-purple) !important; }
+:where(.is-active,.is-submitted,[data-state="success"],.status-success) {
+  background: #e8f7ef !important; color: #187448 !important;
+}
+:where(.is-pending,[data-state="pending"],.status-warning) {
+  background: #fff6df !important; color: #946200 !important;
+}
+:where(.is-inactive,.is-archived,[data-state="inactive"],.status-neutral) {
+  background: var(--ui-surface-2) !important; color: var(--ui-muted) !important;
+}
+:where(.is-error,[data-state="error"],.status-error) {
+  background: #fff0f1 !important; color: #b42336 !important;
+}
+:root[data-theme="dark"] :where(.is-active,.is-submitted,[data-state="success"],.status-success) { background:#173d32!important;color:#8ce0bd!important; }
+:root[data-theme="dark"] :where(.is-pending,[data-state="pending"],.status-warning) { background:#493817!important;color:#f5d27b!important; }
+:root[data-theme="dark"] :where(.is-error,[data-state="error"],.status-error) { background:#4a2029!important;color:#ffabb5!important; }
+
+/* Form controls: compact, consistent, and easy to scan. */
+:where(.admin-shell input,.admin-shell select,.admin-shell textarea,
+       .td-shell input,.td-shell select,.td-shell textarea,
+       .exam-app input,.exam-app select,.exam-app textarea) {
+  min-height: 40px; padding: 9px 11px !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: var(--ui-radius-sm) !important;
+  font: inherit; font-size: .875rem;
+}
+:where(.admin-shell label,.td-shell label,.exam-app label) {
+  font-size: .8125rem; font-weight: 650; line-height: 1.35;
+}
+:where(.admin-shell input::placeholder,.td-shell input::placeholder,.exam-app input::placeholder) {
+  color: var(--ui-muted); opacity: .8;
+}
+:where(.admin-table th,.td-table th) {
+  padding: 11px 13px !important; font-size: .6875rem !important;
+  letter-spacing: .055em; text-transform: uppercase;
+}
+:where(.admin-table td,.td-table td) { padding: 12px 13px !important; font-size: .8125rem !important; }
+:where(.admin-table tbody tr:hover,.td-table tbody tr:hover) { background: var(--ui-purple-soft) !important; }
+:where(.admin-alert,.td-alert) { padding: 12px 14px !important; border-radius: var(--ui-radius-md) !important; font-size: .8125rem; }
+
+/* Reduce the oversized theme pill and keep it away from mobile navigation. */
+.theme-toggle {
+  min-height: 40px !important; padding: 0 13px !important;
+  font-size: .75rem !important; font-weight: 700 !important;
+  border-radius: 999px !important;
+}
+@media (min-width: 801px) {
+  .admin-content { padding: 28px clamp(22px,3vw,42px) !important; }
+  .admin-stat-grid { margin: 20px 0 !important; }
+  .admin-layout { grid-template-columns: 224px minmax(0,1fr) !important; }
+  .admin-sidebar { padding: 22px 14px !important; }
+  .admin-nav-item { min-height: 42px; padding: 10px 11px !important; font-size: .8125rem !important; }
+  .td-shell { padding: 26px clamp(20px,3vw,40px) !important; }
+  .td-header,.td-stats,.td-panel { max-width: 1440px; }
+}
+@media (max-width: 800px) {
+  .admin-content { padding: 20px 16px 24px !important; }
+  .admin-sidebar { height: calc(68px + env(safe-area-inset-bottom)) !important; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)) !important; }
+  .admin-nav-item { flex-basis: 72px; min-width: 72px; min-height: 50px; }
+  .admin-nav-item span { font-size: 9px; }
+  .td-shell { padding: 18px 16px 104px !important; }
+  .td-header-actions { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important; }
+  .td-header-actions button { min-height: 42px; font-size: .7rem !important; }
+  .theme-toggle { bottom: calc(82px + env(safe-area-inset-bottom)) !important; right: 12px !important; }
+}
+@media (max-width: 560px) {
+  .admin-page-heading,.td-header { gap: 8px !important; margin-bottom: 18px !important; }
+  .admin-page-heading h1,.td-header h1 { font-size: 1.55rem !important; }
+  .admin-page-heading p:last-child,.td-muted { font-size: .8125rem !important; }
+  .admin-stat-grid,.td-stats { gap: 10px !important; margin: 16px 0 !important; }
+  .admin-stat-card,.td-stats article { min-height: 88px; padding: 14px !important; border-radius: 14px !important; }
+  .admin-stat-card strong,.td-stats strong { font-size: 1.4rem !important; }
+  .admin-panel,.td-panel { padding: 16px !important; border-radius: 16px !important; }
+  .admin-quick-links button { min-height: 86px; padding: 13px !important; }
+  .admin-table { min-width: 620px; }
+  .td-table { min-width: 820px; }
+  .td-header-actions button { padding: 8px 4px !important; }
+  .main-wrapper { padding: 16px 12px 24px !important; }
+  .verification-card,.coding-challenge { padding: 17px !important; }
+}
