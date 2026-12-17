@@ -4,6 +4,8 @@ import './App.css';
 import { supabase } from './lib/supabase';
 import StaffPortal from './StaffPortal';
 import AccountTypeSelection from './AccountTypeSelection';
+import AppSidebar from './AppSidebar';
+import AccountCenter from './AccountCenter';
 
 
 const sections = [
@@ -65,6 +67,7 @@ function App() {
 
   const [error, setError] = useState('');
   const [verifiedStudent, setVerifiedStudent] = useState(null);
+  const [studentPage, setStudentPage] = useState('exam');
   const [questions, setQuestions] = useState([]);
   const [answeredIds, setAnsweredIds] = useState([]);
   const [activeQuestion, setActiveQuestion] = useState(null);
@@ -578,7 +581,28 @@ function App() {
         </button>
       </header>
 
-      <main className="main-wrapper">
+      {verifiedStudent && (
+        <div className="wst-portal-layout student-portal-layout">
+          <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
+          <div className="wst-portal-main">
+            {studentPage === "profile" || studentPage === "settings" ? (
+              <section className="account-center">
+                <div className="account-center-heading"><div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>Profile</h1><p>Your verified examination identity.</p></div><button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button></div>
+                <div className="account-center-grid">
+                  <article className="account-center-card">
+                    <h2>Student information</h2>
+                    <div className="account-avatar-wrap"><div className="account-avatar account-avatar-fallback">{(verifiedStudent.fullname || 'Student').split(/\\s+/).map((part) => part[0]).slice(0,2).join('').toUpperCase()}</div><div><strong>{verifiedStudent.fullname}</strong><span>{verifiedStudent.student_id}</span><small>{verifiedStudent.yearandsection}</small></div></div>
+                    <p className="account-helper">Profile picture uploads are not enabled for student verification sessions. Student ID and examination verification alone are not sufficient authorization to change a student record.</p>
+                  </article>
+                  <article className="account-center-card"><h2>Appearance</h2><p>Theme preferences are available in the staff account settings. Student examination uses the shared display theme.</p></article>
+                </div>
+              </section>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
         {!verifiedStudent ? (
           <>
             <div className="student-portal-tabs">
