@@ -1756,3 +1756,40 @@ html, body, #root {
 .theme-preview{width:34px;height:26px;border:1px solid #9aa4b2;border-radius:6px}.light-preview{background:linear-gradient(90deg,#fff 50%,#e9eef5 50%)}.dark-preview{background:linear-gradient(90deg,#172033 50%,#334155 50%)}
 @media(max-width:900px){.wst-portal-layout{grid-template-columns:1fr}.wst-sidebar{position:sticky;z-index:20;top:0;height:auto;min-height:0;border-radius:0;padding:12px 14px}.wst-sidebar-brand{display:none}.wst-sidebar-group,.wst-sidebar-bottom{display:flex;align-items:center;gap:6px;padding:0;border:0;margin:0;overflow-x:auto}.wst-sidebar-label{display:none}.wst-sidebar-link{width:auto;white-space:nowrap;flex:0 0 auto;margin:0;padding:9px 11px}.wst-sidebar-signout{width:auto;white-space:nowrap;flex:0 0 auto;margin:0}.wst-sidebar-bottom{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff20}.account-center{padding:24px 18px}}
 @media(max-width:620px){.account-center-grid{grid-template-columns:1fr}.account-center-heading{flex-direction:column}.account-center-back{width:100%}}
+
+
+/* Restore the original HRStream light sidebar palette for all portals. */
+.wst-sidebar {
+  background: #fff !important;
+  color: #171914 !important;
+  border-right: 1px solid #e7ebea !important;
+  box-shadow: 5px 0 20px rgba(25,35,30,.025) !important;
+}
+.wst-sidebar-brand { border-bottom-color: #e7ebea !important; }
+.wst-sidebar-mark { background: #111309 !important; color: #fff !important; }
+.wst-sidebar-brand strong { color: #171914 !important; }
+.wst-sidebar-brand span, .wst-sidebar-label { color: #8a928d !important; }
+.wst-sidebar-link { color: #414843 !important; background: transparent !important; }
+.wst-sidebar-link:hover { background: #f0f3f1 !important; color: #171914 !important; }
+.wst-sidebar-link.active { background: #101207 !important; color: #fff !important; }
+.wst-sidebar-signout { color: #414843 !important; border-color: #e5eaec !important; }
+.wst-sidebar-signout:hover { background: #f0f3f1 !important; }
+:root[data-theme="dark"] .wst-sidebar {
+  background: var(--ui-surface) !important;
+  color: var(--ui-text) !important;
+  border-color: var(--ui-border) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="dark"] .wst-sidebar-brand { border-bottom-color: var(--ui-border) !important; }
+:root[data-theme="dark"] .wst-sidebar-brand strong { color: var(--ui-text) !important; }
+:root[data-theme="dark"] .wst-sidebar-brand span,
+:root[data-theme="dark"] .wst-sidebar-label { color: var(--ui-muted) !important; }
+:root[data-theme="dark"] .wst-sidebar-link { color: var(--ui-muted) !important; }
+:root[data-theme="dark"] .wst-sidebar-link:hover { background: var(--ui-surface-2) !important; color: var(--ui-text) !important; }
+:root[data-theme="dark"] .wst-sidebar-link.active { background: #d4ed53 !important; color: #171914 !important; }
+:root[data-theme="dark"] .wst-sidebar-signout { color: var(--ui-text) !important; border-color: var(--ui-border) !important; }
+:root[data-theme="dark"] .wst-sidebar-signout:hover { background: var(--ui-surface-2) !important; }
+@media(max-width:900px) {
+  .wst-sidebar { border-right: 0 !important; border-bottom: 1px solid #e7ebea !important; }
+  :root[data-theme="dark"] .wst-sidebar { border-bottom-color: var(--ui-border) !important; }
+}
