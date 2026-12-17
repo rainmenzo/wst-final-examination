@@ -598,10 +598,6 @@ function App() {
                 </div>
               </section>
             ) : null}
-          </div>
-        </div>
-      )}
-
       <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
         {!verifiedStudent ? (
           <>
@@ -1075,6 +1071,9 @@ function adjustFanSpeed() {
           </>
         )}
       </main>
+          </div>
+        </div>
+      )}
 
       {activeQuestion && (
         <div className="modal-backdrop">
