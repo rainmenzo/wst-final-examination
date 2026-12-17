@@ -1801,7 +1801,7 @@ body { overflow-x: hidden; overflow-y: auto; }
 body:has(.wst-portal-layout) { overflow: hidden; }
 
 .admin-shell,
-.td-shell {
+.td-shell:has(.wst-portal-layout) {
   width: 100%;
   height: 100dvh !important;
   min-height: 0 !important;
