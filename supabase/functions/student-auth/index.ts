@@ -111,6 +111,49 @@ Deno.serve(async (req: Request) => {
     return reply({ message: "Password updated successfully. You may now continue to the examination portal." });
   }
 
+  if (body.action === "provision-existing") {
+    const { data: roleRow, error: roleError } = await admin.from("user_roles")
+      .select("role").eq("user_id", authData.user.id).maybeSingle();
+    if (roleError) return reply({ error: "Unable to verify staff permissions." }, 500);
+    if (!roleRow || !["admin", "instructor"].includes(roleRow.role)) {
+      return reply({ error: "Only authorized administrators and instructors can provision student accounts." }, 403);
+    }
+    if (roleRow.role === "instructor") {
+      const { data: profile, error: profileError } = await admin.from("teacher_profiles")
+        .select("user_id").eq("user_id", authData.user.id).eq("is_active", true).maybeSingle();
+      if (profileError || !profile) return reply({ error: "Your instructor profile is inactive or unavailable." }, 403);
+    }
+
+    const studentId = Number(body.student_id);
+    const temporaryPassword = typeof body.temporary_password === "string" ? body.temporary_password : "";
+    if (!Number.isInteger(studentId) || studentId <= 0) return reply({ error: "Select a valid student record." }, 400);
+    if (temporaryPassword.length < 8) return reply({ error: "Temporary password must contain at least 8 characters." }, 400);
+
+    const { data: student, error: studentError } = await admin.from("students")
+      .select("id, studentid, firstname, lastname, email, auth_user_id, is_active")
+      .eq("id", studentId).maybeSingle();
+    if (studentError) return reply({ error: "Unable to retrieve the student record." }, 500);
+    if (!student || student.is_active === false) return reply({ error: "Student record is missing or archived." }, 404);
+    if (student.auth_user_id) return reply({ error: "This student already has a linked login account." }, 409);
+
+    const { data: created, error: createError } = await admin.auth.admin.createUser({
+      email: student.email.trim().toLowerCase(),
+      password: temporaryPassword,
+      email_confirm: true,
+      user_metadata: { account_type: "student", studentid: student.studentid, must_change_password: true },
+    });
+    if (createError || !created.user) return reply({ error: createError?.message || "Unable to create the student Auth account." }, 400);
+
+    const { error: linkError } = await admin.from("students")
+      .update({ auth_user_id: created.user.id, must_change_password: true })
+      .eq("id", student.id).is("auth_user_id", null);
+    if (linkError) {
+      await admin.auth.admin.deleteUser(created.user.id);
+      return reply({ error: "Unable to link the Auth account. The new account was rolled back." }, 500);
+    }
+    return reply({ message: "Existing student record linked to Supabase Auth. The student must change the temporary password at first login.", student: { id: student.id, studentid: student.studentid, email: student.email, auth_user_id: created.user.id } }, 201);
+  }
+
   if (body.action === "create") {
     const { data: roleRow, error: roleError } = await admin.from("user_roles")
       .select("role").eq("user_id", authData.user.id).maybeSingle();
