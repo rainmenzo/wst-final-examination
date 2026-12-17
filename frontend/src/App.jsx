@@ -5,6 +5,7 @@ import { supabase } from './lib/supabase';
 import StaffPortal from './StaffPortal';
 import AccountTypeSelection from './AccountTypeSelection';
 
+
 const sections = [
   'MB BSIT 1-A',
   'MB BSIT 1-B',

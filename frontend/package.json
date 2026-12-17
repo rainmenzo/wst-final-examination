@@ -11,9 +11,10 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "@vercel/analytics": "^2.0.1",
+    "pdfjs-dist": "^4.10.38",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "pdfjs-dist": "^4.10.38"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
