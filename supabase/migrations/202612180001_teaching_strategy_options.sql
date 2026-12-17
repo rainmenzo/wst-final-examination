@@ -16,12 +16,30 @@ alter table public.teaching_strategy_options enable row level security;
 drop policy if exists "Authenticated users can view active teaching strategies" on public.teaching_strategy_options;
 create policy "Authenticated users can view active teaching strategies"
   on public.teaching_strategy_options for select to authenticated
-  using (is_active = true);
+  using (
+    is_active = true
+    or exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = auth.uid() and ur.role = 'admin'
+    )
+  );
 
 drop policy if exists "Authenticated users can manage teaching strategies" on public.teaching_strategy_options;
-create policy "Authenticated users can manage teaching strategies"
+drop policy if exists "Admins can manage teaching strategies" on public.teaching_strategy_options;
+create policy "Admins can manage teaching strategies"
   on public.teaching_strategy_options for all to authenticated
-  using (true) with check (true);
+  using (
+    exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = auth.uid() and ur.role = 'admin'
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.user_roles ur
+      where ur.user_id = auth.uid() and ur.role = 'admin'
+    )
+  );
 
 insert into public.teaching_strategy_options (strategy_name)
 values
