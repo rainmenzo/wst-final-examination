@@ -574,7 +574,8 @@ function App() {
                 )}
               </section>
             ) : null}
-      <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
+      <div className="wst-content-scroll student-content-scroll" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
+      <main className="main-wrapper">
         {!verifiedStudent ? (
           <>
             <div className="student-portal-tabs">
@@ -1048,6 +1049,7 @@ function adjustFanSpeed() {
           </>
         )}
       </main>
+      </div>
           </div>
         </div>
       )}
