@@ -12,6 +12,10 @@ export default function ClasslistManagement() {
   const [matches, setMatches] = useState([]);
   const [transferTargets, setTransferTargets] = useState({});
   const [showDropped, setShowDropped] = useState(false);
+  const [semesterFilter, setSemesterFilter] = useState("all");
+  const [sectionFilter, setSectionFilter] = useState("all");
+  const [yearFilter, setYearFilter] = useState("all");
+  const [sortBy, setSortBy] = useState("name-asc");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -19,7 +23,19 @@ export default function ClasslistManagement() {
 
   const selected = offerings.find((item) => item.id === selectedId);
   const studentMap = useMemo(() => new Map(students.map((item) => [item.id, item])), [students]);
-  const rows = enrollments.filter((item) => showDropped || item.enrollment_status === "enrolled");
+  const rows = enrollments.filter((item) => showDropped || item.enrollment_status === "enrolled")
+    .filter((item) => sectionFilter === "all" || (item.section || studentMap.get(item.student_id)?.section || "") === sectionFilter)
+    .filter((item) => yearFilter === "all" || String(item.year_level || studentMap.get(item.student_id)?.year_level || "") === yearFilter)
+    .sort((a, b) => {
+      const sa = studentMap.get(a.student_id) || {}, sb = studentMap.get(b.student_id) || {};
+      const getValue = (row, student) => sortBy.startsWith("name") ? fullName(student).toLowerCase()
+        : sortBy.startsWith("id") ? String(student.studentid || row.student_id).toLowerCase()
+        : sortBy === "section-asc" ? String(row.section || student.section || "").toLowerCase()
+        : sortBy === "year-asc" ? String(row.year_level || student.year_level || "").toLowerCase()
+        : sortBy === "sex-asc" ? String(student.sex || "").toLowerCase() : fullName(student).toLowerCase();
+      const result = getValue(a, sa).localeCompare(getValue(b, sb), undefined, { numeric: true });
+      return sortBy.endsWith("-desc") ? -result : result;
+    });
 
   const loadOfferings = async () => {
     const { data, error: e } = await supabase.from("teaching_subjects")
@@ -42,7 +58,7 @@ export default function ClasslistManagement() {
     let studentRows = [];
     if (ids.length) {
       const result = await supabase.from("students")
-        .select("id, studentid, firstname, lastname, email, program, year_level, section")
+        .select("id, studentid, firstname, lastname, email, sex, program, year_level, section")
         .in("id", ids);
       if (result.error) { setError(result.error.message); setLoading(false); return; }
       studentRows = result.data || [];
@@ -61,7 +77,7 @@ export default function ClasslistManagement() {
     setBusy("search"); setError(""); setNotice("");
     const pattern = `%${term.replace(/[%_,]/g, " ")}%`;
     const { data, error: e } = await supabase.from("students")
-      .select("id, studentid, firstname, lastname, email, program, year_level, section")
+      .select("id, studentid, firstname, lastname, email, sex, program, year_level, section")
       .or(`studentid.ilike.${pattern},firstname.ilike.${pattern},lastname.ilike.${pattern}`)
       .limit(25).order("lastname");
     if (e) setError(e.message);
@@ -158,11 +174,19 @@ export default function ClasslistManagement() {
       {notice && <div className="admin-notice" role="status">{notice}</div>}
       <section className="admin-panel classlist-tools">
         <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
-        <label className="classlist-subject-select">Teaching subject
-          <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.length}>
-            {offerings.map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title} · {item.year_level} · {item.academic_year} {item.semester} {item.term}</option>)}
-          </select>
-        </label>
+        <div className="classlist-search-row">
+          <label className="classlist-subject-select">Semester
+            <select value={semesterFilter} onChange={(event) => { const value = event.target.value; setSemesterFilter(value); const available = offerings.filter((item) => value === "all" || item.semester === value); if (available.length && !available.some((item) => item.id === selectedId)) setSelectedId(available[0].id); }}>
+              <option value="all">All semesters</option>
+              {[...new Set(offerings.map((item) => item.semester).filter(Boolean))].sort().map((semester) => <option key={semester} value={semester}>{semester}</option>)}
+            </select>
+          </label>
+          <label className="classlist-subject-select">Teaching subject
+            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.length}>
+              {offerings.filter((item) => semesterFilter === "all" || item.semester === semesterFilter).map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title} · {item.year_level} · {item.academic_year} {item.semester} {item.term}</option>)}
+            </select>
+          </label>
+        </div>
         {selected && <div className="admin-subject-meta"><span>{selected.program || "Program not set"}</span><span>{selected.year_level}</span><span>{selected.academic_year} · {selected.semester} · {selected.term}</span></div>}
       </section>
       <section className="admin-panel">
@@ -175,10 +199,21 @@ export default function ClasslistManagement() {
       </section>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Classlist records</h2><p>{enrollments.filter((item) => item.enrollment_status === "enrolled").length} enrolled · {enrollments.filter((item) => item.enrollment_status !== "enrolled").length} historical/dropped</p></div><label className="classlist-history-toggle"><input type="checkbox" checked={showDropped} onChange={(event) => setShowDropped(event.target.checked)} /> Show dropped records</label></div>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Student name</th><th>Section</th><th>Email</th><th>Status</th><th>Manage</th></tr></thead><tbody>
-          {rows.map((row) => { const student = studentMap.get(row.student_id); return <tr key={row.id}><td>{student?.studentid || row.student_id}</td><td><strong>{fullName(student)}</strong></td><td>{row.section || "—"}</td><td>{student?.email || "—"}</td><td><span className={row.enrollment_status === "enrolled" ? "admin-status" : "subject-inactive"}>{row.enrollment_status}</span></td><td><div className="classlist-row-actions">{row.enrollment_status === "enrolled" ? <><select aria-label="Transfer destination" value={transferTargets[row.id] || ""} onChange={(event) => setTransferTargets((current) => ({ ...current, [row.id]: event.target.value }))}><option value="">Transfer to…</option>{offerings.filter((item) => item.id !== selectedId).map((item) => <option key={item.id} value={item.id}>{item.subject_code} · {item.year_level}</option>)}</select><button type="button" disabled={Boolean(busy)} onClick={() => transfer(row)}>Transfer</button><button type="button" disabled={Boolean(busy)} onClick={() => setStatus(row, "dropped")}>Drop</button></> : <button type="button" disabled={Boolean(busy)} onClick={() => setStatus(row, "enrolled")}>Reactivate</button>}</div></td></tr>; })}
-          {!loading && rows.length === 0 && <tr><td colSpan="6" className="admin-empty">No classlist records for this subject.</td></tr>}
-          {loading && <tr><td colSpan="6" className="admin-empty">Loading classlist…</td></tr>}
+        <div className="classlist-search-row">
+          <label className="classlist-subject-select">Section
+            <select value={sectionFilter} onChange={(event) => setSectionFilter(event.target.value)}><option value="all">All sections</option>{[...new Set(enrollments.map((item) => item.section || studentMap.get(item.student_id)?.section).filter(Boolean))].sort().map((value) => <option key={value} value={value}>{value}</option>)}</select>
+          </label>
+          <label className="classlist-subject-select">Year level
+            <select value={yearFilter} onChange={(event) => setYearFilter(event.target.value)}><option value="all">All year levels</option>{[...new Set(enrollments.map((item) => item.year_level || studentMap.get(item.student_id)?.year_level).filter(Boolean).map(String))].sort((a,b) => a.localeCompare(b, undefined, {numeric:true})).map((value) => <option key={value} value={value}>{value}</option>)}</select>
+          </label>
+          <label className="classlist-subject-select">Sort by
+            <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="name-asc">Name (A–Z)</option><option value="name-desc">Name (Z–A)</option><option value="id-asc">Student ID (ascending)</option><option value="id-desc">Student ID (descending)</option><option value="section-asc">Section</option><option value="year-asc">Year level</option><option value="sex-asc">Sex</option></select>
+          </label>
+        </div>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Student name</th><th>Sex</th><th>Year level</th><th>Section</th><th>Email</th><th>Status</th><th>Manage</th></tr></thead><tbody>
+          {rows.map((row) => { const student = studentMap.get(row.student_id); return <tr key={row.id}><td>{student?.studentid || row.student_id}</td><td><strong>{fullName(student)}</strong></td><td>{student?.sex || "—"}</td><td>{row.year_level || student?.year_level || "—"}</td><td>{row.section || student?.section || "—"}</td><td>{student?.email || "—"}</td><td><span className={row.enrollment_status === "enrolled" ? "admin-status" : "subject-inactive"}>{row.enrollment_status}</span></td><td><div className="classlist-row-actions">{row.enrollment_status === "enrolled" ? <><select aria-label="Transfer destination" value={transferTargets[row.id] || ""} onChange={(event) => setTransferTargets((current) => ({ ...current, [row.id]: event.target.value }))}><option value="">Transfer to…</option>{offerings.filter((item) => item.id !== selectedId).map((item) => <option key={item.id} value={item.id}>{item.subject_code} · {item.year_level}</option>)}</select><button type="button" disabled={Boolean(busy)} onClick={() => transfer(row)}>Transfer</button><button type="button" disabled={Boolean(busy)} onClick={() => setStatus(row, "dropped")}>Drop</button></> : <button type="button" disabled={Boolean(busy)} onClick={() => setStatus(row, "enrolled")}>Reactivate</button>}</div></td></tr>; })}
+          {!loading && rows.length === 0 && <tr><td colSpan="8" className="admin-empty">No classlist records for this subject.</td></tr>}
+          {loading && <tr><td colSpan="8" className="admin-empty">Loading classlist…</td></tr>}
         </tbody></table></div>
         <p className="admin-footnote">Drop and transfer actions update enrollment status; they do not delete student records, exam attempts, or historical enrollments. Please verify the selected subject before confirming changes.</p>
       </section>
