@@ -1,0 +1,25 @@
+.classlist-filter-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 460px;
+  margin: 16px 0;
+}
+.classlist-filter-stack .classlist-subject-select {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.classlist-filter-stack .classlist-subject-select select {
+  width: 100%;
+  min-height: 42px;
+  box-sizing: border-box;
+}
+@media (max-width: 640px) {
+  .classlist-filter-stack { max-width: 100%; }
+}
