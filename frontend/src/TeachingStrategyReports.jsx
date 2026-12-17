@@ -8,7 +8,6 @@ GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const BUCKET = "teaching-strategy-assets";
 const TYPES = ["Oral Recitation", "Quiz", "Activity", "Discussion", "Laboratory Activity", "Other"];
-const STRATEGY_TITLES = ["Think-Pair-Share", "Collaborative Learning", "Group Discussion", "Lecture-Discussion", "Demonstration", "Problem-Based Learning", "Project-Based Learning", "Peer Teaching", "Flipped Classroom", "Hands-On Activity", "Guided Practice", "Other"];
 const SECTIONS = ["A", "B", "C", "D", "E"];
 const LESSON_OPTIONS = Array.from({ length: 8 }, (_, index) => index + 1);
 const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year"];
@@ -34,6 +33,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   const [subject, setSubject] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [strategies, setStrategies] = useState([]);
+  const [strategyOptions, setStrategyOptions] = useState([]);
   const [activeTab, setActiveTab] = useState("strategies");
   const [subjectForm, setSubjectForm] = useState({
     subject_code: "", year_level: "1st Year", subject_title: "",
@@ -113,6 +113,15 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   }, []);
 
   useEffect(() => { loadSubjects(); }, [loadSubjects]);
+  useEffect(() => {
+    const loadStrategyOptions = async () => {
+      const { data, error: optionsError } = await supabase.from("teaching_strategy_options")
+        .select("id, strategy_name").eq("is_active", true).order("strategy_name");
+      if (optionsError) setError(optionsError.message);
+      else setStrategyOptions(data || []);
+    };
+    loadStrategyOptions();
+  }, []);
   useEffect(() => { if (subjectId) loadSubjectContent(subjectId); }, [subjectId, loadSubjectContent]);
 
   const updateSubjectField = (key, val) => setSubjectForm((p) => ({ ...p, [key]: val }));
@@ -378,7 +387,7 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
               <form className="tsr-panel tsr-strategy-form" onSubmit={saveStrategy}>
                 <div className="tsr-panel-heading"><div><h3>{editing ? "Edit Teaching Strategy" : "Add Teaching Strategy"}</h3><p>Save a draft or mark it as final for documentation.</p></div>{editing && <button type="button" className="tsr-btn tsr-btn-small tsr-btn-ghost" onClick={() => { setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}>Cancel</button>}</div>
                 <label>Subject Title<select required value={subjectId} onChange={(e) => { setSubjectId(e.target.value); setStrategy(defaultStrategy()); setEditing(false); setCaptionManuallyEdited(false); }}><option value="">Select subject</option>{subjects.map((item) => <option key={item.id} value={item.id}>{item.subject_title}</option>)}</select></label>
-                <label>Strategy Title<select required value={strategy.strategy_title} onChange={(e) => setStrategy((p) => ({ ...p, strategy_title: e.target.value }))}><option value="">Select strategy</option>{STRATEGY_TITLES.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+                <label>Strategy Title<select required value={strategy.strategy_title} onChange={(e) => setStrategy((p) => ({ ...p, strategy_title: e.target.value }))}><option value="">Select strategy</option>{strategyOptions.map((item) => <option key={item.id} value={item.strategy_name}>{item.strategy_name}</option>)}</select></label>
                 <div className="tsr-form-grid">
                   <label>Date<input type="date" required value={strategy.activity_date} onChange={(e) => setStrategy((p) => ({ ...p, activity_date: e.target.value }))} /></label>
                   <label>Assessment Type<select value={strategy.assessment_type} onChange={(e) => setStrategy((p) => ({ ...p, assessment_type: e.target.value }))}>{TYPES.map((x) => <option key={x}>{x}</option>)}</select></label>
