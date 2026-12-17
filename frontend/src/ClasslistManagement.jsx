@@ -70,7 +70,7 @@ export default function ClasslistManagement() {
       lastname: studentForm.lastname.trim(), email: studentForm.email.trim().toLowerCase(),
       sex: studentForm.sex, program: studentForm.program.trim(), year_level: studentForm.year_level,
       section: studentForm.section.trim(),
-      yearandsection: `MB ${studentForm.program.trim()} ${String(studentForm.year_level).match(/\\d+/)?.[0] || studentForm.year_level} ${studentForm.section.trim()}`.trim(),
+      yearandsection: `MB ${studentForm.program.trim()} ${String(studentForm.year_level).match(/\\d+/)?.[0] || studentForm.year_level}-${studentForm.section.trim()}`.trim(),
     };
     if (Object.values(payload).some((value) => !value)) {
       setError("Please complete all student fields."); setBusy(""); return;
