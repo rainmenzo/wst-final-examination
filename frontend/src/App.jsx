@@ -22,14 +22,14 @@ const categories = [
     id: 'remembering',
     title: 'Remembering and Understanding',
     description: '12 required questions',
-    icon: '📘',
+    icon: 'book',
     required: 12,
   },
   {
     id: 'synthesizing',
     title: 'Synthesizing and Evaluating',
     description: '18 required questions',
-    icon: '🧠',
+    icon: 'brain',
     required: 18,
   },
 ];
@@ -1099,7 +1099,7 @@ function adjustFanSpeed() {
                 </span>
                 <h3>Question {activeQuestion.question_order}</h3>
               </div>
-              <span className="locked-label">🔒 Locked Question</span>
+              <span className="locked-label"><span aria-hidden="true">◈</span> Locked Question</span>
             </header>
 
             <div className="modal-content">
