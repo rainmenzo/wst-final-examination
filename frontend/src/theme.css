@@ -1305,3 +1305,203 @@ body {
     min-height: 420px !important;
   }
 }
+
+
+/* =========================================================
+   Shared WST visual system — Admin, Instructor, Student & Login
+   Keep one palette and let the existing theme toggle control it.
+   ========================================================= */
+:root {
+  --wst-bg: #eaf0f2;
+  --wst-surface: #ffffff;
+  --wst-surface-raised: #f1f4f5;
+  --wst-border: #e2e8e8;
+  --wst-text: #171914;
+  --wst-muted: #69716e;
+  --wst-accent: #17190b;
+  --wst-accent-contrast: #ffffff;
+  --wst-accent-soft: #f0f2e8;
+  --wst-success-bg: #edf5e2;
+  --wst-success-text: #54721c;
+  --wst-danger-bg: #fff0ee;
+  --wst-danger-text: #a43b32;
+}
+:root[data-theme="dark"] {
+  --wst-bg: #17191a;
+  --wst-surface: #222526;
+  --wst-surface-raised: #2b3031;
+  --wst-border: #383f40;
+  --wst-text: #f2f4f1;
+  --wst-muted: #aab2ae;
+  --wst-accent: #d4ed53;
+  --wst-accent-contrast: #171914;
+  --wst-accent-soft: #353d20;
+  --wst-success-bg: #263b30;
+  --wst-success-text: #a7e3bd;
+  --wst-danger-bg: #432729;
+  --wst-danger-text: #ffb5b5;
+}
+html, body, #root {
+  background: var(--wst-bg) !important;
+  color: var(--wst-text) !important;
+}
+:where(.exam-app,.td-shell,.staff-entry,.account-selection-page) {
+  background: var(--wst-bg) !important;
+  color: var(--wst-text) !important;
+}
+/* Student examination */
+.exam-app {
+  color: var(--wst-text) !important;
+}
+.exam-header {
+  background: color-mix(in srgb, var(--wst-surface) 94%, transparent) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+  box-shadow: 0 5px 20px rgba(20,30,25,.045) !important;
+}
+:where(.exam-app .brand h1,.exam-app .verification-card h2,
+  .exam-app .board-banner h2,.exam-app .category-heading h3,
+  .exam-app .coding-header h2,.exam-app .modal-header h3) {
+  color: var(--wst-text) !important;
+}
+:where(.exam-app .brand-subtitle,.exam-app .description,
+  .exam-app .board-banner p,.exam-app .category-heading p,
+  .exam-app .completion-card p,.exam-app .exam-footer) {
+  color: var(--wst-muted) !important;
+}
+:where(.exam-app .verification-card,.exam-app .board-banner,
+  .exam-app .category-column,.exam-app .coding-challenge,
+  .exam-app .question-modal,.exam-app .completion-card,
+  .exam-app .progress-box,.exam-app .remaining-box) {
+  background: var(--wst-surface) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+  box-shadow: 0 8px 26px rgba(20,30,25,.045) !important;
+}
+:where(.exam-app input,.exam-app select,.exam-app textarea,
+  .exam-app .choice-button,.exam-app .challenge-instructions) {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+}
+.exam-app input::placeholder { color: var(--wst-muted) !important; }
+:where(.exam-app .primary-button,.exam-app .question-tile:not(.answered),
+  .exam-app .choice-letter) {
+  background: var(--wst-accent) !important;
+  border-color: var(--wst-accent) !important;
+  color: var(--wst-accent-contrast) !important;
+  box-shadow: none !important;
+}
+:where(.exam-app .secondary-button,.exam-app .choice-button:hover:not(:disabled)) {
+  background: var(--wst-accent-soft) !important;
+  color: var(--wst-text) !important;
+  border-color: var(--wst-border) !important;
+}
+.exam-app .question-tile.answered {
+  background: var(--wst-success-bg) !important;
+  color: var(--wst-success-text) !important;
+  border-color: var(--wst-success-bg) !important;
+}
+.exam-app .pill-badge,.exam-app .stage-label,.exam-app .category-count {
+  color: var(--wst-accent) !important;
+}
+.exam-app .pill-badge {
+  background: var(--wst-accent-soft) !important;
+  border-color: var(--wst-border) !important;
+}
+.exam-app .exam-footer { border-color: var(--wst-border) !important; }
+.exam-app .question-text { color: var(--wst-text) !important; }
+.exam-app .question-code { background: #101312 !important; color: #edf2ee !important; }
+/* Instructor dashboard and its sign-in state */
+:where(.td-shell,.td-header) { color: var(--wst-text) !important; }
+.td-header {
+  background: color-mix(in srgb, var(--wst-surface) 94%, transparent) !important;
+  border-color: var(--wst-border) !important;
+}
+:where(.td-shell .td-panel,.td-shell .td-login-card,
+  .td-shell .td-stats article,.td-shell .td-modal,
+  .td-shell .td-review-modal) {
+  background: var(--wst-surface) !important;
+  color: var(--wst-text) !important;
+  border-color: var(--wst-border) !important;
+}
+:where(.td-shell h1,.td-shell h2,.td-shell h3,.td-shell strong,
+  .td-shell label,.td-shell p) { color: inherit; }
+:where(.td-shell input,.td-shell select,.td-shell textarea) {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+  border-color: var(--wst-border) !important;
+}
+:where(.td-shell button,.td-shell .td-primary) {
+  border-radius: 12px;
+}
+:where(.td-shell .td-primary,.td-shell button.primary-button) {
+  background: var(--wst-accent) !important;
+  color: var(--wst-accent-contrast) !important;
+  border-color: var(--wst-accent) !important;
+}
+:where(.td-shell .td-secondary,.td-shell .td-small-btn) {
+  background: var(--wst-surface) !important;
+  color: var(--wst-text) !important;
+  border-color: var(--wst-border) !important;
+}
+/* Staff sign-in + account-type selection screens */
+.staff-entry-card,.account-selection-card {
+  background: var(--wst-surface) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 14px 42px rgba(20,30,25,.07) !important;
+}
+:where(.staff-entry-card h1,.account-selection-card h1,
+  .staff-entry-card label,.account-option-copy strong) {
+  color: var(--wst-text) !important;
+}
+:where(.staff-entry-card .staff-muted,.account-selection-description,
+  .account-selection-footer,.account-option-copy small) {
+  color: var(--wst-muted) !important;
+}
+.staff-entry-card input {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+  border-color: var(--wst-border) !important;
+}
+:where(.staff-submit,.account-selection-options button) {
+  background: var(--wst-accent) !important;
+  color: var(--wst-accent-contrast) !important;
+  border: 1px solid var(--wst-accent) !important;
+}
+.staff-back {
+  background: var(--wst-surface-raised) !important;
+  color: var(--wst-text) !important;
+  border: 1px solid var(--wst-border) !important;
+}
+.account-selection-options button {
+  border-radius: 16px !important;
+}
+.account-option-arrow { color: var(--wst-accent) !important; }
+.account-selection-logo,.staff-mark,.brand-logo {
+  background: var(--wst-accent) !important;
+  color: var(--wst-accent-contrast) !important;
+  box-shadow: none !important;
+}
+.account-selection-eyebrow,.staff-eyebrow {
+  color: var(--wst-muted) !important;
+}
+.account-selection-page {
+  background: var(--wst-bg) !important;
+}
+.staff-error {
+  background: var(--wst-danger-bg) !important;
+  color: var(--wst-danger-text) !important;
+}
+:where(.exam-app button,.td-shell button,.staff-entry button,
+  .account-selection-page button) {
+  transition: background-color .16s ease, border-color .16s ease,
+    color .16s ease, transform .16s ease;
+}
+@media (max-width: 600px) {
+  .staff-entry { padding: 18px 12px !important; }
+  .staff-entry-card,.account-selection-card { padding: 24px 18px !important; }
+  .exam-app .main-wrapper { padding: 18px 12px !important; }
+}
