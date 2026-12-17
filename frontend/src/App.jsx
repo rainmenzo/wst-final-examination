@@ -558,7 +558,7 @@ function App() {
                   <div className="account-center-grid">
                     <article className="account-center-card">
                       <h2>Student information</h2>
-                      <div className="account-avatar-wrap"><div className="account-avatar account-avatar-fallback">{(verifiedStudent.fullname || 'Student').split(/\\s+/).map((part) => part[0]).slice(0,2).join('').toUpperCase()}</div><div><strong>{verifiedStudent.fullname}</strong><span>{verifiedStudent.student_id}</span><small>{verifiedStudent.yearandsection}</small></div></div>
+                      <div className="account-avatar-wrap"><div className="account-avatar account-avatar-fallback">{(verifiedStudent.fullname || 'Student').split(/\s+/).map((part) => part[0]).slice(0,2).join('').toUpperCase()}</div><div><strong>{verifiedStudent.fullname}</strong><span>{verifiedStudent.student_id}</span><small>{verifiedStudent.yearandsection}</small></div></div>
                       <p className="account-helper">Your profile is linked to the verified student record. Profile-photo changes are not enabled through exam verification alone.</p>
                     </article>
                   </div>
