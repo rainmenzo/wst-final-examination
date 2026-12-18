@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
 
 export default function StudentAuthPortal({ onStudentReady, onBack }) {
-  const [email, setEmail] = useState("");
+  const [studentId, setStudentId] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -68,11 +68,22 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
     event.preventDefault();
     setSubmitting(true); setError("");
     try {
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(), password,
+      const { data, error: loginError } = await supabase.functions.invoke("student-auth", {
+        body: { action: "student-login", student_id: studentId.trim(), password },
       });
-      if (signInError) throw signInError;
-      await loadStudent();
+      if (loginError || data?.error) throw new Error(data?.error || loginError.message);
+      if (!data?.session || !data?.student) throw new Error("The server returned an incomplete student session.");
+
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      if (sessionError) throw sessionError;
+
+      setStudent(data.student);
+      setMustChange(Boolean(data.student.must_change_password));
+      setPassword("");
+      if (!data.student.must_change_password) await notifyStudentReady(data.student);
     } catch (err) {
       await supabase.auth.signOut();
       setError(err.message || "Unable to sign in.");
@@ -132,7 +143,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
         </>
       ) : (
         <>
-          <p className="description">Sign in using the email address and temporary or personal password provided for your student account.</p>
+          <p className="description">Enter your institutional Student ID and the temporary or personal password assigned to your account.</p>
           <form onSubmit={handleLogin}>
             <label htmlFor="student-email">Email address</label>
             <input id="student-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@omsu.edu.ph" required disabled={submitting} />
