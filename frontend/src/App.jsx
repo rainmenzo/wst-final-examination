@@ -58,7 +58,27 @@ const formatDate = (value) => {
 };
 
 function App() {
-  const [selectedAccountType, setSelectedAccountType] = useState(null);
+  // Keep the selected staff portal across refreshes so StaffPortal can restore
+  // the matching Supabase session instead of returning to portal selection.
+  const [selectedAccountType, setSelectedAccountType] = useState(() => {
+    try {
+      return sessionStorage.getItem('wst_selected_account_type') || null;
+    } catch {
+      return null;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      if (selectedAccountType) {
+        sessionStorage.setItem('wst_selected_account_type', selectedAccountType);
+      } else {
+        sessionStorage.removeItem('wst_selected_account_type');
+      }
+    } catch (storageError) {
+      console.warn('Unable to persist selected portal:', storageError);
+    }
+  }, [selectedAccountType]);
 
   const [portalMode, setPortalMode] = useState('exam');
 
