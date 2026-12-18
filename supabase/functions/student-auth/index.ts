@@ -13,13 +13,22 @@ const reply = (body: Record<string, unknown>, status = 200) =>
   });
 
 Deno.serve(async (req: Request) => {
+  let action = "unknown";
+  try {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !anonKey || !serviceKey) return reply({ error: "Server configuration is incomplete." }, 500);
+  if (!url || !anonKey || !serviceKey) {
+    console.error("[student-auth] Missing required function secret", {
+      SUPABASE_URL: Boolean(url),
+      SUPABASE_ANON_KEY: Boolean(anonKey),
+      SUPABASE_SERVICE_ROLE_KEY: Boolean(serviceKey),
+    });
+    return reply({ error: "Server configuration is incomplete." }, 500);
+  }
 
   const authorization = req.headers.get("Authorization");
   if (!authorization?.startsWith("Bearer ")) return reply({ error: "Authentication is required." }, 401);
@@ -33,7 +42,11 @@ Deno.serve(async (req: Request) => {
 
   let body: Record<string, unknown>;
   try { body = await req.json(); }
-  catch { return reply({ error: "Request body must be valid JSON." }, 400); }
+  catch (error) {
+    console.error("[student-auth] Invalid JSON request body", error instanceof Error ? error.message : String(error));
+    return reply({ error: "Request body must be valid JSON." }, 400);
+  }
+  action = typeof body.action === "string" ? body.action : "missing";
 
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -44,7 +57,7 @@ Deno.serve(async (req: Request) => {
       .select("id, auth_user_id, studentid, firstname, lastname, email, program, year_level, section, yearandsection, must_change_password, is_active")
       .eq("auth_user_id", authData.user.id)
       .maybeSingle();
-    if (error) return reply({ error: "Unable to retrieve your student profile." }, 500);
+    if (error) { console.error("[student-auth] session: student lookup failed", error); return reply({ error: "Unable to retrieve your student profile." }, 500); }
     if (!student || student.is_active === false) return reply({ error: "No active student record is linked to this account." }, 403);
     return reply({ student });
   }
@@ -54,7 +67,7 @@ Deno.serve(async (req: Request) => {
       .select("id, auth_user_id, studentid, firstname, lastname, email, yearandsection, must_change_password, is_active")
       .eq("auth_user_id", authData.user.id)
       .maybeSingle();
-    if (studentError) return reply({ error: "Unable to retrieve your student profile." }, 500);
+    if (studentError) { console.error("[student-auth] exam initialization: student lookup failed", studentError); return reply({ error: "Unable to retrieve your student profile." }, 500); }
     if (!student || student.is_active === false) return reply({ error: "No active student record is linked to this account." }, 403);
     if (student.must_change_password) return reply({ error: "You must change your temporary password before accessing examinations." }, 403);
 
@@ -91,7 +104,7 @@ Deno.serve(async (req: Request) => {
       .select("id, must_change_password")
       .eq("auth_user_id", authData.user.id)
       .maybeSingle();
-    if (lookupError) return reply({ error: "Unable to verify your student account." }, 500);
+    if (lookupError) { console.error("[student-auth] change-password: student lookup failed", lookupError); return reply({ error: "Unable to verify your student account." }, 500); }
     if (!linkedStudent) return reply({ error: "No student record is linked to this account." }, 403);
     if (!linkedStudent.must_change_password) return reply({ error: "Your password has already been changed." }, 409);
 
@@ -104,6 +117,7 @@ Deno.serve(async (req: Request) => {
       .update({ must_change_password: false })
       .eq("id", linkedStudent.id);
     if (updateStudentError) {
+      console.error("[student-auth] change-password: student flag update failed", updateStudentError);
       // Keep the account gated if the registry update fails; an administrator can reconcile it.
       await admin.auth.admin.updateUserById(authData.user.id, { app_metadata: { password_change_pending: true } });
       return reply({ error: "Password changed, but the student account status could not be updated. Contact an administrator." }, 500);
@@ -114,7 +128,7 @@ Deno.serve(async (req: Request) => {
   if (body.action === "provision-existing") {
     const { data: roleRow, error: roleError } = await admin.from("user_roles")
       .select("role").eq("user_id", authData.user.id).maybeSingle();
-    if (roleError) return reply({ error: "Unable to verify staff permissions." }, 500);
+    if (roleError) { console.error("[student-auth] staff role lookup failed", roleError); return reply({ error: "Unable to verify staff permissions." }, 500); }
     if (!roleRow || !["admin", "instructor"].includes(roleRow.role)) {
       return reply({ error: "Only authorized administrators and instructors can provision student accounts." }, 403);
     }
@@ -132,7 +146,7 @@ Deno.serve(async (req: Request) => {
     const { data: student, error: studentError } = await admin.from("students")
       .select("id, studentid, firstname, lastname, email, auth_user_id, is_active")
       .eq("id", studentId).maybeSingle();
-    if (studentError) return reply({ error: "Unable to retrieve the student record." }, 500);
+    if (studentError) { console.error("[student-auth] provision-existing: student lookup failed", studentError); return reply({ error: "Unable to retrieve the student record." }, 500); }
     if (!student || student.is_active === false) return reply({ error: "Student record is missing or archived." }, 404);
     if (student.auth_user_id) return reply({ error: "This student already has a linked login account." }, 409);
 
@@ -148,6 +162,7 @@ Deno.serve(async (req: Request) => {
       .update({ auth_user_id: created.user.id, must_change_password: true })
       .eq("id", student.id).is("auth_user_id", null);
     if (linkError) {
+      console.error("[student-auth] provision-existing: linking Auth user failed", linkError);
       await admin.auth.admin.deleteUser(created.user.id);
       return reply({ error: "Unable to link the Auth account. The new account was rolled back." }, 500);
     }
@@ -188,7 +203,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: duplicate, error: duplicateError } = await admin.from("students")
       .select("id").or(`studentid.eq.${studentid},email.eq.${email}`).limit(1).maybeSingle();
-    if (duplicateError) return reply({ error: "Unable to check the student registry for duplicates." }, 500);
+    if (duplicateError) { console.error("[student-auth] create: duplicate check failed", duplicateError); return reply({ error: "Unable to check the student registry for duplicates." }, 500); }
     if (duplicate) return reply({ error: "A student record already uses this Student ID or email address." }, 409);
 
     const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -209,6 +224,7 @@ Deno.serve(async (req: Request) => {
     }).select("id, studentid, firstname, lastname, email, auth_user_id, must_change_password").single();
 
     if (insertError) {
+      console.error("[student-auth] create: student insert failed", insertError);
       await admin.auth.admin.deleteUser(created.user.id);
       const conflict = insertError.code === "23505";
       return reply({ error: conflict ? "Student ID or email already exists." : "Student record could not be saved. The new Auth account was rolled back." }, conflict ? 409 : 500);
@@ -218,4 +234,17 @@ Deno.serve(async (req: Request) => {
   }
 
   return reply({ error: "Unsupported action." }, 400);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    const safeMessage = message
+      .replace(/Bearer\\s+[^\\s]+/gi, "Bearer [REDACTED]")
+      .replace(/eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+/g, "[REDACTED_JWT]");
+    console.error("[student-auth] Unhandled exception", {
+      action,
+      error: error instanceof Error ? error.name : "UnknownError",
+      message: safeMessage,
+      stack: error instanceof Error ? error.stack : undefined,
+    });
+    return reply({ error: "An unexpected server error occurred. Check the student-auth function logs." }, 500);
+  }
 });
