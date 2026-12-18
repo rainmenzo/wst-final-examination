@@ -165,3 +165,131 @@
   .tsr-shell .tsr-panel { padding: 14px; }
   .tsr-shell .tsr-card-top { flex-direction: column; }
 }
+
+
+/* Match the Teaching Strategy Reports palette to the Instructor dashboard. */
+.tsr-shell {
+  --tsr-bg-deep: #0b1022;
+  --tsr-bg-base: #10172f;
+  --tsr-surface: #192342;
+  --tsr-surface-raised: #202b4b;
+  --tsr-border: #2a385f;
+  --tsr-border-strong: #34436e;
+  --tsr-text: #e8ecff;
+  --tsr-text-muted: #9da9ca;
+  --tsr-accent: #7187ff;
+  --tsr-accent-deep: #5965dc;
+  --tsr-accent-soft: #27345a;
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-sidebar,
+.tsr-shell .tsr-panel,
+.tsr-shell .tsr-empty,
+.tsr-shell .tsr-subject-heading {
+  background: linear-gradient(145deg, #192342ed, #141d38ed);
+  border-color: var(--tsr-border);
+}
+.tsr-shell .tsr-sidebar-title h2,
+.tsr-shell .tsr-panel-heading h2,
+.tsr-shell .tsr-panel-heading h3,
+.tsr-shell .tsr-panel-heading h4,
+.tsr-shell .tsr-subject-heading h2,
+.tsr-shell .tsr-card-top h3 {
+  color: #fff;
+}
+.tsr-shell .tsr-eyebrow { color: #94a8ff; }
+.tsr-shell .tsr-muted,
+.tsr-shell .tsr-panel-heading p,
+.tsr-shell .tsr-subject-heading p,
+.tsr-shell .tsr-card-top p,
+.tsr-shell .tsr-strategy-card > p,
+.tsr-shell .tsr-header p:not(.tsr-eyebrow) {
+  color: var(--tsr-text-muted);
+}
+.tsr-shell .tsr-subject-link {
+  background: #0e1730;
+  border-color: var(--tsr-border-strong);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-subject-link:hover,
+.tsr-shell .tsr-subject-link.active {
+  background: var(--tsr-accent-soft);
+  border-color: #8295ff;
+}
+.tsr-shell .tsr-subject-link.active {
+  box-shadow: inset 3px 0 #8295ff;
+}
+.tsr-shell .tsr-tabs { border-bottom-color: var(--tsr-border); }
+.tsr-shell .tsr-tabs button { color: #aebbdc; }
+.tsr-shell .tsr-tabs button:hover,
+.tsr-shell .tsr-tabs button.active { color: #fff; }
+.tsr-shell .tsr-tabs button.active { border-bottom-color: #8495ff; }
+.tsr-shell .tsr-btn-primary {
+  background: linear-gradient(135deg, var(--tsr-accent), var(--tsr-accent-deep));
+  color: #fff;
+  box-shadow: 0 8px 24px #5366df35;
+}
+.tsr-shell .tsr-btn-primary:hover { filter: brightness(1.08); }
+.tsr-shell .tsr-btn-ghost,
+.tsr-shell .tsr-card-actions button,
+.tsr-shell .tsr-lesson-row button {
+  background: #202b4b;
+  border-color: var(--tsr-border-strong);
+  color: #dce4ff;
+}
+.tsr-shell .tsr-btn-ghost:hover,
+.tsr-shell .tsr-card-actions button:hover,
+.tsr-shell .tsr-lesson-row button:hover {
+  background: #29375e;
+  border-color: #5265a0;
+}
+.tsr-shell input,
+.tsr-shell select,
+.tsr-shell textarea {
+  background: #0e1730;
+  border-color: var(--tsr-border-strong);
+  color: #edf1ff;
+}
+.tsr-shell input:focus,
+.tsr-shell select:focus,
+.tsr-shell textarea:focus {
+  border-color: #8495ff;
+  box-shadow: 0 0 0 3px #7187ff22;
+}
+.tsr-shell .tsr-status {
+  background: #3a3150;
+  color: #d7c4ff;
+}
+.tsr-shell .tsr-status.final,
+.tsr-shell .tsr-notice,
+.tsr-shell .tsr-success {
+  background: #163f3d;
+  border-color: #28645b;
+  color: #8ce3c8;
+}
+.tsr-shell .tsr-alert {
+  background: #48283b;
+  border-color: #824a62;
+  color: #ffd9e4;
+}
+.tsr-shell .tsr-extracted,
+.tsr-shell .tsr-photo-edit,
+.tsr-shell .tsr-preview-wrap {
+  background: #101a34;
+  border-color: var(--tsr-border);
+}
+.tsr-shell .tsr-extracted-line,
+.tsr-shell .tsr-lesson-row {
+  border-bottom-color: #293655;
+  color: #dce4ff;
+}
+.tsr-shell .tsr-photo-edit span { color: #c8d3ef; }
+.tsr-shell .tsr-photo-edit button {
+  background: #48283b;
+  border-color: #824a62;
+  color: #ffd9e4;
+}
+.tsr-shell .tsr-paper {
+  background: #fff;
+  color: #111;
+}
