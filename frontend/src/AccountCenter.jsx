@@ -36,7 +36,7 @@ export default function AccountCenter({ role = "Account", profile = null, onBack
     const file = event.target.files?.[0];
     if (!file || !user) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Choose a JPG, PNG, or WebP image."); event.target.value = ""; return; }
-    if (file.size > 5 * 1024 * 1024) { setError("Image must be 5 MB or smaller."); return; }
+    if (file.size > 5 * 1024 * 1024) { setError("Image must be 5 MB or smaller."); event.target.value = ""; return; }
     setUploading(true); setError(""); setMessage("");
     try {
       const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
