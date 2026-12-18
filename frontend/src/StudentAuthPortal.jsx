@@ -124,7 +124,12 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
           </form>
         </>
       ) : student ? (
-        <p className="description">Signed in as {student.email}. Loading your examination…</p>
+        <>
+          <p className="description">Signed in as {student.email}.</p>
+          <button className="primary-button" type="button" disabled={submitting} onClick={async () => { setSubmitting(true); setError(""); try { await notifyStudentReady(student); } catch (err) { setError(err.message || "Unable to open your examination."); } finally { setSubmitting(false); } }}>{submitting ? "Opening examination…" : "Continue to examination"}</button>
+          <button className="secondary-button" type="button" onClick={signOut} disabled={submitting}>Sign out</button>
+          {error && <p className="error-message" role="alert">{error}</p>}
+        </>
       ) : (
         <>
           <p className="description">Sign in using the email address and temporary or personal password provided for your student account.</p>
