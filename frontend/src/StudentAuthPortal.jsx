@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "./lib/supabase";
 
 export default function StudentAuthPortal({ onStudentReady, onBack }) {
@@ -12,6 +12,19 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const readyPromiseRef = useRef(null);
+
+  const notifyStudentReady = (studentRecord) => {
+    if (readyPromiseRef.current) return readyPromiseRef.current;
+    readyPromiseRef.current = Promise.resolve(onStudentReady?.(studentRecord)).then((success) => {
+      if (success === false) readyPromiseRef.current = null;
+      return success;
+    }).catch((readyError) => {
+      readyPromiseRef.current = null;
+      throw readyError;
+    });
+    return readyPromiseRef.current;
+  };
 
   const loadStudent = async () => {
     const { data, error: sessionError } = await supabase.functions.invoke("student-auth", {
@@ -20,7 +33,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
     if (sessionError || data?.error) throw new Error(data?.error || sessionError.message);
     setStudent(data.student);
     setMustChange(Boolean(data.student.must_change_password));
-    if (!data.student.must_change_password) onStudentReady?.(data.student);
+    if (!data.student.must_change_password) await notifyStudentReady(data.student);
   };
 
   useEffect(() => {
@@ -36,7 +49,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
           if (!active) return;
           setStudent(data.student);
           setMustChange(Boolean(data.student.must_change_password));
-          if (!data.student.must_change_password) onStudentReady?.(data.student);
+          if (!data.student.must_change_password) await notifyStudentReady(data.student);
         }
       } catch (err) {
         if (active) {
@@ -78,7 +91,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
       if (fnError || data?.error) throw new Error(data?.error || fnError.message);
       setMustChange(false);
       setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
-      onStudentReady?.({ ...student, must_change_password: false });
+      await notifyStudentReady({ ...student, must_change_password: false });
     } catch (err) {
       setError(err.message || "Unable to update your password.");
     } finally { setSubmitting(false); }
