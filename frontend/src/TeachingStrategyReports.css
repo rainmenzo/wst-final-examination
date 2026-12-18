@@ -836,3 +836,199 @@
 :root[data-theme="light"] .tsr-shell .tsr-card-top p,
 :root[data-theme="light"] .tsr-shell .tsr-strategy-card > p,
 :root[data-theme="light"] .tsr-shell .tsr-muted { color: #68758a; }
+
+
+/* Strict dashboard palette: lime green + neutral grays only. No navy, blue, or indigo. */
+.tsr-shell {
+  --tsr-bg: #202220;
+  --tsr-card: #2b2e2b;
+  --tsr-card-soft: #343734;
+  --tsr-input: #202320;
+  --tsr-border: #484d47;
+  --tsr-text: #f2f3ef;
+  --tsr-muted: #b7bcb2;
+  --tsr-heading: #ffffff;
+  --tsr-lime: #a8cf24;
+  --tsr-lime-hover: #b9df35;
+  --tsr-lime-soft: #39451f;
+  color: var(--tsr-text);
+}
+.tsr-shell,
+.tsr-shell .tsr-sidebar,
+.tsr-shell .tsr-panel,
+.tsr-shell .tsr-empty,
+.tsr-shell .tsr-subject-heading,
+.tsr-shell .tsr-preview-wrap {
+  background: var(--tsr-bg);
+  border-color: var(--tsr-border);
+  color: var(--tsr-text);
+  box-shadow: none;
+}
+.tsr-shell .tsr-sidebar,
+.tsr-shell .tsr-panel,
+.tsr-shell .tsr-empty,
+.tsr-shell .tsr-subject-heading { background: var(--tsr-card); }
+.tsr-shell .tsr-header h1,
+.tsr-shell .tsr-sidebar-title h2,
+.tsr-shell .tsr-panel-heading h2,
+.tsr-shell .tsr-panel-heading h3,
+.tsr-shell .tsr-panel-heading h4,
+.tsr-shell .tsr-subject-heading h2,
+.tsr-shell .tsr-card-top h3,
+.tsr-shell .tsr-empty h2,
+.tsr-shell .tsr-empty h3 { color: var(--tsr-heading); }
+.tsr-shell .tsr-header p:not(.tsr-eyebrow),
+.tsr-shell .tsr-panel-heading p,
+.tsr-shell .tsr-subject-heading p,
+.tsr-shell .tsr-card-top p,
+.tsr-shell .tsr-strategy-card > p,
+.tsr-shell .tsr-muted { color: var(--tsr-muted); }
+.tsr-shell .tsr-eyebrow { color: var(--tsr-lime); }
+.tsr-shell .tsr-subject-link,
+.tsr-shell .tsr-btn-ghost,
+.tsr-shell .tsr-card-actions button,
+.tsr-shell .tsr-lesson-row button {
+  background: var(--tsr-card-soft);
+  border: 1px solid var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-subject-link:hover,
+.tsr-shell .tsr-subject-link.active {
+  background: var(--tsr-lime-soft);
+  border-color: var(--tsr-lime);
+}
+.tsr-shell .tsr-subject-link.active { box-shadow: inset 3px 0 var(--tsr-lime); }
+.tsr-shell .tsr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  margin: 0 0 16px;
+  border: 1px solid var(--tsr-border);
+  border-radius: 10px;
+  background: var(--tsr-card-soft);
+  overflow: visible;
+}
+.tsr-shell .tsr-tabs button {
+  flex: 1 1 150px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--tsr-muted);
+  font-weight: 700;
+}
+.tsr-shell .tsr-tabs button:hover {
+  background: var(--tsr-bg);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-tabs button.active {
+  background: var(--tsr-lime);
+  border-color: var(--tsr-lime);
+  color: #20251a;
+  box-shadow: none;
+}
+.tsr-shell .tsr-btn-primary {
+  background: var(--tsr-lime);
+  border: 1px solid var(--tsr-lime);
+  color: #20251a;
+  box-shadow: none;
+}
+.tsr-shell .tsr-btn-primary:hover { background: var(--tsr-lime-hover); }
+.tsr-shell input,
+.tsr-shell select,
+.tsr-shell textarea {
+  background: var(--tsr-input);
+  border: 1px solid var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell input:focus,
+.tsr-shell select:focus,
+.tsr-shell textarea:focus {
+  border-color: var(--tsr-lime);
+  box-shadow: 0 0 0 3px rgba(168,207,36,.18);
+}
+.tsr-shell .tsr-status,
+.tsr-shell .tsr-status.final,
+.tsr-shell .tsr-notice,
+.tsr-shell .tsr-success {
+  background: var(--tsr-lime-soft);
+  border: 1px solid #627b2b;
+  color: #d9efa1;
+}
+.tsr-shell .tsr-alert,
+.tsr-shell .tsr-photo-edit button {
+  background: #403333;
+  border-color: #765353;
+  color: #f3dada;
+}
+.tsr-shell .tsr-extracted,
+.tsr-shell .tsr-photo-edit {
+  background: var(--tsr-card-soft);
+  border-color: var(--tsr-border);
+}
+.tsr-shell .tsr-extracted-line,
+.tsr-shell .tsr-lesson-row {
+  border-bottom-color: var(--tsr-border);
+  color: var(--tsr-text);
+}
+
+/* Light mode: white and soft-gray surfaces with the same lime accent. */
+:root[data-theme="light"] .tsr-shell {
+  --tsr-bg: #f1f2ef;
+  --tsr-card: #ffffff;
+  --tsr-card-soft: #f5f6f3;
+  --tsr-input: #f1f2ef;
+  --tsr-border: #dfe2da;
+  --tsr-text: #252821;
+  --tsr-muted: #70766b;
+  --tsr-heading: #171a15;
+  --tsr-lime: #91b51b;
+  --tsr-lime-hover: #7f9f14;
+  --tsr-lime-soft: #edf4d9;
+}
+:root[data-theme="light"] .tsr-shell .tsr-sidebar,
+:root[data-theme="light"] .tsr-shell .tsr-panel,
+:root[data-theme="light"] .tsr-shell .tsr-empty,
+:root[data-theme="light"] .tsr-shell .tsr-subject-heading { background: #fff; }
+:root[data-theme="light"] .tsr-shell .tsr-subject-link,
+:root[data-theme="light"] .tsr-shell .tsr-btn-ghost,
+:root[data-theme="light"] .tsr-shell .tsr-card-actions button,
+:root[data-theme="light"] .tsr-shell .tsr-lesson-row button {
+  background: #f5f6f3;
+  color: #252821;
+  border-color: #dfe2da;
+}
+:root[data-theme="light"] .tsr-shell .tsr-subject-link:hover,
+:root[data-theme="light"] .tsr-shell .tsr-subject-link.active { background: #edf4d9; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs { background: #f1f2ef; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs button { color: #70766b; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs button:hover { background: #e7e9e3; color: #252821; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs button.active {
+  background: var(--tsr-lime);
+  border-color: var(--tsr-lime);
+  color: #20251a;
+}
+:root[data-theme="light"] .tsr-shell .tsr-btn-primary { color: #20251a; }
+:root[data-theme="light"] .tsr-shell input,
+:root[data-theme="light"] .tsr-shell select,
+:root[data-theme="light"] .tsr-shell textarea { background: #f1f2ef; color: #252821; }
+:root[data-theme="light"] .tsr-shell .tsr-status,
+:root[data-theme="light"] .tsr-shell .tsr-status.final,
+:root[data-theme="light"] .tsr-shell .tsr-notice,
+:root[data-theme="light"] .tsr-shell .tsr-success {
+  background: #edf4d9;
+  border-color: #d8e7ad;
+  color: #4d6415;
+}
+:root[data-theme="light"] .tsr-shell .tsr-alert,
+:root[data-theme="light"] .tsr-shell .tsr-photo-edit button {
+  background: #fff1f1;
+  border-color: #edd0d0;
+  color: #963c3c;
+}
+:root[data-theme="light"] .tsr-shell .tsr-extracted,
+:root[data-theme="light"] .tsr-shell .tsr-photo-edit { background: #f5f6f3; }
+:root[data-theme="light"] .tsr-shell .tsr-panel label { color: #353a31; }
+:root[data-theme="light"] .tsr-shell .tsr-paper { background: #fff; color: #111; }
