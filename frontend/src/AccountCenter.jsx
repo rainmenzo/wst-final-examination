@@ -3,7 +3,7 @@ import { supabase } from "./lib/supabase";
 
 const initials = (name) => (name || "User").trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
 
-export default function AccountCenter({ role = "Account", profile = null, onBack }) {
+export default function AccountCenter({ role = "Account", profile = null, onBack, title = "Profile & Settings", showAppearance = true }) {
   const [user, setUser] = useState(null);
   const [photo, setPhoto] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -35,12 +35,12 @@ export default function AccountCenter({ role = "Account", profile = null, onBack
   const uploadPhoto = async (event) => {
     const file = event.target.files?.[0];
     if (!file || !user) return;
-    if (!file.type.startsWith("image/")) { setError("Choose an image file."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("Choose a JPG, PNG, or WebP image."); event.target.value = ""; return; }
     if (file.size > 5 * 1024 * 1024) { setError("Image must be 5 MB or smaller."); return; }
     setUploading(true); setError(""); setMessage("");
     try {
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = `${user.id}/avatar.${ext}`;
       const { error: uploadError } = await supabase.storage.from("profile-photos").upload(path, file, { upsert: true, contentType: file.type });
       if (uploadError) throw uploadError;
       const { data: publicData } = supabase.storage.from("profile-photos").getPublicUrl(path);
@@ -57,7 +57,7 @@ export default function AccountCenter({ role = "Account", profile = null, onBack
   return (
     <section className="account-center">
       <div className="account-center-heading">
-        <div><p className="account-center-eyebrow">{role.toUpperCase()} ACCOUNT</p><h1>Profile & Settings</h1><p>Manage your profile picture and display preferences.</p></div>
+        <div><p className="account-center-eyebrow">{role.toUpperCase()} ACCOUNT</p><h1>{title}</h1><p>Manage your profile picture and display preferences.</p></div>
         <button type="button" className="account-center-back" onClick={onBack}>Back to workspace</button>
       </div>
       <div className="account-center-grid">
@@ -75,7 +75,7 @@ export default function AccountCenter({ role = "Account", profile = null, onBack
           {error && <p className="account-error" role="alert">{error}</p>}
           {message && <p className="account-success" role="status">{message}</p>}
         </article>
-        <article className="account-center-card">
+        {showAppearance && <article className="account-center-card">
           <h2>Appearance</h2>
           <p>Choose the display theme for your workspace.</p>
           <div className="account-theme-options">
@@ -83,7 +83,7 @@ export default function AccountCenter({ role = "Account", profile = null, onBack
             <button type="button" className={theme === "dark" ? "selected" : ""} onClick={() => changeTheme("dark")}><span className="theme-preview dark-preview" />Dark mode</button>
           </div>
           <p className="account-helper">Your selection is saved on this device.</p>
-        </article>
+        </article>}
       </div>
     </section>
   );
