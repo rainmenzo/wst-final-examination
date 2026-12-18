@@ -359,9 +359,11 @@ export default function TeachingStrategyReports({ teacher, onBack }) {
   return (
     <main className="tsr-shell">
       <header className="tsr-header">
-        <div><p className="tsr-eyebrow">FACULTY WORKSPACE</p><h1>Teaching Strategy Report Generator</h1>
-          <p>Welcome, {teacher.fullname}. Prepare, organize, and export your teaching strategy documentation.</p></div>
-        <div className="tsr-header-actions"><button className="tsr-btn tsr-btn-ghost" onClick={onBack}>Back to Teacher Dashboard</button></div>
+        <div>
+          <p className="tsr-eyebrow">INSTRUCTOR WORKSPACE</p>
+          <h1>Teaching Strategy Reports</h1>
+          <p>Organize teaching activities, manage syllabus lessons, and generate your consolidated report.</p>
+        </div>
       </header>
       {error && <div className="tsr-alert">{error}</div>}
       {notice && <div className="tsr-notice">{notice}</div>}
