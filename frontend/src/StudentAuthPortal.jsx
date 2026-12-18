@@ -9,7 +9,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [student, setStudent] = useState(null);
   const [mustChange, setMustChange] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const readyPromiseRef = useRef(null);
@@ -42,6 +42,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
       try {
         const { data: sessionData } = await supabase.auth.getSession();
         if (sessionData.session?.user) {
+          if (active) setLoading(true);
           const { data, error: fnError } = await supabase.functions.invoke("student-auth", {
             body: { action: "session" },
           });
