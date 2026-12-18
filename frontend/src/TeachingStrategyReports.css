@@ -297,22 +297,22 @@
 
 /* Theme-aware colors: follow the same saved light/dark preference as the rest of the instructor portal. */
 .tsr-shell {
-  --tsr-page: #edf2f6;
-  --tsr-surface: #ffffff;
-  --tsr-surface-soft: #f7f9fc;
-  --tsr-input: #f3f5f8;
-  --tsr-border: #e1e7ef;
-  --tsr-text: #172033;
-  --tsr-muted: #68758a;
-  --tsr-heading: #111827;
-  --tsr-accent: #182f55;
-  --tsr-accent-hover: #24436f;
-  --tsr-accent-soft: #eaf0f8;
-  --tsr-tab: #64748b;
-  --tsr-shadow: 0 8px 25px rgba(24,43,70,.045);
+  --tsr-page: #0b1022;
+  --tsr-surface: #192342;
+  --tsr-surface-soft: #141d38;
+  --tsr-input: #0e1730;
+  --tsr-border: #2a385f;
+  --tsr-text: #e8ecff;
+  --tsr-muted: #9da9ca;
+  --tsr-heading: #ffffff;
+  --tsr-accent: #7187ff;
+  --tsr-accent-hover: #8495ff;
+  --tsr-accent-soft: #27345a;
+  --tsr-tab: #aebbdc;
+  --tsr-shadow: 0 12px 32px rgba(5,10,28,.22);
   color: var(--tsr-text);
 }
-:root[data-theme="dark"] .tsr-shell {
+:root[data-theme="light"] .tsr-shell {
   --tsr-page: #0b1022;
   --tsr-surface: #192342;
   --tsr-surface-soft: #141d38;
@@ -442,21 +442,21 @@
   border-color: #c6ead3;
   color: #207348;
 }
-:root[data-theme="dark"] .tsr-shell .tsr-status { background: #3a3150; color: #d7c4ff; }
-:root[data-theme="dark"] .tsr-shell .tsr-status.final,
-:root[data-theme="dark"] .tsr-shell .tsr-notice,
-:root[data-theme="dark"] .tsr-shell .tsr-success {
-  background: #163f3d;
-  border-color: #28645b;
-  color: #8ce3c8;
+:root[data-theme="light"] .tsr-shell .tsr-status { background: #f0eafa; color: #6841a5; }
+:root[data-theme="light"] .tsr-shell .tsr-status.final { background: #e8f6ed; color: #207348; }
+:root[data-theme="light"] .tsr-shell .tsr-notice,
+:root[data-theme="light"] .tsr-shell .tsr-success {
+  background: #e9f7ef;
+  border-color: #c6ead3;
+  color: #207348;
 }
-:root[data-theme="dark"] .tsr-shell .tsr-alert {
-  background: #48283b;
-  border-color: #824a62;
-  color: #ffd9e4;
+:root[data-theme="light"] .tsr-shell .tsr-alert {
+  background: #fff0f0;
+  border-color: #f1caca;
+  color: #a42626;
 }
-:root[data-theme="dark"] .tsr-shell .tsr-photo-edit button {
-  background: #48283b;
-  border-color: #824a62;
-  color: #ffd9e4;
+:root[data-theme="light"] .tsr-shell .tsr-photo-edit button {
+  background: #fff0f0;
+  border-color: #f1caca;
+  color: #a42626;
 }
