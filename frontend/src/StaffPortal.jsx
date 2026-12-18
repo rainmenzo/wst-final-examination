@@ -9,6 +9,7 @@ export default function StaffPortal({ onBackToExam, expectedRole }) {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [restoring, setRestoring] = useState(true);
   const [error, setError] = useState("");
 
   // Supabase persists the auth session in browser storage. Restore the staff
@@ -63,12 +64,17 @@ export default function StaffPortal({ onBackToExam, expectedRole }) {
       }
     };
 
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+    supabase.auth.getSession().then(async ({ data, error: sessionError }) => {
       if (sessionError) {
         if (active) setError(sessionError.message);
         return;
       }
-      restoreRole(data.session);
+      await restoreRole(data.session);
+    }).catch((sessionError) => {
+      console.error("Staff session lookup error:", sessionError);
+      if (active) setError(sessionError.message || "Unable to check your staff session.");
+    }).finally(() => {
+      if (active) setRestoring(false);
     });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
@@ -140,6 +146,19 @@ export default function StaffPortal({ onBackToExam, expectedRole }) {
     setError("");
     onBackToExam?.();
   };
+
+  if (restoring) {
+    return (
+      <main className="staff-entry" aria-live="polite">
+        <section className="staff-entry-card">
+          <div className="staff-mark">WST</div>
+          <p className="staff-eyebrow">STAFF PORTAL</p>
+          <h1>Restoring your session</h1>
+          <p className="staff-muted">Please wait while we securely check your account.</p>
+        </section>
+      </main>
+    );
+  }
 
   if (role === "admin") {
     return <AdminDashboard onSignOut={returnToExam} />;
