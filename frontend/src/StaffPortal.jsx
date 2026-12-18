@@ -31,7 +31,17 @@ export default function StaffPortal({ onBackToExam, expectedRole }) {
           throw new Error("This account does not have an administrator or instructor role.");
         }
         if (roleRecord.role !== expectedRole) {
-          throw new Error("This account is not registered for this portal.");
+          // A previous staff account may still be persisted in Supabase
+          // when the user selects a different portal. Clear that session so
+          // the selected portal can accept a fresh sign-in.
+          await supabase.auth.signOut();
+          if (active) {
+            setRole(null);
+            setError(
+              `Your previous session belongs to the ${roleRecord.role === "admin" ? "Administrator" : "Instructor"} portal. Please sign in with your ${expectedRole === "admin" ? "administrator" : "instructor"} account.`
+            );
+          }
+          return;
         }
         if (roleRecord.role === "instructor") {
           const { data: profile, error: profileError } = await supabase
