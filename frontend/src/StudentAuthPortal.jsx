@@ -145,8 +145,8 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
         <>
           <p className="description">Enter your institutional Student ID and the temporary or personal password assigned to your account.</p>
           <form onSubmit={handleLogin}>
-            <label htmlFor="student-email">Email address</label>
-            <input id="student-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@omsu.edu.ph" required disabled={submitting} />
+            <label htmlFor="student-id">Student ID</label>
+            <input id="student-id" type="text" autoComplete="username" value={studentId} onChange={(e) => setStudentId(e.target.value)} placeholder="Enter your Student ID" required disabled={submitting} />
             <label htmlFor="student-password">Password</label>
             <input id="student-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={submitting} />
             {error && <p className="error-message" role="alert">{error}</p>}
