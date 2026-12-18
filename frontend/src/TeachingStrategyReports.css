@@ -460,3 +460,113 @@
   border-color: #f1caca;
   color: #a42626;
 }
+
+
+/* Final palette override: use the same navy/white dashboard surfaces, never green accents. */
+.tsr-shell {
+  --tsr-surface: #192342;
+  --tsr-surface-soft: #141d38;
+  --tsr-input: #0e1730;
+  --tsr-border: #2a385f;
+  --tsr-text: #e8ecff;
+  --tsr-muted: #9da9ca;
+  --tsr-heading: #ffffff;
+  --tsr-accent: #7187ff;
+  --tsr-accent-hover: #8495ff;
+  --tsr-accent-soft: #27345a;
+  --tsr-tab: #aebbdc;
+  --tsr-shadow: 0 12px 32px rgba(5,10,28,.18);
+}
+.tsr-shell .tsr-header h1,
+.tsr-shell .tsr-sidebar-title h2,
+.tsr-shell .tsr-panel-heading h2,
+.tsr-shell .tsr-panel-heading h3,
+.tsr-shell .tsr-panel-heading h4,
+.tsr-shell .tsr-subject-heading h2,
+.tsr-shell .tsr-card-top h3,
+.tsr-shell .tsr-empty h2,
+.tsr-shell .tsr-empty h3 { color: var(--tsr-heading); }
+.tsr-shell .tsr-sidebar,
+.tsr-shell .tsr-panel,
+.tsr-shell .tsr-empty,
+.tsr-shell .tsr-subject-heading {
+  background: var(--tsr-surface);
+  border-color: var(--tsr-border);
+  box-shadow: var(--tsr-shadow);
+}
+.tsr-shell .tsr-subject-link,
+.tsr-shell .tsr-btn-ghost,
+.tsr-shell .tsr-card-actions button,
+.tsr-shell .tsr-lesson-row button {
+  background: var(--tsr-surface-soft);
+  border-color: var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-subject-link.active,
+.tsr-shell .tsr-subject-link:hover,
+.tsr-shell .tsr-btn-ghost:hover,
+.tsr-shell .tsr-card-actions button:hover,
+.tsr-shell .tsr-lesson-row button:hover {
+  background: var(--tsr-accent-soft);
+  border-color: var(--tsr-accent);
+}
+.tsr-shell .tsr-btn-primary {
+  background: var(--tsr-accent);
+  border-color: var(--tsr-accent);
+  color: #fff;
+  box-shadow: none;
+}
+.tsr-shell input,
+.tsr-shell select,
+.tsr-shell textarea {
+  background: var(--tsr-input);
+  border-color: var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-status,
+.tsr-shell .tsr-status.final,
+.tsr-shell .tsr-notice,
+.tsr-shell .tsr-success {
+  background: var(--tsr-accent-soft);
+  border: 1px solid var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-alert,
+.tsr-shell .tsr-photo-edit button {
+  background: #48283b;
+  border-color: #824a62;
+  color: #ffd9e4;
+}
+:root[data-theme="light"] .tsr-shell {
+  --tsr-surface: #ffffff;
+  --tsr-surface-soft: #f7f8fa;
+  --tsr-input: #f3f4f6;
+  --tsr-border: #e3e6eb;
+  --tsr-text: #172033;
+  --tsr-muted: #68758a;
+  --tsr-heading: #111827;
+  --tsr-accent: #111111;
+  --tsr-accent-hover: #30343b;
+  --tsr-accent-soft: #eef0f3;
+  --tsr-tab: #596579;
+  --tsr-shadow: 0 8px 25px rgba(24,43,70,.045);
+}
+:root[data-theme="light"] .tsr-shell .tsr-eyebrow { color: #64748b; }
+:root[data-theme="light"] .tsr-shell .tsr-status,
+:root[data-theme="light"] .tsr-shell .tsr-status.final,
+:root[data-theme="light"] .tsr-shell .tsr-notice,
+:root[data-theme="light"] .tsr-shell .tsr-success {
+  background: #f1f3f5;
+  border-color: #e0e4e8;
+  color: #344054;
+}
+:root[data-theme="light"] .tsr-shell .tsr-alert,
+:root[data-theme="light"] .tsr-shell .tsr-photo-edit button {
+  background: #fff1f1;
+  border-color: #f0d1d1;
+  color: #9f3030;
+}
+:root[data-theme="light"] .tsr-shell .tsr-paper {
+  background: #fff;
+  color: #111;
+}
