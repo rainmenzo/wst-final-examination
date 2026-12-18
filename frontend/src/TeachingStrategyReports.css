@@ -570,3 +570,70 @@
   background: #fff;
   color: #111;
 }
+
+
+/* Dashboard accent: lime/green only; keep the portal's neutral surfaces. */
+.tsr-shell {
+  --tsr-accent: #84a817;
+  --tsr-accent-hover: #6f8f12;
+  --tsr-accent-soft: #eef4dc;
+  --tsr-focus-ring: rgba(132,168,23,.2);
+}
+.tsr-shell .tsr-eyebrow,
+.tsr-shell .tsr-tabs button.active { color: var(--tsr-accent); }
+.tsr-shell .tsr-tabs button.active { border-bottom-color: var(--tsr-accent); }
+.tsr-shell .tsr-subject-link:hover,
+.tsr-shell .tsr-subject-link.active {
+  border-color: var(--tsr-accent);
+  background: var(--tsr-accent-soft);
+}
+.tsr-shell .tsr-subject-link.active { box-shadow: inset 3px 0 var(--tsr-accent); }
+.tsr-shell .tsr-btn-primary {
+  background: var(--tsr-accent);
+  border-color: var(--tsr-accent);
+  color: #fff;
+}
+.tsr-shell .tsr-btn-primary:hover { background: var(--tsr-accent-hover); }
+.tsr-shell input:focus,
+.tsr-shell select:focus,
+.tsr-shell textarea:focus {
+  border-color: var(--tsr-accent);
+  box-shadow: 0 0 0 3px var(--tsr-focus-ring);
+}
+/* Dark theme: retain deep navy cards and use a brighter lime accent. */
+:root[data-theme="dark"] .tsr-shell {
+  --tsr-accent: #a3cf35;
+  --tsr-accent-hover: #b5dc59;
+  --tsr-accent-soft: #29351b;
+  --tsr-focus-ring: rgba(163,207,53,.22);
+}
+:root[data-theme="dark"] .tsr-shell .tsr-eyebrow,
+:root[data-theme="dark"] .tsr-shell .tsr-tabs button.active { color: #b5dc59; }
+:root[data-theme="dark"] .tsr-shell .tsr-subject-link:hover,
+:root[data-theme="dark"] .tsr-shell .tsr-subject-link.active {
+  background: #29351b;
+  border-color: #a3cf35;
+}
+:root[data-theme="dark"] .tsr-shell .tsr-btn-primary {
+  background: #84a817;
+  border-color: #84a817;
+  color: #fff;
+}
+:root[data-theme="dark"] .tsr-shell .tsr-btn-primary:hover { background: #6f8f12; }
+/* Keep semantic alerts distinct, but remove green success styling from ordinary UI elements. */
+.tsr-shell .tsr-status,
+.tsr-shell .tsr-status.final,
+.tsr-shell .tsr-notice,
+.tsr-shell .tsr-success {
+  background: var(--tsr-accent-soft);
+  border-color: var(--tsr-border);
+  color: var(--tsr-text);
+}
+:root[data-theme="light"] .tsr-shell .tsr-status,
+:root[data-theme="light"] .tsr-shell .tsr-status.final,
+:root[data-theme="light"] .tsr-shell .tsr-notice,
+:root[data-theme="light"] .tsr-shell .tsr-success {
+  background: #f1f3f5;
+  border-color: #e0e4e8;
+  color: #344054;
+}
