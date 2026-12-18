@@ -410,28 +410,30 @@ function App() {
           <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "exam", label: "My Examination", icon: "overview" }]} />
           <div className="wst-portal-main">
             <div className="wst-content-scroll student-content-scroll">
-            {studentPage === "profile" || studentPage === "settings" ? (
+            {studentPage === "profile" ? (
+              <AccountCenter
+                role="Student"
+                title="Student Profile"
+                showAppearance={false}
+                profile={{ name: verifiedStudent.fullname, email: verifiedStudent.email, department: verifiedStudent.yearandsection }}
+                onBack={() => setStudentPage("exam")}
+              />
+            ) : studentPage === "settings" ? (
               <section className="account-center">
-                <div className="account-center-heading"><div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>{studentPage === "profile" ? "Profile" : "Settings"}</h1><p>{studentPage === "profile" ? "Your verified examination identity." : "Choose your examination display preference."}</p></div><button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button></div>
-                {studentPage === "profile" ? (
-                  <AccountCenter
-                    role="Student"
-                    title="Student Profile"
-                    showAppearance={false}
-                    profile={{ name: verifiedStudent.fullname, email: verifiedStudent.email, department: verifiedStudent.yearandsection }}
-                    onBack={() => setStudentPage("exam")}
-                  />
-                ) : (
-                  <div className="account-center-grid">
-                    <article className="account-center-card">
-                      <h2>Appearance</h2><p>Choose the display theme for your examination workspace.</p>
-                      <div className="account-theme-options">
-                        <button type="button" onClick={() => { document.documentElement.dataset.theme = "light"; document.documentElement.style.colorScheme = "light"; try { localStorage.setItem("wst-theme", "light"); } catch {} }}><span className="theme-preview light-preview" />Light mode</button>
-                        <button type="button" onClick={() => { document.documentElement.dataset.theme = "dark"; document.documentElement.style.colorScheme = "dark"; try { localStorage.setItem("wst-theme", "dark"); } catch {} }}><span className="theme-preview dark-preview" />Dark mode</button>
-                      </div>
-                    </article>
-                  </div>
-                )}
+                <div className="account-center-heading">
+                  <div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>Settings</h1><p>Choose the display theme for your examination workspace.</p></div>
+                  <button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button>
+                </div>
+                <div className="account-center-grid">
+                  <article className="account-center-card">
+                    <h2>Appearance</h2>
+                    <p>Choose the display theme for your examination workspace.</p>
+                    <div className="account-theme-options">
+                      <button type="button" onClick={() => { document.documentElement.dataset.theme = "light"; document.documentElement.style.colorScheme = "light"; try { localStorage.setItem("wst-theme", "light"); } catch {} }}><span className="theme-preview light-preview" />Light mode</button>
+                      <button type="button" onClick={() => { document.documentElement.dataset.theme = "dark"; document.documentElement.style.colorScheme = "dark"; try { localStorage.setItem("wst-theme", "dark"); } catch {} }}><span className="theme-preview dark-preview" />Dark mode</button>
+                    </div>
+                  </article>
+                </div>
               </section>
             ) : null}
       <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
