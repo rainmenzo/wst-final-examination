@@ -1,6 +1,5 @@
--- Profile photo storage for authenticated administrators and instructors.
--- Students currently use verification tokens rather than Supabase Auth, so they
--- are intentionally not granted direct Storage write access by Student ID.
+-- Profile photos for authenticated administrators, instructors, and students.
+-- Upload, update, and delete are restricted to the authenticated user's UUID folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'profile-photos',
