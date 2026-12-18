@@ -414,13 +414,13 @@ function App() {
               <section className="account-center">
                 <div className="account-center-heading"><div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>{studentPage === "profile" ? "Profile" : "Settings"}</h1><p>{studentPage === "profile" ? "Your verified examination identity." : "Choose your examination display preference."}</p></div><button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button></div>
                 {studentPage === "profile" ? (
-                  <div className="account-center-grid">
-                    <article className="account-center-card">
-                      <h2>Student information</h2>
-                      <div className="account-avatar-wrap"><div className="account-avatar account-avatar-fallback">{(verifiedStudent.fullname || 'Student').split(/\s+/).map((part) => part[0]).slice(0,2).join('').toUpperCase()}</div><div><strong>{verifiedStudent.fullname}</strong><span>{verifiedStudent.student_id}</span><small>{verifiedStudent.yearandsection}</small></div></div>
-                      <p className="account-helper">Your profile is linked to the verified student record. Profile-photo changes are not enabled through exam verification alone.</p>
-                    </article>
-                  </div>
+                  <AccountCenter
+                    role="Student"
+                    title="Student Profile"
+                    showAppearance={false}
+                    profile={{ name: verifiedStudent.fullname, email: verifiedStudent.email, department: verifiedStudent.yearandsection }}
+                    onBack={() => setStudentPage("exam")}
+                  />
                 ) : (
                   <div className="account-center-grid">
                     <article className="account-center-card">
