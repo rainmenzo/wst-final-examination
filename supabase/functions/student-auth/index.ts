@@ -30,16 +30,6 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Server configuration is incomplete." }, 500);
   }
 
-  const authorization = req.headers.get("Authorization");
-  if (!authorization?.startsWith("Bearer ")) return reply({ error: "Authentication is required." }, 401);
-
-  const caller = createClient(url, anonKey, {
-    global: { headers: { Authorization: authorization } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  const { data: authData, error: authError } = await caller.auth.getUser();
-  if (authError || !authData.user) return reply({ error: "Your session is invalid or expired." }, 401);
-
   let body: Record<string, unknown>;
   try { body = await req.json(); }
   catch (error) {
@@ -51,6 +41,57 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Student sign-in uses the institutional Student ID, while Supabase Auth
+  // continues to authenticate against the private email stored in the registry.
+  if (body.action === "student-login") {
+    const studentId = typeof body.student_id === "string" ? body.student_id.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!studentId || !password) return reply({ error: "Enter your Student ID and password." }, 400);
+
+    const { data: student, error: studentError } = await admin.from("students")
+      .select("id, studentid, email, auth_user_id, firstname, lastname, must_change_password, is_active, yearandsection")
+      .eq("studentid", studentId).maybeSingle();
+    if (studentError) {
+      console.error("[student-auth] student-login: registry lookup failed", studentError);
+      return reply({ error: "Unable to verify your student account." }, 500);
+    }
+    if (!student || student.is_active === false || !student.auth_user_id || !student.email) {
+      return reply({ error: "No active login account was found for that Student ID. Please contact your instructor." }, 401);
+    }
+
+    const verifier = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: signedIn, error: signInError } = await verifier.auth.signInWithPassword({
+      email: student.email.trim().toLowerCase(),
+      password,
+    });
+    if (signInError || signedIn.user?.id !== student.auth_user_id || !signedIn.session) {
+      return reply({ error: "The Student ID or password is incorrect." }, 401);
+    }
+    return reply({
+      session: signedIn.session,
+      student: {
+        studentid: student.studentid,
+        firstname: student.firstname,
+        lastname: student.lastname,
+        email: student.email,
+        yearandsection: student.yearandsection,
+        must_change_password: student.must_change_password,
+      },
+    });
+  }
+
+  const authorization = req.headers.get("Authorization");
+  if (!authorization?.startsWith("Bearer ")) return reply({ error: "Authentication is required." }, 401);
+
+  const caller = createClient(url, anonKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: authData, error: authError } = await caller.auth.getUser();
+  if (authError || !authData.user) return reply({ error: "Your session is invalid or expired." }, 401);
 
   if (body.action === "session") {
     const { data: student, error } = await admin.from("students")
