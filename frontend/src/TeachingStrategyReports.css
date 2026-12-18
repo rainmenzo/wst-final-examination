@@ -637,3 +637,202 @@
   border-color: #e0e4e8;
   color: #344054;
 }
+
+
+/* Final visual alignment: lime accent in BOTH themes and clean dashboard-style tabs/cards. */
+.tsr-shell {
+  --tsr-accent: #a3c735;
+  --tsr-accent-hover: #b4d957;
+  --tsr-accent-soft: #29351b;
+  --tsr-focus-ring: rgba(163,199,53,.22);
+  --tsr-surface: #192342;
+  --tsr-surface-soft: #141d38;
+  --tsr-input: #0e1730;
+  --tsr-border: #2a385f;
+  --tsr-text: #e8ecff;
+  --tsr-muted: #9da9ca;
+  --tsr-heading: #ffffff;
+}
+.tsr-shell .tsr-header h1,
+.tsr-shell .tsr-sidebar-title h2,
+.tsr-shell .tsr-panel-heading h2,
+.tsr-shell .tsr-panel-heading h3,
+.tsr-shell .tsr-panel-heading h4,
+.tsr-shell .tsr-subject-heading h2,
+.tsr-shell .tsr-card-top h3,
+.tsr-shell .tsr-empty h2,
+.tsr-shell .tsr-empty h3 { color: var(--tsr-heading); }
+.tsr-shell .tsr-sidebar,
+.tsr-shell .tsr-panel,
+.tsr-shell .tsr-empty,
+.tsr-shell .tsr-subject-heading {
+  background: linear-gradient(145deg,#192342ed,#141d38ed);
+  border: 1px solid var(--tsr-border);
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-eyebrow { color: var(--tsr-accent); }
+.tsr-shell .tsr-subject-link {
+  background: #101a32;
+  border: 1px solid #2d3c63;
+  color: var(--tsr-text);
+}
+.tsr-shell .tsr-subject-link:hover,
+.tsr-shell .tsr-subject-link.active {
+  background: #29351b;
+  border-color: var(--tsr-accent);
+}
+.tsr-shell .tsr-subject-link.active { box-shadow: inset 3px 0 var(--tsr-accent); }
+.tsr-shell .tsr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow: visible;
+  padding: 5px;
+  margin: 0 0 16px;
+  border: 1px solid #2a385f;
+  border-radius: 12px;
+  background: #141d38;
+}
+.tsr-shell .tsr-tabs button {
+  flex: 1 1 150px;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #aebbdc;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .18s ease,border-color .18s ease,color .18s ease;
+}
+.tsr-shell .tsr-tabs button:hover {
+  background: #202b4b;
+  color: #fff;
+}
+.tsr-shell .tsr-tabs button.active {
+  background: var(--tsr-accent);
+  border-color: var(--tsr-accent);
+  color: #17210b;
+  box-shadow: 0 2px 8px rgba(163,199,53,.18);
+}
+.tsr-shell .tsr-btn-primary {
+  background: var(--tsr-accent);
+  border: 1px solid var(--tsr-accent);
+  color: #17210b;
+  box-shadow: none;
+}
+.tsr-shell .tsr-btn-primary:hover { background: var(--tsr-accent-hover); }
+.tsr-shell .tsr-btn-ghost,
+.tsr-shell .tsr-card-actions button,
+.tsr-shell .tsr-lesson-row button {
+  background: #202b4b;
+  border: 1px solid #34436e;
+  color: #dce4ff;
+}
+.tsr-shell input,
+.tsr-shell select,
+.tsr-shell textarea {
+  background: var(--tsr-input);
+  border: 1px solid #34436a;
+  color: var(--tsr-text);
+}
+.tsr-shell input:focus,
+.tsr-shell select:focus,
+.tsr-shell textarea:focus {
+  border-color: var(--tsr-accent);
+  box-shadow: 0 0 0 3px var(--tsr-focus-ring);
+}
+.tsr-shell .tsr-status,
+.tsr-shell .tsr-status.final,
+.tsr-shell .tsr-notice,
+.tsr-shell .tsr-success {
+  background: #29351b;
+  border: 1px solid #526b24;
+  color: #d5ed9a;
+}
+:root[data-theme="light"] .tsr-shell {
+  --tsr-accent: #789d12;
+  --tsr-accent-hover: #66860d;
+  --tsr-accent-soft: #edf4d9;
+  --tsr-focus-ring: rgba(120,157,18,.18);
+  --tsr-surface: #ffffff;
+  --tsr-surface-soft: #f7f8fa;
+  --tsr-input: #f3f4f6;
+  --tsr-border: #e3e6eb;
+  --tsr-text: #172033;
+  --tsr-muted: #68758a;
+  --tsr-heading: #111827;
+}
+:root[data-theme="light"] .tsr-shell .tsr-sidebar,
+:root[data-theme="light"] .tsr-shell .tsr-panel,
+:root[data-theme="light"] .tsr-shell .tsr-empty,
+:root[data-theme="light"] .tsr-shell .tsr-subject-heading {
+  background: #fff;
+  border-color: var(--tsr-border);
+  box-shadow: 0 8px 25px rgba(24,43,70,.045);
+}
+:root[data-theme="light"] .tsr-shell .tsr-eyebrow { color: var(--tsr-accent); }
+:root[data-theme="light"] .tsr-shell .tsr-subject-link {
+  background: #f7f8fa;
+  border-color: #e3e6eb;
+  color: #172033;
+}
+:root[data-theme="light"] .tsr-shell .tsr-subject-link:hover,
+:root[data-theme="light"] .tsr-shell .tsr-subject-link.active {
+  background: #edf4d9;
+  border-color: var(--tsr-accent);
+}
+:root[data-theme="light"] .tsr-shell .tsr-tabs {
+  background: #f3f4f6;
+  border-color: #e3e6eb;
+}
+:root[data-theme="light"] .tsr-shell .tsr-tabs button { color: #596579; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs button:hover { background: #e9edf1; color: #172033; }
+:root[data-theme="light"] .tsr-shell .tsr-tabs button.active {
+  background: var(--tsr-accent);
+  border-color: var(--tsr-accent);
+  color: #fff;
+}
+:root[data-theme="light"] .tsr-shell .tsr-btn-primary {
+  background: var(--tsr-accent);
+  border-color: var(--tsr-accent);
+  color: #fff;
+}
+:root[data-theme="light"] .tsr-shell .tsr-btn-primary:hover { background: var(--tsr-accent-hover); }
+:root[data-theme="light"] .tsr-shell .tsr-btn-ghost,
+:root[data-theme="light"] .tsr-shell .tsr-card-actions button,
+:root[data-theme="light"] .tsr-shell .tsr-lesson-row button {
+  background: #f7f8fa;
+  border-color: #e0e4e8;
+  color: #172033;
+}
+:root[data-theme="light"] .tsr-shell input,
+:root[data-theme="light"] .tsr-shell select,
+:root[data-theme="light"] .tsr-shell textarea {
+  background: #f3f4f6;
+  border-color: #e0e4e8;
+  color: #172033;
+}
+:root[data-theme="light"] .tsr-shell .tsr-status,
+:root[data-theme="light"] .tsr-shell .tsr-status.final,
+:root[data-theme="light"] .tsr-shell .tsr-notice,
+:root[data-theme="light"] .tsr-shell .tsr-success {
+  background: #edf4d9;
+  border-color: #d7e6ad;
+  color: #49620c;
+}
+:root[data-theme="light"] .tsr-shell .tsr-panel-heading h2,
+:root[data-theme="light"] .tsr-shell .tsr-panel-heading h3,
+:root[data-theme="light"] .tsr-shell .tsr-panel-heading h4,
+:root[data-theme="light"] .tsr-shell .tsr-sidebar-title h2,
+:root[data-theme="light"] .tsr-shell .tsr-subject-heading h2,
+:root[data-theme="light"] .tsr-shell .tsr-card-top h3,
+:root[data-theme="light"] .tsr-shell .tsr-empty h2,
+:root[data-theme="light"] .tsr-shell .tsr-empty h3,
+:root[data-theme="light"] .tsr-shell .tsr-header h1 { color: #111827; }
+:root[data-theme="light"] .tsr-shell .tsr-panel label { color: #344054; }
+:root[data-theme="light"] .tsr-shell .tsr-panel-heading p,
+:root[data-theme="light"] .tsr-shell .tsr-subject-heading p,
+:root[data-theme="light"] .tsr-shell .tsr-card-top p,
+:root[data-theme="light"] .tsr-shell .tsr-strategy-card > p,
+:root[data-theme="light"] .tsr-shell .tsr-muted { color: #68758a; }
