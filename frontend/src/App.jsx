@@ -145,9 +145,11 @@ function App() {
       const attempt = attemptResult.data;
       await getQuestions(attempt.attempt_token);
       setVerifiedStudent({ ...attempt.student, attempt_token: attempt.attempt_token });
+      return true;
     } catch (err) {
       console.error("Student examination initialization error:", err);
       setError(err.message || "Unable to initialize your examination.");
+      return false;
     } finally { setIsLoading(false); }
   };
 
