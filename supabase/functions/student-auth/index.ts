@@ -73,6 +73,7 @@ Deno.serve(async (req: Request) => {
     return reply({
       session: signedIn.session,
       student: {
+        id: student.id,
         studentid: student.studentid,
         firstname: student.firstname,
         lastname: student.lastname,
