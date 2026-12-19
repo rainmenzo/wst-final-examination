@@ -377,6 +377,7 @@ export default function ClasslistManagement() {
             </select>
           </label>
         </div>
+        <div className="classlist-search-row"><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") searchStudents(); }} placeholder="Enter student name or ID…" /><button type="button" className="admin-refresh" onClick={searchStudents} disabled={busy === "search"}>{busy === "search" ? "Searching…" : "Search students"}</button></div>
       </section>
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="admin-notice" role="status">{notice}</div>}
@@ -416,7 +417,6 @@ export default function ClasslistManagement() {
       </section>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Add student to classlist</h2><p>Search the existing student registry by name or student ID.</p></div></div>
-        <div className="classlist-search-row"><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") searchStudents(); }} placeholder="Enter student name or ID…" /><button type="button" className="admin-refresh" onClick={searchStudents} disabled={busy === "search"}>{busy === "search" ? "Searching…" : "Search students"}</button></div>
         {matches.length > 0 && <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Program / Year / Section</th><th>Action</th></tr></thead><tbody>
           {matches.map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{[student.program, student.year_level, student.section].filter(Boolean).join(" · ")}</td><td><button className="subject-action-button" type="button" disabled={Boolean(busy)} onClick={() => enroll(student)}>{busy === String(student.id) ? "Adding…" : "Enroll"}</button></td></tr>)}
         </tbody></table></div>}
