@@ -58,7 +58,8 @@ export default function ActivityRubrics({ teacher }) {
     }
     const offering = offerings.find(o => o.id === form.teaching_subject_id);
     if (!offering) { setError("Select one of your teaching subject offerings."); setSaving(false); return; }
-    const period = offering.academic_periods || {};\n    const payload = { instructor_id: teacher.user_id, teaching_subject_id: offering.id, title: form.title.trim(), description: form.description.trim() || null, year_and_section: [offering.year_level, offering.program].filter(Boolean).join(" · "), school_year: period.academic_year || form.school_year.trim(), semester: period.semester || form.semester, activity_type: form.activity_type, due_at: form.due_at ? new Date(form.due_at).toISOString() : null };
+    const period = offering.academic_periods || {};
+    const payload = { instructor_id: teacher.user_id, teaching_subject_id: offering.id, title: form.title.trim(), description: form.description.trim() || null, year_and_section: [offering.year_level, offering.program].filter(Boolean).join(" · "), school_year: period.academic_year || form.school_year.trim(), semester: period.semester || form.semester, activity_type: form.activity_type, due_at: form.due_at ? new Date(form.due_at).toISOString() : null };
     try {
       let activityId = editing;
       if (editing) {
