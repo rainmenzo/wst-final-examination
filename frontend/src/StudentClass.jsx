@@ -17,6 +17,7 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
   const [publishedActivities,setPublishedActivities]=useState({});
   const [studentGrades,setStudentGrades]=useState({});
   const [leaderboards,setLeaderboards]=useState({});
+  const [workspaceLoading,setWorkspaceLoading]=useState(false);
 
   const loadClasses = useCallback(async () => {
     setLoading(true);
@@ -88,6 +89,35 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
   }, [authenticatedStudent]);
 
   useEffect(() => { loadClasses(); }, [loadClasses]);
+
+  const openClassTab = async (offeringId, tab) => {
+    setClassTab(v=>({...v,[offeringId]:tab}));
+    if(tab==="classlist") return;
+    setWorkspaceLoading(true); setError("");
+    try {
+      if(tab==="assessment" && !publishedActivities[offeringId]) {
+        const {data,error:e}=await supabase.from("activity_projects").select("id,title,description,status,activity_type,due_at,activity_rubric_criteria(id,title,description,activity_rubric_levels(id,label,points,description,sort_order))").eq("teaching_subject_id",offeringId).eq("status","published").order("created_at",{ascending:false});
+        if(e) throw e;
+        const activityIds=(data||[]).map(x=>x.id);
+        let grades=[];
+        if(activityIds.length){const {data:g,error:ge}=await supabase.from("activity_assessment_grades").select("activity_id,score,max_score,status,feedback").in("activity_id",activityIds).eq("student_id",student?.id);if(ge)throw ge;grades=g||[];}
+        setPublishedActivities(v=>({...v,[offeringId]:data||[]}));setStudentGrades(v=>({...v,[offeringId]:grades}));
+      }
+      if(tab==="leaderboard" && !leaderboards[offeringId]) {
+        const {data,error:e}=await supabase.from("activity_assessment_grades").select("student_id,score,max_score,status,activity_projects!inner(teaching_subject_id,status)").eq("activity_projects.teaching_subject_id",offeringId).eq("activity_projects.status","published").eq("status","graded");
+        if(e) throw e;
+        const grouped=new Map();
+        (data||[]).forEach(g=>{const row=grouped.get(g.student_id)||{student_id:g.student_id,earned:0,possible:0};row.earned+=Number(g.score)||0;row.possible+=Number(g.max_score)||0;grouped.set(g.student_id,row);});
+        const rows=[...grouped.values()].map(x=>({...x,average:x.possible?x.earned/x.possible*100:0})).sort((a,b)=>b.average-a.average);
+        const ids=rows.map(x=>x.student_id);
+        let people=[];
+        if(ids.length){const {data:p,error:pe}=await supabase.from("students").select("id,studentid,firstname,lastname,section").in("id",ids);if(pe)throw pe;people=p||[];}
+        const peopleMap=new Map(people.map(x=>[x.id,x]));
+        setLeaderboards(v=>({...v,[offeringId]:rows.map(x=>({...x,student:peopleMap.get(x.student_id)}))}));
+      }
+    } catch(e) { setError(e.message||"Unable to load class information."); }
+    finally {setWorkspaceLoading(false);}
+  };
 
   const name = [student?.firstname, student?.lastname].filter(Boolean).join(" ");
   const visibleClasses=classes.filter(item=>(yearFilter==="all"||(item.subject.academic_year||"")===yearFilter)&&(semesterFilter==="all"||(item.subject.semester||item.subject.term||"")===semesterFilter));
