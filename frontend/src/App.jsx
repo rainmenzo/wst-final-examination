@@ -429,7 +429,7 @@ function App() {
     <div className="exam-app">
 
       <div className={verifiedStudent ? "wst-portal-layout student-portal-layout" : "student-auth-layout"}>
-          {verifiedStudent && <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "exam", label: "My Examination", icon: "overview" }, { id: "activities", label: "Activities & Peer Grading", icon: "categories" }, { id: "profile", label: "My Profile", icon: "profile" }, { id: "settings", label: "Settings", icon: "settings" }]} />}
+          {verifiedStudent && <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "exam", label: "My Examination", icon: "overview" }, { id: "activities", label: "Activities & Peer Grading", icon: "categories" }]} />}
           <div className="wst-portal-main">
             <div className="wst-content-scroll student-content-scroll">
             {studentPage === "activities" && verifiedStudent ? (
