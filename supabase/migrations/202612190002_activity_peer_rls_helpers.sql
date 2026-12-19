@@ -13,7 +13,7 @@ as $$
   );
 $$;
 
-create or replace function public.student_is_in_activity_group(p_activity_id uuid, p_student_id uuid, p_user_id uuid default auth.uid())
+create or replace function public.student_is_in_activity_group(p_activity_id uuid, p_student_id bigint, p_user_id uuid default auth.uid())
 returns boolean
 language sql stable security definer
 set search_path = public
@@ -27,7 +27,7 @@ as $$
   );
 $$;
 
-create or replace function public.students_share_activity_group(p_activity_id uuid, p_student_a uuid, p_student_b uuid)
+create or replace function public.students_share_activity_group(p_activity_id uuid, p_student_a bigint, p_student_b bigint)
 returns boolean
 language sql stable security definer
 set search_path = public
