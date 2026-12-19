@@ -28,7 +28,7 @@ export default function StudentClass({ onOpenExam }) {
 
       const { data: enrollments, error: enrollmentError } = await supabase
         .from("classlist_enrollments")
-        .select("id, teaching_subject_id, enrollment_status, academic_year, semester, term, section, year_level")
+        .select("id, teaching_subject_id, enrollment_status, section, year_level, enrolled_at")
         .eq("student_id", studentRow.id)
         .eq("enrollment_status", "enrolled")
         .order("enrolled_at", { ascending: false });
@@ -127,8 +127,8 @@ export default function StudentClass({ onOpenExam }) {
               <div className="student-class-details">
                 <span><small>Program</small><strong>{item.subject.program || student?.program || "—"}</strong></span>
                 <span><small>Year level</small><strong>{item.subject.year_level || item.year_level || "—"}</strong></span>
-                <span><small>Academic year</small><strong>{item.subject.academic_year || item.academic_year || "—"}</strong></span>
-                <span><small>Semester / Term</small><strong>{[item.subject.semester || item.semester, item.subject.term || item.term].filter(Boolean).join(" · ") || "—"}</strong></span>
+                <span><small>Academic year</small><strong>{item.subject.academic_year || "—"}</strong></span>
+                <span><small>Semester / Term</small><strong>{[item.subject.semester, item.subject.term].filter(Boolean).join(" · ") || "—"}</strong></span>
               </div>
               <div className="student-class-exam">
                 <div><strong>WST Final Examination</strong><small>Open the examination workspace for your class.</small></div>
