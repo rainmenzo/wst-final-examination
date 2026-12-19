@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 import "./InstructorClasses.css";
+import ActivityRubrics from "./ActivityRubrics";
 
 const studentName = (s) => [s?.firstname, s?.lastname].filter(Boolean).join(" ") || "Unnamed student";
 const dayMap = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -18,6 +19,9 @@ export default function InstructorClasses({ teacher }) {
   const [sexFilter,setSexFilter]=useState("all");
   const [statusFilter,setStatusFilter]=useState("all");
   const [schedules,setSchedules]=useState([]);
+  const [activeTab,setActiveTab]=useState("classlist");
+  const [gradeRows,setGradeRows]=useState([]);
+  const [leaderboardLoading,setLeaderboardLoading]=useState(false);
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
@@ -105,6 +109,10 @@ export default function InstructorClasses({ teacher }) {
     else{setNotice(`${studentName(studentMap.get(row.student_id))} was removed. Enrollment history is retained.`);await loadClasslist(selectedId);}
     setBusy("");
   };
+
+  const loadLeaderboard=useCallback(async()=>{if(!selectedId){setGradeRows([]);return;}setLeaderboardLoading(true);const {data,error:e}=await supabase.from("activity_assessment_grades").select("student_id,score,max_score,status").eq("status","graded");if(e)setError(e.message);else setGradeRows(data||[]);setLeaderboardLoading(false);},[selectedId]);
+  useEffect(()=>{if(activeTab==="leaderboard")loadLeaderboard();},[activeTab,selectedId,loadLeaderboard]);
+  const leaderboard=useMemo(()=>{const ids=new Set(enrollments.filter(x=>x.enrollment_status==="enrolled").map(x=>x.student_id));const grouped=new Map();gradeRows.forEach(g=>{if(!ids.has(g.student_id))return;const row=grouped.get(g.student_id)||{student_id:g.student_id,earned:0,possible:0,count:0};row.earned+=Number(g.score)||0;row.possible+=Number(g.max_score)||0;row.count++;grouped.set(g.student_id,row);});return [...grouped.values()].map(x=>({...x,average:x.possible?x.earned/x.possible*100:0,student:studentMap.get(x.student_id)})).sort((a,b)=>b.average-a.average);},[enrollments,gradeRows,studentMap]);
 
   const enrolledCount=enrollments.filter(x=>x.enrollment_status==="enrolled").length;
   const droppedCount=enrollments.filter(x=>x.enrollment_status!=="enrolled").length;
