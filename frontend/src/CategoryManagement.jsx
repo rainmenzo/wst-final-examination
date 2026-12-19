@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 
-const types = {
-  assignments: { table: "assignment_categories", title: "Assignment Categories", singular: "assignment category", description: "Shared categories instructors can choose when creating assignments." },
-  assessments: { table: "assessment_categories", title: "Assessment Categories", singular: "assessment category", description: "Shared categories instructors can choose when creating assessments." },
-};
+const config = { table: "assessment_categories", title: "Assessment Categories", singular: "assessment category", description: "Shared categories instructors can choose when creating assessments." };
 
 const blank = { category_name: "", description: "" };
 
 export default function CategoryManagement() {
-  const [kind, setKind] = useState("assignments");
   const [rows, setRows] = useState([]);
   const [form, setForm] = useState(blank);
   const [editingId, setEditingId] = useState(null);
@@ -18,7 +14,6 @@ export default function CategoryManagement() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const config = types[kind];
 
   const loadRows = async () => {
     setLoading(true); setError("");
@@ -33,7 +28,7 @@ export default function CategoryManagement() {
   useEffect(() => {
     setForm(blank); setEditingId(null); setNotice(""); setError("");
     loadRows();
-  }, [kind]);
+  }, []);
 
   const save = async (event) => {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
@@ -69,17 +64,13 @@ export default function CategoryManagement() {
 
   return (
     <section className="admin-content">
-      <div className="admin-page-heading"><div><p className="admin-eyebrow">SHARED ACADEMIC SETTINGS</p><h1>Category Management</h1><p>Define reusable categories for all instructors. Instructors can view active categories when preparing class activities.</p></div></div>
-      <div className="category-tabs" role="tablist" aria-label="Category type">
-        <button type="button" role="tab" aria-selected={kind === "assignments"} className={kind === "assignments" ? "selected" : ""} onClick={() => setKind("assignments")}>Assignment Categories</button>
-        <button type="button" role="tab" aria-selected={kind === "assessments"} className={kind === "assessments" ? "selected" : ""} onClick={() => setKind("assessments")}>Assessment Categories</button>
-      </div>
+      <div className="admin-page-heading"><div><p className="admin-eyebrow">SHARED ACADEMIC SETTINGS</p><h1>Assessment Management</h1><p>Define reusable assessment categories for instructors.</p></div></div>
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="admin-notice" role="status">{notice}</div>}
       <section className="admin-panel subject-form-panel">
         <div className="admin-panel-heading"><div><h2>{editingId ? "Edit category" : "Add " + config.singular}</h2><p>{config.description}</p></div></div>
         <form className="subject-form category-form" onSubmit={save}>
-          <label>Category name<input value={form.category_name} onChange={(event) => setForm((current) => ({ ...current, category_name: event.target.value }))} placeholder={kind === "assignments" ? "e.g. Individual Activity" : "e.g. Written Examination"} maxLength={100} required /></label>
+          <label>Category name<input value={form.category_name} onChange={(event) => setForm((current) => ({ ...current, category_name: event.target.value }))} placeholder="e.g. Written Examination" maxLength={100} required /></label>
           <label>Description (optional)<textarea rows={2} value={form.description} onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} placeholder="Explain when this category should be used." /></label>
           <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Add category"}</button>{editingId && <button className="admin-refresh" type="button" onClick={() => { setEditingId(null); setForm(blank); }}>Cancel edit</button>}</div>
         </form>
