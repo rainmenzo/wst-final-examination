@@ -58,10 +58,21 @@ Deno.serve(async (req: Request) => {
   if (fullname.length < 2 || fullname.length > 150) return reply({ error: "Instructor name must be between 2 and 150 characters." }, 400);
   if (instructorId.length > 50 || department.length > 120) return reply({ error: "Instructor ID or department is too long." }, 400);
 
-  const { data: existingProfile, error: existingError } = await adminClient
-    .from("teacher_profiles").select("user_id").eq("email", email).maybeSingle();
-  if (existingError) return reply({ error: "Unable to check existing instructor records." }, 500);
-  if (existingProfile) return reply({ error: "An instructor profile already uses this email address." }, 409);
+  // Use a limited list query instead of maybeSingle(): legacy duplicate profile
+  // rows must not make the existence check itself fail.
+  const { data: existingProfiles, error: existingError } = await adminClient
+    .from("teacher_profiles")
+    .select("user_id")
+    .eq("email", email)
+    .limit(1);
+  if (existingError) {
+    console.error("Instructor profile lookup failed:", existingError);
+    return reply({
+      error: "Unable to check existing instructor records. Database lookup failed: " + existingError.message,
+      code: existingError.code || null,
+    }, 500);
+  }
+  if (existingProfiles?.length) return reply({ error: "An instructor profile already uses this email address." }, 409);
 
   const { data: invited, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
     data: { fullname, account_type: "instructor" },
