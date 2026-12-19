@@ -9,6 +9,10 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [yearFilter,setYearFilter]=useState("all");
+  const [semesterFilter,setSemesterFilter]=useState("all");
+  const [schedules,setSchedules]=useState({});
+  const [selectedClass,setSelectedClass]=useState("");
 
   const loadClasses = useCallback(async () => {
     setLoading(true);
@@ -58,7 +62,7 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
 
       const subjectMap = new Map((subjects || []).map((row) => [row.id, row]));
       const instructorMap = new Map(instructors.map((row) => [row.user_id, row]));
-      setClasses((enrollments || []).map((enrollment) => {
+      const mapped=(enrollments || []).map((enrollment) => {
         const subject = subjectMap.get(enrollment.teaching_subject_id);
         if (!subject) return null;
         return {
@@ -66,7 +70,11 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
           subject,
           instructor: instructorMap.get(subject.user_id) || null,
         };
-      }).filter(Boolean));
+      }).filter(Boolean);
+      const offeringIds=mapped.map(x=>x.subject.id);
+      if(offeringIds.length){const {data:scheduleRows,error:scheduleError}=await supabase.from("teaching_schedules").select("id,teaching_subject_id,schedule_type,day_of_week,starts_at,ends_at,rooms(room_code,room_name)").in("teaching_subject_id",offeringIds).order("day_of_week").order("starts_at");if(scheduleError)throw scheduleError;const grouped={};(scheduleRows||[]).forEach(row=>(grouped[row.teaching_subject_id] ||= []).push(row));setSchedules(grouped);}else setSchedules({});
+      setClasses(mapped);
+      setSelectedClass(current=>mapped.some(x=>x.subject.id===current)?current:(mapped[0]?.subject.id||""));
     } catch (loadError) {
       setError(loadError.message || "Unable to load your enrolled classes.");
       setClasses([]);
@@ -78,6 +86,8 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
   useEffect(() => { loadClasses(); }, [loadClasses]);
 
   const name = [student?.firstname, student?.lastname].filter(Boolean).join(" ");
+  const visibleClasses=classes.filter(item=>(yearFilter==="all"||(item.subject.academic_year||"")===yearFilter)&&(semesterFilter==="all"||(item.subject.semester||item.subject.term||"")===semesterFilter));
+  const dayLabels=["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 
   return (
     <section className="student-class-page">
