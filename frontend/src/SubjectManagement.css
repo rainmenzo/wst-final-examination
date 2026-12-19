@@ -51,3 +51,8 @@
 .table-icon-action.danger:hover { background:#fff0f1; border-color:#e7b9bf; }
 .table-icon-action:disabled { opacity:.5; cursor:not-allowed; }
 .table-icon-action svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+
+.instructor-management-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:5px; width:fit-content; max-width:100%; border:1px solid #dce3ed; border-radius:11px; background:#f5f7fa; }
+.instructor-management-tabs button { border:0; border-radius:8px; padding:10px 15px; background:transparent; color:#607087; font-size:13px; font-weight:700; cursor:pointer; }
+.instructor-management-tabs button.active { background:#fff; color:#243e62; box-shadow:0 1px 4px #1720331a; }
