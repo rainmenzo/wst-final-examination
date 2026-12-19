@@ -115,8 +115,18 @@ export default function ClasslistManagement() {
     const { data, error: invokeError } = await supabase.functions.invoke("student-auth", {
       body: { action: "provision-existing", student_id: provisioningStudent.id, temporary_password: provisionPassword },
     });
-    if (invokeError || data?.error) setError(data?.error || invokeError?.message || "Unable to provision student login.");
-    else {
+    if (invokeError || data?.error) {
+      let responseMessage = data?.error || "";
+      if (!responseMessage && invokeError?.context && typeof invokeError.context.clone === "function") {
+        try {
+          const responseBody = await invokeError.context.clone().json();
+          responseMessage = responseBody?.error || responseBody?.message || "";
+        } catch {
+          // Keep the SDK error message when the response has no readable JSON body.
+        }
+      }
+      setError(responseMessage || invokeError?.message || "Unable to provision student login.");
+    } else {
       setNotice("Supabase Auth login created for " + fullName(provisioningStudent) + ". Give the temporary password to the student.");
       setProvisioningStudent(null); setProvisionPassword(""); await loadRegistry();
     }
