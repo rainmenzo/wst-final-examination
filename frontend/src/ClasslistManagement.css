@@ -50,3 +50,51 @@
 @media (max-width: 640px) {
   .student-registry-form-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep the offering filters and student lookup together in one compact toolbar. */
+.classlist-top-filters .classlist-filter-stack {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+.classlist-top-filters .classlist-search-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  max-width: 620px;
+  margin-top: 8px;
+}
+.classlist-top-filters .classlist-search-row input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.category-list-controls label,
+.classlist-history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+}
+.category-list-controls input[type="checkbox"],
+.classlist-history-toggle input[type="checkbox"] {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 16px;
+}
+@media (max-width: 900px) {
+  .classlist-top-filters .classlist-filter-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .classlist-top-filters .classlist-filter-stack { grid-template-columns: minmax(0, 1fr); }
+  .classlist-top-filters .classlist-search-row { grid-template-columns: minmax(0, 1fr); }
+}
