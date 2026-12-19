@@ -236,3 +236,23 @@ using (exists (
       or public.instructor_owns_activity(e.activity_id)
     )
 ));
+
+
+-- Explicit table privileges are required in addition to RLS policies.
+-- RLS controls which rows are accessible; GRANT controls which operations
+-- the authenticated role may attempt.
+grant select, insert, update, delete on table
+  public.activity_projects,
+  public.activity_rubric_criteria,
+  public.activity_rubric_levels,
+  public.activity_groups,
+  public.activity_group_members,
+  public.activity_peer_evaluations,
+  public.activity_peer_scores
+to authenticated;
+
+grant execute on function public.student_is_member_of_activity_group(uuid, uuid) to authenticated;
+grant execute on function public.student_is_in_activity_group(uuid, bigint, uuid) to authenticated;
+grant execute on function public.students_share_activity_group(uuid, bigint, bigint) to authenticated;
+grant execute on function public.instructor_owns_activity(uuid, uuid) to authenticated;
+grant execute on function public.student_can_access_activity(uuid, uuid) to authenticated;
