@@ -7,7 +7,7 @@ const blankCriterion = () => ({ title: "", description: "", levels: [blankLevel(
 const blankForm = () => ({ title: "", description: "", teaching_subject_id: "", school_year: "", semester: "1st Semester", activity_type: "group", due_at: "", criteria: [blankCriterion()] });
 const fullName = (s) => [s?.firstname, s?.lastname].filter(Boolean).join(" ") || s?.studentid || "Unnamed student";
 
-export default function ActivityRubrics({ teacher }) {
+export default function ActivityRubrics({ teacher, teachingSubjectId = null }) {
   const [offerings, setOfferings] = useState([]);
   const [activities, setActivities] = useState([]);
   const [form, setForm] = useState(blankForm);
@@ -26,16 +26,16 @@ export default function ActivityRubrics({ teacher }) {
     setLoading(true); setError("");
     const [offeringResult, activityResult] = await Promise.all([
       supabase.from("teaching_subjects").select("id,user_id,subject_id,academic_period_id,program,year_level,subjects!inner(subject_code,subject_title,is_active),academic_periods(academic_year,semester,term)").eq("user_id", teacher.user_id).eq("subjects.is_active", true).order("subject_id"),
-      supabase.from("activity_projects").select("*,activity_rubric_criteria(id,title,description,sort_order,activity_rubric_levels(id,label,points,description,sort_order)),activity_groups(id,group_no,activity_group_members(id,student_id,students(id,studentid,firstname,lastname)))").eq("instructor_id", teacher.user_id).order("created_at", { ascending: false })
+      (teachingSubjectId ? supabase.from("activity_projects").select("*,activity_rubric_criteria(id,title,description,sort_order,activity_rubric_levels(id,label,points,description,sort_order)),activity_groups(id,group_no,activity_group_members(id,student_id,students(id,studentid,firstname,lastname)))").eq("instructor_id", teacher.user_id).eq("teaching_subject_id", teachingSubjectId).order("created_at", { ascending: false }) : supabase.from("activity_projects").select("*,activity_rubric_criteria(id,title,description,sort_order,activity_rubric_levels(id,label,points,description,sort_order)),activity_groups(id,group_no,activity_group_members(id,student_id,students(id,studentid,firstname,lastname)))").eq("instructor_id", teacher.user_id).order("created_at", { ascending: false }))
     ]);
     if (offeringResult.error) setError(offeringResult.error.message);
     else setOfferings(offeringResult.data || []);
     if (activityResult.error) setError(activityResult.error.message);
     else setActivities(activityResult.data || []);
     setLoading(false);
-  }, [teacher.user_id]);
+  }, [teacher.user_id, teachingSubjectId]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { if (teachingSubjectId) setForm(v => ({...v, teaching_subject_id: teachingSubjectId})); load(); }, [load, teachingSubjectId]);
 
   const selectedOffering = offerings.find((o) => o.id === form.teaching_subject_id);
   const totalPoints = useMemo(() => form.criteria.reduce((sum, c) => sum + Math.max(0, ...c.levels.map((l) => Number(l.points) || 0)), 0), [form.criteria]);
@@ -130,13 +130,13 @@ export default function ActivityRubrics({ teacher }) {
   };
 
   return <section className="ar-page">
-    <header className="ar-heading"><div><p className="ar-eyebrow">INSTRUCTOR WORKSPACE</p><h1>Activity &amp; Project Rubrics</h1><p>Create peer-assessed activities, design multi-level rubrics, and assign student groups.</p></div><button className="ar-secondary" onClick={load} disabled={loading}>Refresh</button></header>
+    <header className="ar-heading"><div><p className="ar-eyebrow">INSTRUCTOR WORKSPACE</p><h1>{teachingSubjectId ? "Class Assessments" : "Activity &amp; Project Rubrics"}</h1><p>Create assessments, design multi-level rubrics, and assign student groups.</p></div><button className="ar-secondary" onClick={load} disabled={loading}>Refresh</button></header>
     {error && <div className="ar-alert">{error}</div>}{notice && <div className="ar-notice">{notice}</div>}
     <section className="ar-panel">
       <div className="ar-panel-head"><div><h2>{editing ? "Edit activity and rubric" : "Create an activity or project"}</h2><p>Each criterion can have its own performance levels and descriptions. Maximum rubric points are calculated automatically.</p></div></div>
       <form onSubmit={saveActivity} className="ar-form">
         <label>Activity / project title<input value={form.title} onChange={e=>setForm(v=>({...v,title:e.target.value}))} required placeholder="e.g. CRUD Operations Project"/></label>
-        <label>Teaching subject<select value={form.teaching_subject_id} onChange={e=>{const o=offerings.find(x=>x.id===e.target.value);setForm(v=>({...v,teaching_subject_id:e.target.value,school_year:o?.academic_year||v.school_year,semester:o?.semester||v.semester}));}} required><option value="">Select your subject offering</option>{offerings.map(o=><option key={o.id} value={o.id}>{o.subjects?.subject_code || "Subject"} — {o.subjects?.subject_title || "Untitled subject"} · {o.program} · {o.year_level} · {o.academic_periods?.academic_year || "Academic year not set"} · {o.academic_periods?.semester || "Semester not set"}</option>)}</select></label>
+        <label>Teaching subject<select disabled={Boolean(teachingSubjectId)} value={form.teaching_subject_id} onChange={e=>{const o=offerings.find(x=>x.id===e.target.value);setForm(v=>({...v,teaching_subject_id:e.target.value,school_year:o?.academic_year||v.school_year,semester:o?.semester||v.semester}));}} required><option value="">Select your subject offering</option>{offerings.map(o=><option key={o.id} value={o.id}>{o.subjects?.subject_code || "Subject"} — {o.subjects?.subject_title || "Untitled subject"} · {o.program} · {o.year_level} · {o.academic_periods?.academic_year || "Academic year not set"} · {o.academic_periods?.semester || "Semester not set"}</option>)}</select></label>
         {selectedOffering && <div className="ar-context"><span>{selectedOffering.subjects?.subject_code} — {selectedOffering.subjects?.subject_title}</span><span>{selectedOffering.program} · {selectedOffering.year_level}</span><span>{selectedOffering.academic_periods?.academic_year} · {selectedOffering.academic_periods?.semester} · {selectedOffering.academic_periods?.term}</span></div>}
         <label>Description<textarea rows="3" value={form.description} onChange={e=>setForm(v=>({...v,description:e.target.value}))} placeholder="Instructions and expected output"/></label>
         <div className="ar-grid"><label>School year<input value={form.school_year} onChange={e=>setForm(v=>({...v,school_year:e.target.value}))} required placeholder="2026–2027"/></label><label>Semester<select value={form.semester} onChange={e=>setForm(v=>({...v,semester:e.target.value}))}><option>1st Semester</option><option>2nd Semester</option><option>Summer</option></select></label><label>Activity type<select value={form.activity_type} onChange={e=>setForm(v=>({...v,activity_type:e.target.value}))}><option value="group">Group activity / project</option><option value="individual">Individual activity</option></select></label><label>Due date<input type="datetime-local" value={form.due_at} onChange={e=>setForm(v=>({...v,due_at:e.target.value}))}/></label></div>
