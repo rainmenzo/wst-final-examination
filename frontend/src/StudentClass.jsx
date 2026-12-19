@@ -104,16 +104,9 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
         setPublishedActivities(v=>({...v,[offeringId]:data||[]}));setStudentGrades(v=>({...v,[offeringId]:grades}));
       }
       if(tab==="leaderboard" && !leaderboards[offeringId]) {
-        const {data,error:e}=await supabase.from("activity_assessment_grades").select("student_id,score,max_score,status,activity_projects!inner(teaching_subject_id,status)").eq("activity_projects.teaching_subject_id",offeringId).eq("activity_projects.status","published").eq("status","graded");
+        const {data:rows,error:e}=await supabase.rpc("get_class_assessment_leaderboard",{p_teaching_subject_id:offeringId});
         if(e) throw e;
-        const grouped=new Map();
-        (data||[]).forEach(g=>{const row=grouped.get(g.student_id)||{student_id:g.student_id,earned:0,possible:0};row.earned+=Number(g.score)||0;row.possible+=Number(g.max_score)||0;grouped.set(g.student_id,row);});
-        const rows=[...grouped.values()].map(x=>({...x,average:x.possible?x.earned/x.possible*100:0})).sort((a,b)=>b.average-a.average);
-        const ids=rows.map(x=>x.student_id);
-        let people=[];
-        if(ids.length){const {data:p,error:pe}=await supabase.from("students").select("id,studentid,firstname,lastname,section").in("id",ids);if(pe)throw pe;people=p||[];}
-        const peopleMap=new Map(people.map(x=>[x.id,x]));
-        setLeaderboards(v=>({...v,[offeringId]:rows.map(x=>({...x,student:peopleMap.get(x.student_id)}))}));
+        setLeaderboards(v=>({...v,[offeringId]:(rows||[]).map(x=>({...x,student:x}))}));
       }
     } catch(e) { setError(e.message||"Unable to load class information."); }
     finally {setWorkspaceLoading(false);}
