@@ -56,3 +56,11 @@
 .instructor-management-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; padding:5px; width:fit-content; max-width:100%; border:1px solid #dce3ed; border-radius:11px; background:#f5f7fa; }
 .instructor-management-tabs button { border:0; border-radius:8px; padding:10px 15px; background:transparent; color:#607087; font-size:13px; font-weight:700; cursor:pointer; }
 .instructor-management-tabs button.active { background:#fff; color:#243e62; box-shadow:0 1px 4px #1720331a; }
+
+.subject-section-select { display:grid; gap:7px; max-width:620px; margin-top:16px; color:#48566c; font-size:12px; font-weight:700; }
+.subject-section-select select, .subject-section-form input { width:100%; min-height:42px; box-sizing:border-box; padding:9px 11px; border:1px solid #dce3ed; border-radius:9px; background:#fff; color:#172033; font:inherit; }
+.subject-section-form { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.subject-section-form label { display:grid; gap:7px; width:min(100%,360px); color:#48566c; font-size:12px; font-weight:700; }
+.subject-section-list { display:grid; gap:8px; margin-top:12px; }
+.subject-section-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:11px 13px; border:1px solid #e2e8f0; border-radius:9px; background:#fff; }
+.subject-section-item strong { color:#314563; font-size:13px; }
