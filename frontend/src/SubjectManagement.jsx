@@ -9,6 +9,7 @@ export default function SubjectManagement() {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -54,6 +55,52 @@ export default function SubjectManagement() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const deleteSubject = async (subject) => {
+    const confirmed = window.confirm(
+      `Permanently delete ${subject.subject_code} — ${subject.subject_title}? This cannot be undone. Subjects with existing instructor offerings cannot be deleted; archive them instead.`
+    );
+    if (!confirmed) return;
+
+    setDeletingId(subject.id);
+    setError("");
+    setNotice("");
+
+    // Preserve historical teaching offerings and anything linked to them.
+    const { count, error: usageError } = await supabase
+      .from("teaching_subjects")
+      .select("id", { count: "exact", head: true })
+      .eq("subject_id", subject.id);
+
+    if (usageError) {
+      setError(usageError.message);
+      setDeletingId(null);
+      return;
+    }
+
+    if (count > 0) {
+      setError("This subject is already assigned to an instructor. Archive it instead so classlists and historical records remain intact.");
+      setDeletingId(null);
+      return;
+    }
+
+    const { error: deleteError } = await supabase
+      .from("subjects")
+      .delete()
+      .eq("id", subject.id);
+
+    if (deleteError) {
+      setError(deleteError.message);
+    } else {
+      if (editingId === subject.id) {
+        setEditingId(null);
+        setForm(emptyForm);
+      }
+      setNotice("Subject permanently deleted from the catalog.");
+      await loadSubjects();
+    }
+    setDeletingId(null);
+  };
+
   const toggleStatus = async (subject) => {
     setError(""); setNotice("");
     const { error: updateError } = await supabase.from("subjects").update({ is_active: !subject.is_active }).eq("id", subject.id);
@@ -80,11 +127,11 @@ export default function SubjectManagement() {
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Subject catalog</h2><p>{subjects.length} subject record(s)</p></div><button className="admin-refresh" type="button" onClick={loadSubjects} disabled={loading}>Refresh</button></div>
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Subject title</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-          {subjects.map((subject) => <tr key={subject.id}><td><strong>{subject.subject_code}</strong></td><td>{subject.subject_title}</td><td>{subject.description || "—"}</td><td><span className={subject.is_active ? "admin-status" : "subject-inactive"}>{subject.is_active ? "Active" : "Archived"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editSubject(subject)}>Edit</button><button type="button" onClick={() => toggleStatus(subject)}>{subject.is_active ? "Archive" : "Activate"}</button></div></td></tr>)}
+          {subjects.map((subject) => <tr key={subject.id}><td><strong>{subject.subject_code}</strong></td><td>{subject.subject_title}</td><td>{subject.description || "—"}</td><td><span className={subject.is_active ? "admin-status" : "subject-inactive"}>{subject.is_active ? "Active" : "Archived"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editSubject(subject)}>Edit</button><button type="button" onClick={() => toggleStatus(subject)}>{subject.is_active ? "Archive" : "Activate"}</button><button type="button" className="subject-delete-button" onClick={() => deleteSubject(subject)} disabled={deletingId === subject.id}>{deletingId === subject.id ? "Deleting…" : "Delete"}</button></div></td></tr>)}
           {!loading && subjects.length === 0 && <tr><td colSpan="5" className="admin-empty">No subjects in the catalog yet.</td></tr>}
           {loading && <tr><td colSpan="5" className="admin-empty">Loading subjects…</td></tr>}
         </tbody></table></div>
-        <p className="admin-footnote">Subjects already assigned to instructors remain in their teaching records. Archive a catalog entry instead of deleting it.</p>
+        <p className="admin-footnote">Subjects with existing instructor offerings cannot be permanently deleted. Archive those subjects to preserve classlists, enrollments, activities, and examination history.</p>
       </section>
     </section>
   );
