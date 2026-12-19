@@ -43,15 +43,15 @@ create table if not exists public.activity_groups (
 create table if not exists public.activity_group_members (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.activity_groups(id) on delete cascade,
-  student_id uuid not null references public.students(id) on delete cascade,
+  student_id bigint not null references public.students(id) on delete cascade,
   created_at timestamptz not null default now(),
   unique(group_id, student_id)
 );
 create table if not exists public.activity_peer_evaluations (
   id uuid primary key default gen_random_uuid(),
   activity_id uuid not null references public.activity_projects(id) on delete cascade,
-  evaluator_student_id uuid not null references public.students(id) on delete cascade,
-  evaluated_student_id uuid not null references public.students(id) on delete cascade,
+  evaluator_student_id bigint not null references public.students(id) on delete cascade,
+  evaluated_student_id bigint not null references public.students(id) on delete cascade,
   submitted_at timestamptz not null default now(),
   unique(activity_id, evaluator_student_id, evaluated_student_id),
   check (evaluator_student_id <> evaluated_student_id)
