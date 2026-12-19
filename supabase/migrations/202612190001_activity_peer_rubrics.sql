@@ -2,7 +2,7 @@
 create table if not exists public.activity_projects (
   id uuid primary key default gen_random_uuid(),
   instructor_id uuid not null references public.teacher_profiles(user_id) on delete cascade,
-  subject_id uuid references public.subjects(id) on delete set null,
+  teaching_subject_id uuid not null references public.teaching_subjects(id) on delete cascade,
   title text not null,
   description text,
   year_and_section text not null,
