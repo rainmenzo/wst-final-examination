@@ -36,8 +36,9 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
 
       const { data: subjects, error: subjectError } = await supabase
         .from("teaching_subjects")
-        .select("id, user_id, subject_code, subject_title, program, year_level, academic_year, semester, term")
-        .in("id", subjectIds);
+        .select("id, user_id, subject_code, subject_title, program, year_level, academic_year, semester, term, subjects!inner(is_active)")
+        .in("id", subjectIds)
+        .eq("subjects.is_active", true);
       if (subjectError) throw subjectError;
 
       const instructorIds = [...new Set((subjects || []).map((row) => row.user_id).filter(Boolean))];
