@@ -122,7 +122,7 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
       <h2>{mustChange ? "Change Your Temporary Password" : student ? "Student Account" : "Student Sign In"}</h2>
       {mustChange ? (
         <>
-          <p className="description">Welcome, {student?.firstname} {student?.lastname}. For your account security, you must create a new password before accessing the examination.</p>
+          <p className="description">Welcome, {student?.firstname} {student?.lastname}. For your account security, you must create a new password before accessing your student dashboard.</p>
           <form onSubmit={handlePasswordChange}>
             <label htmlFor="student-current-password">Temporary password</label>
             <input id="student-current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} required />
@@ -131,14 +131,14 @@ export default function StudentAuthPortal({ onStudentReady, onBack }) {
             <label htmlFor="student-confirm-password">Confirm new password</label>
             <input id="student-confirm-password" type="password" autoComplete="new-password" minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
             {error && <p className="error-message" role="alert">{error}</p>}
-            <button className="primary-button" type="submit" disabled={submitting}>{submitting ? "Updating password…" : "Update Password & Continue →"}</button>
+            <button className="primary-button" type="submit" disabled={submitting}>{submitting ? "Updating password…" : "Update Password & Go to Dashboard →"}</button>
             <button className="secondary-button" type="button" onClick={signOut} disabled={submitting}>Sign out</button>
           </form>
         </>
       ) : student ? (
         <>
           <p className="description">Signed in as {student.email}.</p>
-          <button className="primary-button" type="button" disabled={submitting} onClick={async () => { setSubmitting(true); setError(""); try { await notifyStudentReady(student); } catch (err) { setError(err.message || "Unable to open your examination."); } finally { setSubmitting(false); } }}>{submitting ? "Opening examination…" : "Continue to examination"}</button>
+          <button className="primary-button" type="button" disabled={submitting} onClick={async () => { setSubmitting(true); setError(""); try { await notifyStudentReady(student); } catch (err) { setError(err.message || "Unable to open your dashboard."); } finally { setSubmitting(false); } }}>{submitting ? "Opening dashboard…" : "Go to Dashboard"}</button>
           <button className="secondary-button" type="button" onClick={signOut} disabled={submitting}>Sign out</button>
           {error && <p className="error-message" role="alert">{error}</p>}
         </>
