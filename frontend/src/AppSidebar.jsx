@@ -22,7 +22,7 @@ export default function AppSidebar({ role = "Workspace", active = "overview", on
       {workspace.map((item) => <button key={item.id} type="button" className={`wst-sidebar-link ${active === item.id ? "active" : ""}`} onClick={() => onNavigate(item.id)}><Icon name={item.icon}/><span>{item.label}</span></button>)}
     </div>
     <div className="wst-sidebar-bottom"><span className="wst-sidebar-label">ACCOUNT</span>
-      <button type="button" className={`wst-sidebar-link ${active === "profile" ? "active" : ""}`} onClick={() => onNavigate("profile")}><Icon name="profile"/><span>Profile</span></button>
+      <button type="button" className={`wst-sidebar-link ${active === "profile" ? "active" : ""}`} onClick={() => onNavigate("profile")}><Icon name="profile"/><span>My Profile</span></button>
       <button type="button" className={`wst-sidebar-link ${active === "settings" ? "active" : ""}`} onClick={() => onNavigate("settings")}><Icon name="settings"/><span>Settings</span></button>
       {onSwitchPortal && <button type="button" className="wst-sidebar-signout" onClick={onSwitchPortal}>{switchLabel}</button>}{onSignOut && <button type="button" className="wst-sidebar-signout" onClick={onSignOut}>Sign out</button>}
     </div>
