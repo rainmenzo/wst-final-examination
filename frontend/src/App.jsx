@@ -8,6 +8,7 @@ import AppSidebar from './AppSidebar';
 import AccountCenter from './AccountCenter';
 import StudentAuthPortal from './StudentAuthPortal';
 import StudentActivities from './StudentActivities';
+import StudentClass from './StudentClass';
 
 
 const sections = [
@@ -469,6 +470,8 @@ function App() {
                 </div>
                 {error && <p className="error-message" role="alert">{error}</p>}
               </section>
+            ) : studentPage === "class" && verifiedStudent ? (
+              <StudentClass onOpenExam={handleOpenClass} />
             ) : studentPage === "activities" && verifiedStudent ? (
               <StudentActivities student={verifiedStudent} />
             ) : studentPage === "profile" ? (
