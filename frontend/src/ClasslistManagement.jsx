@@ -311,40 +311,8 @@ export default function ClasslistManagement() {
   return (
     <section className="admin-content">
       <div className="admin-page-heading"><div><p className="admin-eyebrow">STUDENT RECORDS</p><h1>Classlist Management</h1><p>Enroll students, transfer between subject offerings, and manage enrollment status without deleting history.</p></div></div>
-      {error && <div className="admin-alert" role="alert">{error}</div>}
-      {notice && <div className="admin-notice" role="status">{notice}</div>}
-
-      <section className="admin-panel">
-        <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
-        {showStudentForm && <form className="subject-form category-form" onSubmit={saveStudent}>
-          <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>New students receive a Supabase login. Provide a temporary password; the student must change it at first login. Editing a record does not reset credentials.</p></div></div>
-          <div className="student-registry-form-grid">
-            <label>Student ID<input value={studentForm.studentid} onChange={(e) => setStudentForm((v) => ({...v,studentid:e.target.value}))} required maxLength={50} /></label>
-            <label>First name<input value={studentForm.firstname} onChange={(e) => setStudentForm((v) => ({...v,firstname:e.target.value}))} required maxLength={100} /></label>
-            <label>Last name<input value={studentForm.lastname} onChange={(e) => setStudentForm((v) => ({...v,lastname:e.target.value}))} required maxLength={100} /></label>
-            <label>Email<input type="email" value={studentForm.email} onChange={(e) => setStudentForm((v) => ({...v,email:e.target.value}))} required maxLength={150} /></label>
-            <label>Sex<select value={studentForm.sex} onChange={(e) => setStudentForm((v) => ({...v,sex:e.target.value}))}><option>Male</option><option>Female</option><option>Other</option></select></label>
-            <label>Program<input value={studentForm.program} onChange={(e) => setStudentForm((v) => ({...v,program:e.target.value}))} required /></label>
-            <label>Year level<select value={studentForm.year_level} onChange={(e) => setStudentForm((v) => ({...v,year_level:e.target.value}))}><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></label>
-            <label>Section<input value={studentForm.section} onChange={(e) => setStudentForm((v) => ({...v,section:e.target.value}))} required placeholder="e.g. A" /></label>
-            {!editingStudentId && <label className="student-temp-password-field">Temporary password<input type="password" value={temporaryPassword} onChange={(e) => setTemporaryPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="At least 8 characters" /><small>Give this temporary password to the student. They must change it after their first login.</small></label>}
-          </div>
-          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "student-save"}>{busy === "student-save" ? "Saving…" : editingStudentId ? "Save changes" : "Add student"}</button><button className="admin-refresh" type="button" onClick={resetStudentForm}>Cancel</button></div>
-        </form>}
-        {provisioningStudent && <form className="subject-form category-form" onSubmit={provisionExistingStudent}>
-          <div className="admin-panel-heading"><div><h3>Create login for {fullName(provisioningStudent)}</h3><p>{provisioningStudent.email} · {provisioningStudent.studentid}</p></div></div>
-          <label>Temporary password<input type="password" value={provisionPassword} onChange={(e) => setProvisionPassword(e.target.value)} minLength={8} required autoComplete="new-password" placeholder="At least 8 characters" /><small>The student must change this password after their first login.</small></label>
-          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "provision-" + provisioningStudent.id}>{busy === "provision-" + provisioningStudent.id ? "Creating…" : "Create login"}</button><button className="admin-refresh" type="button" onClick={() => { setProvisioningStudent(null); setProvisionPassword(""); }}>Cancel</button></div>
-        </form>}
-        <div className="classlist-search-row"><input value={registryQuery} onChange={(e) => setRegistryQuery(e.target.value)} placeholder="Search registry by student ID or name…" /><button type="button" className="admin-refresh" onClick={loadRegistry}>Refresh</button></div>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Sex</th><th>Program</th><th>Year</th><th>Section</th><th>Email</th><th>Status</th><th>Login</th><th>Actions</th></tr></thead><tbody>
-          {registry.filter((student) => showArchivedStudents || student.is_active !== false).filter((student) => [student.studentid,student.firstname,student.lastname].some((v) => String(v || "").toLowerCase().includes(registryQuery.toLowerCase()))).map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{student.sex || "—"}</td><td>{student.program || "—"}</td><td>{student.year_level || "—"}</td><td>{student.section || "—"}</td><td>{student.email || "—"}</td><td><span className={student.is_active === false ? "subject-inactive" : "admin-status"}>{student.is_active === false ? "Archived" : "Active"}</span></td><td>{student.auth_user_id ? <span className="admin-status">Linked</span> : <button type="button" disabled={Boolean(busy) || student.is_active === false} onClick={() => { setProvisioningStudent(student); setProvisionPassword(""); setError(""); setNotice(""); }}>Create login</button>}</td><td><div className="subject-row-actions"><button type="button" onClick={() => editStudent(student)}>Edit</button><button type="button" disabled={Boolean(busy)} onClick={() => toggleStudentArchive(student)}>{student.is_active === false ? "Restore" : "Archive"}</button><button type="button" disabled={Boolean(busy)} onClick={() => deleteStudent(student)}>Delete</button></div></td></tr>)}
-          {registry.length === 0 && <tr><td colSpan="10" className="admin-empty">No student records found.</td></tr>}
-        </tbody></table></div>
-        <p className="admin-footnote">Archiving preserves student details and history. Permanent deletion is blocked when enrollment history exists.</p>
-      </section>
-      <section className="admin-panel classlist-tools">
-        <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
+      <section className="admin-panel classlist-top-filters">
+        <div className="admin-panel-heading"><div><h2>Filter classlists</h2><p>Choose a subject, school year, and semester to narrow the teaching offerings.</p></div></div>
         <div className="classlist-filter-stack">
           <label className="classlist-subject-select">Subject
             <select value={subjectFilter} onChange={(event) => {
@@ -409,6 +377,41 @@ export default function ClasslistManagement() {
             </select>
           </label>
         </div>
+      </section>
+      {error && <div className="admin-alert" role="alert">{error}</div>}
+      {notice && <div className="admin-notice" role="status">{notice}</div>}
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
+        {showStudentForm && <form className="subject-form category-form" onSubmit={saveStudent}>
+          <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>New students receive a Supabase login. Provide a temporary password; the student must change it at first login. Editing a record does not reset credentials.</p></div></div>
+          <div className="student-registry-form-grid">
+            <label>Student ID<input value={studentForm.studentid} onChange={(e) => setStudentForm((v) => ({...v,studentid:e.target.value}))} required maxLength={50} /></label>
+            <label>First name<input value={studentForm.firstname} onChange={(e) => setStudentForm((v) => ({...v,firstname:e.target.value}))} required maxLength={100} /></label>
+            <label>Last name<input value={studentForm.lastname} onChange={(e) => setStudentForm((v) => ({...v,lastname:e.target.value}))} required maxLength={100} /></label>
+            <label>Email<input type="email" value={studentForm.email} onChange={(e) => setStudentForm((v) => ({...v,email:e.target.value}))} required maxLength={150} /></label>
+            <label>Sex<select value={studentForm.sex} onChange={(e) => setStudentForm((v) => ({...v,sex:e.target.value}))}><option>Male</option><option>Female</option><option>Other</option></select></label>
+            <label>Program<input value={studentForm.program} onChange={(e) => setStudentForm((v) => ({...v,program:e.target.value}))} required /></label>
+            <label>Year level<select value={studentForm.year_level} onChange={(e) => setStudentForm((v) => ({...v,year_level:e.target.value}))}><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select></label>
+            <label>Section<input value={studentForm.section} onChange={(e) => setStudentForm((v) => ({...v,section:e.target.value}))} required placeholder="e.g. A" /></label>
+            {!editingStudentId && <label className="student-temp-password-field">Temporary password<input type="password" value={temporaryPassword} onChange={(e) => setTemporaryPassword(e.target.value)} required minLength={8} autoComplete="new-password" placeholder="At least 8 characters" /><small>Give this temporary password to the student. They must change it after their first login.</small></label>}
+          </div>
+          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "student-save"}>{busy === "student-save" ? "Saving…" : editingStudentId ? "Save changes" : "Add student"}</button><button className="admin-refresh" type="button" onClick={resetStudentForm}>Cancel</button></div>
+        </form>}
+        {provisioningStudent && <form className="subject-form category-form" onSubmit={provisionExistingStudent}>
+          <div className="admin-panel-heading"><div><h3>Create login for {fullName(provisioningStudent)}</h3><p>{provisioningStudent.email} · {provisioningStudent.studentid}</p></div></div>
+          <label>Temporary password<input type="password" value={provisionPassword} onChange={(e) => setProvisionPassword(e.target.value)} minLength={8} required autoComplete="new-password" placeholder="At least 8 characters" /><small>The student must change this password after their first login.</small></label>
+          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={busy === "provision-" + provisioningStudent.id}>{busy === "provision-" + provisioningStudent.id ? "Creating…" : "Create login"}</button><button className="admin-refresh" type="button" onClick={() => { setProvisioningStudent(null); setProvisionPassword(""); }}>Cancel</button></div>
+        </form>}
+        <div className="classlist-search-row"><input value={registryQuery} onChange={(e) => setRegistryQuery(e.target.value)} placeholder="Search registry by student ID or name…" /><button type="button" className="admin-refresh" onClick={loadRegistry}>Refresh</button></div>
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student ID</th><th>Name</th><th>Sex</th><th>Program</th><th>Year</th><th>Section</th><th>Email</th><th>Status</th><th>Login</th><th>Actions</th></tr></thead><tbody>
+          {registry.filter((student) => showArchivedStudents || student.is_active !== false).filter((student) => [student.studentid,student.firstname,student.lastname].some((v) => String(v || "").toLowerCase().includes(registryQuery.toLowerCase()))).map((student) => <tr key={student.id}><td>{student.studentid}</td><td><strong>{fullName(student)}</strong></td><td>{student.sex || "—"}</td><td>{student.program || "—"}</td><td>{student.year_level || "—"}</td><td>{student.section || "—"}</td><td>{student.email || "—"}</td><td><span className={student.is_active === false ? "subject-inactive" : "admin-status"}>{student.is_active === false ? "Archived" : "Active"}</span></td><td>{student.auth_user_id ? <span className="admin-status">Linked</span> : <button type="button" disabled={Boolean(busy) || student.is_active === false} onClick={() => { setProvisioningStudent(student); setProvisionPassword(""); setError(""); setNotice(""); }}>Create login</button>}</td><td><div className="subject-row-actions"><button type="button" onClick={() => editStudent(student)}>Edit</button><button type="button" disabled={Boolean(busy)} onClick={() => toggleStudentArchive(student)}>{student.is_active === false ? "Restore" : "Archive"}</button><button type="button" disabled={Boolean(busy)} onClick={() => deleteStudent(student)}>Delete</button></div></td></tr>)}
+          {registry.length === 0 && <tr><td colSpan="10" className="admin-empty">No student records found.</td></tr>}
+        </tbody></table></div>
+        <p className="admin-footnote">Archiving preserves student details and history. Permanent deletion is blocked when enrollment history exists.</p>
+      </section>
+      <section className="admin-panel classlist-tools">
+        <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
         {selected && <div className="admin-subject-meta"><span>{selected.program || "Program not set"}</span><span>{selected.year_level}</span><span>{selected.academic_year} · {selected.semester} · {selected.term}</span></div>}
       </section>
       <section className="admin-panel">
