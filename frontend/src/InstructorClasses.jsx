@@ -21,7 +21,7 @@ export default function InstructorClasses({ teacher }) {
   const visibleRows=useMemo(()=>enrollments.filter(x=>showDropped||x.enrollment_status==="enrolled"),[enrollments,showDropped]);
 
   const loadOfferings=useCallback(async()=>{
-    const {data,error:e}=await supabase.from("teaching_subjects").select("id,user_id,subject_id,academic_period_id,subject_code,subject_title,program,year_level,academic_year,semester,term,subjects!inner(is_active)").eq("user_id",teacher.user_id).eq("subjects.is_active",true).order("subject_code");
+    const {data,error:e}=await supabase.from("teaching_subjects").select("id,user_id,subject_id,section_id,academic_period_id,subject_code,subject_title,program,year_level,academic_year,semester,term,subjects!inner(is_active),subject_sections(section_name)").eq("user_id",teacher.user_id).eq("subjects.is_active",true).order("subject_code");
     if(e) throw e;
     setOfferings(data||[]);
     setSelectedId(current=>(data||[]).some(x=>x.id===current)?current:(data?.[0]?.id||""));
@@ -63,6 +63,7 @@ export default function InstructorClasses({ teacher }) {
     let request=supabase.from("students").select("id,studentid,firstname,lastname,email,program,year_level,section,is_active").eq("is_active",true).or(`studentid.ilike.${pattern},firstname.ilike.${pattern},lastname.ilike.${pattern}`).limit(30).order("lastname");
     if(selected.program) request=request.eq("program",selected.program);
     if(selected.year_level) request=request.eq("year_level",selected.year_level);
+    if(selected.subject_sections?.section_name) request=request.eq("section",selected.subject_sections.section_name);
     const {data,error:e}=await request;
     if(e)setError(e.message);
     else{
@@ -77,10 +78,11 @@ export default function InstructorClasses({ teacher }) {
     if(!selected||!student)return;
     if(selected.program&&student.program!==selected.program){setError("This student belongs to a different program.");return;}
     if(selected.year_level&&student.year_level!==selected.year_level){setError("This student belongs to a different year level.");return;}
+    if(selected.subject_sections?.section_name&&student.section!==selected.subject_sections.section_name){setError("This student belongs to a different section.");return;}
     const key=existing?.id||student.id;setBusy(String(key));setError("");setNotice("");
     const result=existing
-      ? await supabase.from("classlist_enrollments").update({enrollment_status:"enrolled",program:student.program,year_level:student.year_level,section:student.section}).eq("id",existing.id)
-      : await supabase.from("classlist_enrollments").insert({teaching_subject_id:selected.id,student_id:student.id,enrollment_status:"enrolled",program:student.program,year_level:student.year_level,section:student.section});
+      ? await supabase.from("classlist_enrollments").update({enrollment_status:"enrolled",program:student.program,year_level:student.year_level,section:selected.subject_sections?.section_name||student.section}).eq("id",existing.id)
+      : await supabase.from("classlist_enrollments").insert({teaching_subject_id:selected.id,student_id:student.id,enrollment_status:"enrolled",program:student.program,year_level:student.year_level,section:selected.subject_sections?.section_name||student.section});
     if(result.error)setError(result.error.code==="23505"?"This student already has an enrollment record for this class.":result.error.message);
     else{setNotice(`${studentName(student)} successfully ${existing?"reactivated in":"added to"} ${selected.subject_code}.`);setMatches(old=>old.filter(x=>x.id!==student.id));await loadClasslist(selected.id);}
     setBusy("");
@@ -102,10 +104,10 @@ export default function InstructorClasses({ teacher }) {
     {error&&<div className="ic-alert" role="alert">{error}</div>}{notice&&<div className="ic-notice" role="status">{notice}</div>}
     <section className="ic-panel"><div className="ic-panel-head"><div><h2>Assigned subject offerings</h2><p>Only classes assigned to your instructor account are shown.</p></div><span className="ic-count">{offerings.length} classes</span></div>
       {loading?<p className="ic-empty">Loading assigned classes…</p>:offerings.length?<label className="ic-field">Select class<select value={selectedId} onChange={e=>{setSelectedId(e.target.value);setMatches([]);setQuery("");setError("");setNotice("");}}>{offerings.map(x=><option key={x.id} value={x.id}>{x.subject_code} — {x.subject_title} · {x.year_level||"Year not set"} · {[x.academic_year,x.semester,x.term].filter(Boolean).join(" ")}</option>)}</select></label>:<p className="ic-empty">No subject offerings are currently assigned to your account.</p>}
-      {selected&&<div className="ic-details"><span><small>Program</small><strong>{selected.program||"—"}</strong></span><span><small>Year level</small><strong>{selected.year_level||"—"}</strong></span><span><small>Academic year</small><strong>{selected.academic_year||"—"}</strong></span><span><small>Semester / Term</small><strong>{[selected.semester,selected.term].filter(Boolean).join(" · ")||"—"}</strong></span></div>}
+      {selected&&<div className="ic-details"><span><small>Program</small><strong>{selected.program||"—"}</strong></span><span><small>Year level</small><strong>{selected.year_level||"—"}</strong></span><span><small>Section</small><strong>{selected.subject_sections?.section_name||"All sections"}</strong></span><span><small>Academic year</small><strong>{selected.academic_year||"—"}</strong></span><span><small>Semester / Term</small><strong>{[selected.semester,selected.term].filter(Boolean).join(" · ")||"—"}</strong></span></div>}
     </section>
     {selected&&<>
-      <section className="ic-panel"><div className="ic-panel-head"><div><h2>Class enrollment</h2><p>Only active students matching this offering’s program and year level can be added.</p></div></div>
+      <section className="ic-panel"><div className="ic-panel-head"><div><h2>Class enrollment</h2><p>Only active students matching this offering’s program, year level, and selected section can be added.</p></div></div>
         <div className="ic-stats"><div><span>Currently enrolled</span><strong>{enrolledCount}</strong></div><div><span>Dropped / historical</span><strong>{droppedCount}</strong></div></div>
         <form className="ic-search" onSubmit={searchStudents}><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search eligible students by name or student ID…"/><button className="ic-button" type="submit" disabled={busy==="search"}>{busy==="search"?"Searching…":"Search students"}</button></form>
         {matches.length>0&&<div className="ic-table-wrap"><table className="ic-table"><thead><tr><th>Student ID</th><th>Student</th><th>Program / Year / Section</th><th>Action</th></tr></thead><tbody>{matches.map(student=>{const dropped=enrollments.find(x=>x.student_id===student.id&&x.enrollment_status!=="enrolled");return <tr key={student.id}><td>{student.studentid}</td><td><strong>{studentName(student)}</strong></td><td>{[student.program,student.year_level,student.section].filter(Boolean).join(" · ")}</td><td><button className="ic-button small" type="button" disabled={Boolean(busy)} onClick={()=>saveEnrollment(student,dropped||null)}>{busy===String(dropped?.id||student.id)?"Saving…":dropped?"Reactivate":"Add student"}</button></td></tr>;})}</tbody></table></div>}
