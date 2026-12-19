@@ -21,7 +21,7 @@ export default function InstructorClasses({ teacher }) {
   const visibleRows=useMemo(()=>enrollments.filter(x=>showDropped||x.enrollment_status==="enrolled"),[enrollments,showDropped]);
 
   const loadOfferings=useCallback(async()=>{
-    const {data,error:e}=await supabase.from("teaching_subjects").select("id,user_id,subject_code,subject_title,program,year_level,academic_year,semester,term").eq("user_id",teacher.user_id).order("subject_code");
+    const {data,error:e}=await supabase.from("teaching_subjects").select("id,user_id,subject_id,academic_period_id,subject_code,subject_title,program,year_level,academic_year,semester,term,subjects!inner(is_active)").eq("user_id",teacher.user_id).eq("subjects.is_active",true).order("subject_code");
     if(e) throw e;
     setOfferings(data||[]);
     setSelectedId(current=>(data||[]).some(x=>x.id===current)?current:(data?.[0]?.id||""));
