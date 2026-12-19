@@ -5,6 +5,7 @@ create table if not exists public.subject_sections (
   id uuid primary key default gen_random_uuid(),
   subject_id uuid not null references public.subjects(id) on delete cascade,
   section_name text not null check (length(trim(section_name)) between 1 and 40),
+  year_level text check (year_level is null or year_level in ('1st Year','2nd Year','3rd Year','4th Year','5th Year')),
   created_at timestamptz not null default now()
 );
 
