@@ -21,6 +21,7 @@ export default function InstructorManagement() {
   const [deletingOfferingId, setDeletingOfferingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [activeSection, setActiveSection] = useState("assignments");
 
   const instructorById = useMemo(() => new Map(instructors.map((item) => [item.user_id, item])), [instructors]);
   const subjectById = useMemo(() => new Map(catalog.map((item) => [item.id, item])), [catalog]);
@@ -130,6 +131,11 @@ export default function InstructorManagement() {
       <div className="admin-page-heading"><div><p className="admin-eyebrow">PEOPLE & ACADEMIC SETUP</p><h1>Instructor Management</h1><p>Review instructor profiles and assign catalog subjects for an academic period.</p></div></div>
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="admin-notice" role="status">{notice}</div>}
+      <div className="instructor-management-tabs" role="tablist" aria-label="Instructor management sections">
+        <button type="button" role="tab" aria-selected={activeSection === "assignments"} className={activeSection === "assignments" ? "active" : ""} onClick={() => setActiveSection("assignments")}>Teaching Assignments</button>
+        <button type="button" role="tab" aria-selected={activeSection === "instructors"} className={activeSection === "instructors" ? "active" : ""} onClick={() => setActiveSection("instructors")}>Instructor Accounts</button>
+      </div>
+      {activeSection === "assignments" && <>
       <section className="admin-panel subject-form-panel">
         <div className="admin-panel-heading"><div><h2>{editingOfferingId ? "Update teaching assignment" : "Assign a subject"}</h2><p>Assignments create a teaching subject offering; existing student enrollments are not changed.</p></div></div>
         <form className="subject-form instructor-assignment-form" onSubmit={assignSubject}>
@@ -142,6 +148,8 @@ export default function InstructorManagement() {
         </form>
         {(!catalog.length || !periods.length) && <p className="admin-footnote">Add an active subject and academic period before assigning a teaching load.</p>}
       </section>
+      </>}
+      {activeSection === "instructors" && <>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Instructor accounts</h2><p>{instructors.length} instructor profile(s)</p></div><button type="button" className="admin-refresh" onClick={loadData} disabled={loading}>Refresh</button></div>
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Instructor ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>
@@ -159,6 +167,7 @@ export default function InstructorManagement() {
         </tbody></table></div>
         <p className="admin-footnote">Creating new login accounts is intentionally not handled in the browser. It requires a trusted server-side Supabase Auth Admin function; never place a service-role key in frontend code.</p>
       </section>
+      </>}
     </section>
   );
 }
