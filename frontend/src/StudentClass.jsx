@@ -84,7 +84,7 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
         <div>
           <p className="account-center-eyebrow">STUDENT WORKSPACE</p>
           <h1>My Classes</h1>
-          <p>View your enrolled subjects, instructors, and examination access.</p>
+          <p>View your enrolled subjects and instructors.</p>
         </div>
         <button type="button" className="student-class-refresh" onClick={loadClasses} disabled={loading}>
           {loading ? "Refreshing…" : "Refresh"}
@@ -123,10 +123,6 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
                 <span><small>Year level</small><strong>{item.subject.year_level || item.year_level || "—"}</strong></span>
                 <span><small>Academic year</small><strong>{item.subject.academic_year || "—"}</strong></span>
                 <span><small>Semester / Term</small><strong>{[item.subject.semester, item.subject.term].filter(Boolean).join(" · ") || "—"}</strong></span>
-              </div>
-              <div className="student-class-exam">
-                <div><strong>WST Final Examination</strong><small>Open the examination workspace for your class.</small></div>
-                <button type="button" onClick={onOpenExam}>Open examination →</button>
               </div>
             </article>
           ))}
