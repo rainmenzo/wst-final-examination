@@ -171,7 +171,8 @@ export default function ClasslistManagement() {
 
   const loadOfferings = async () => {
     const { data, error: e } = await supabase.from("teaching_subjects")
-      .select("id, user_id, subject_id, subject_code, subject_title, program, year_level, academic_year, semester, term")
+      .select("id, user_id, subject_id, subject_code, subject_title, program, year_level, academic_year, semester, term, subjects!inner(is_active)")
+      .eq("subjects.is_active", true)
       .order("subject_code");
     if (e) { setError(e.message); return; }
     setOfferings(data || []);
@@ -311,8 +312,12 @@ export default function ClasslistManagement() {
   return (
     <section className="admin-content">
       <div className="admin-page-heading"><div><p className="admin-eyebrow">STUDENT RECORDS</p><h1>Classlist Management</h1><p>Enroll students, transfer between subject offerings, and manage enrollment status without deleting history.</p></div></div>
-      <section className="admin-panel classlist-top-filters">
-        <div className="admin-panel-heading"><div><h2>Filter classlists</h2><p>Choose a subject, school year, and semester to narrow the teaching offerings.</p></div></div>
+      {error && <div className="admin-alert" role="alert">{error}</div>}
+      {notice && <div className="admin-notice" role="status">{notice}</div>}
+
+      <section className="admin-panel">
+        <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
+        <div className="classlist-registry-toolbar">
         <div className="classlist-filter-stack">
           <label className="classlist-subject-select">Subject
             <select value={subjectFilter} onChange={(event) => {
@@ -377,13 +382,8 @@ export default function ClasslistManagement() {
             </select>
           </label>
         </div>
-        <div className="classlist-search-row"><input value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") searchStudents(); }} placeholder="Enter student name or ID…" /><button type="button" className="admin-refresh" onClick={searchStudents} disabled={busy === "search"}>{busy === "search" ? "Searching…" : "Search students"}</button></div>
-      </section>
-      {error && <div className="admin-alert" role="alert">{error}</div>}
-      {notice && <div className="admin-notice" role="status">{notice}</div>}
-
-      <section className="admin-panel">
-        <div className="admin-panel-heading"><div><h2>Student registry</h2><p>{registry.filter((student) => student.is_active !== false).length} active · {registry.filter((student) => student.is_active === false).length} archived · {registry.length} total</p></div><div className="category-list-controls"><label><input type="checkbox" checked={showArchivedStudents} onChange={(event) => setShowArchivedStudents(event.target.checked)} /> Show archived</label><button type="button" className="admin-refresh" onClick={() => { resetStudentForm(); setShowStudentForm(true); }}>+ Add student</button></div></div>
+        <div className="classlist-search-row"><input value={registryQuery} onChange={(e) => setRegistryQuery(e.target.value)} placeholder="Search registry by student ID or name…" /><button type="button" className="admin-refresh" onClick={loadRegistry}>Refresh</button></div>
+        </div>
         {showStudentForm && <form className="subject-form category-form" onSubmit={saveStudent}>
           <div className="admin-panel-heading"><div><h3>{editingStudentId ? "Edit student" : "New student record"}</h3><p>New students receive a Supabase login. Provide a temporary password; the student must change it at first login. Editing a record does not reset credentials.</p></div></div>
           <div className="student-registry-form-grid">
