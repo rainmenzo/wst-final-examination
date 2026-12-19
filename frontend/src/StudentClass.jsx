@@ -13,6 +13,10 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
   const [semesterFilter,setSemesterFilter]=useState("all");
   const [schedules,setSchedules]=useState({});
   const [selectedClass,setSelectedClass]=useState("");
+  const [classTab,setClassTab]=useState({});
+  const [publishedActivities,setPublishedActivities]=useState({});
+  const [studentGrades,setStudentGrades]=useState({});
+  const [leaderboards,setLeaderboards]=useState({});
 
   const loadClasses = useCallback(async () => {
     setLoading(true);
