@@ -98,3 +98,33 @@
   .classlist-top-filters .classlist-filter-stack { grid-template-columns: minmax(0, 1fr); }
   .classlist-top-filters .classlist-search-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Filters and registry search belong together inside the Student Registry panel. */
+.classlist-top-filters { display: none; }
+.classlist-registry-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: end;
+  margin: 16px 0 20px;
+}
+.classlist-registry-toolbar .classlist-filter-stack {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.classlist-registry-toolbar .classlist-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin: 0;
+}
+.classlist-registry-toolbar .classlist-search-row input { min-width: 0; width: 100%; box-sizing: border-box; }
+@media (max-width: 900px) {
+  .classlist-registry-toolbar { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .classlist-registry-toolbar .classlist-filter-stack { grid-template-columns: minmax(0, 1fr); }
+  .classlist-registry-toolbar .classlist-search-row { grid-template-columns: minmax(0, 1fr); }
+}
