@@ -4,7 +4,7 @@ import "./StudentClass.css";
 
 const instructorName = (profile) => profile?.fullname || profile?.name || "Instructor not listed";
 
-export default function StudentClass({ onOpenExam }) {
+export default function StudentClass({ onOpenExam, student: authenticatedStudent }) {
   const [classes, setClasses] = useState([]);
   const [student, setStudent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -14,16 +14,10 @@ export default function StudentClass({ onOpenExam }) {
     setLoading(true);
     setError("");
     try {
-      const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError) throw authError;
-      if (!authData.user) throw new Error("Your student session has expired. Please sign in again.");
-
-      const { data: studentRow, error: studentError } = await supabase
-        .from("students")
-        .select("id, studentid, firstname, lastname, year_level, section, yearandsection")
-        .eq("auth_user_id", authData.user.id)
-        .single();
-      if (studentError) throw studentError;
+      // Use the authenticated student profile supplied by the parent portal.
+      // This avoids a browser-side students query that may be filtered by RLS.
+      const studentRow = authenticatedStudent;
+      if (!studentRow?.id) throw new Error("Your student profile could not be identified. Please sign out and sign in again.");
       setStudent(studentRow);
 
       const { data: enrollments, error: enrollmentError } = await supabase
@@ -78,7 +72,7 @@ export default function StudentClass({ onOpenExam }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [authenticatedStudent]);
 
   useEffect(() => { loadClasses(); }, [loadClasses]);
 
