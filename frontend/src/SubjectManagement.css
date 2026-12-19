@@ -41,3 +41,13 @@
 .instructor-created-panel { margin-bottom:18px; }
 .instructor-created-panel p { color:#53627a; margin:8px 0; }
 @media(max-width:560px){.instructor-invite-form{grid-template-columns:1fr}}
+
+
+/* Compact icon-only actions for admin data tables */
+.table-icon-actions { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.table-icon-action { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; border:1px solid #dce3ed; border-radius:8px; background:#fff; color:#405675; cursor:pointer; transition:background .15s ease,border-color .15s ease; }
+.table-icon-action:hover { background:#edf3fb; border-color:#b9c8dc; }
+.table-icon-action.danger { color:#b34454; }
+.table-icon-action.danger:hover { background:#fff0f1; border-color:#e7b9bf; }
+.table-icon-action:disabled { opacity:.5; cursor:not-allowed; }
+.table-icon-action svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
