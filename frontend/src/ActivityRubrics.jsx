@@ -25,7 +25,7 @@ export default function ActivityRubrics({ teacher }) {
   const load = useCallback(async () => {
     setLoading(true); setError("");
     const [offeringResult, activityResult] = await Promise.all([
-      supabase.from("teaching_subjects").select("id,user_id,subject_id,academic_period_id,program,year_level,subjects(subject_code,subject_title),academic_periods(academic_year,semester,term)").eq("user_id", teacher.user_id).order("subject_id"),
+      supabase.from("teaching_subjects").select("id,user_id,subject_id,academic_period_id,program,year_level,subjects!inner(subject_code,subject_title,is_active),academic_periods(academic_year,semester,term)").eq("user_id", teacher.user_id).eq("subjects.is_active", true).order("subject_id"),
       supabase.from("activity_projects").select("*,activity_rubric_criteria(id,title,description,sort_order,activity_rubric_levels(id,label,points,description,sort_order)),activity_groups(id,group_no,activity_group_members(id,student_id,students(id,studentid,firstname,lastname)))").eq("instructor_id", teacher.user_id).order("created_at", { ascending: false })
     ]);
     if (offeringResult.error) setError(offeringResult.error.message);
