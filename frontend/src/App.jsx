@@ -85,7 +85,7 @@ function App() {
 
   const [error, setError] = useState('');
   const [verifiedStudent, setVerifiedStudent] = useState(null);
-  const [studentPage, setStudentPage] = useState('exam');
+  const [studentPage, setStudentPage] = useState('dashboard');
   const [questions, setQuestions] = useState([]);
   const [answeredIds, setAnsweredIds] = useState([]);
   const [activeQuestion, setActiveQuestion] = useState(null);
@@ -151,8 +151,17 @@ function App() {
   // Student sessions are restored and validated by StudentAuthPortal.
   // Legacy identity-only sessionStorage records must never authorize examination access.
 
-  // Verify student and start a new examination.
+  // Successful authentication opens the student dashboard only.
   const handleStudentReady = async (student) => {
+    setError("");
+    setVerifiedStudent(student);
+    setStudentPage("dashboard");
+    return true;
+  };
+
+  // Examination access is initialized only after the student opens Class.
+  const handleOpenClass = async () => {
+    if (isLoading) return;
     setIsLoading(true);
     setError("");
     try {
@@ -165,13 +174,14 @@ function App() {
       }
       const attempt = attemptResult.data;
       await getQuestions(attempt.attempt_token);
-      setVerifiedStudent({ ...attempt.student, attempt_token: attempt.attempt_token });
-      return true;
+      setVerifiedStudent((current) => ({ ...(current || attempt.student), ...attempt.student, attempt_token: attempt.attempt_token }));
+      setStudentPage("class");
     } catch (err) {
-      console.error("Student examination initialization error:", err);
-      setError(err.message || "Unable to initialize your examination.");
-      return false;
-    } finally { setIsLoading(false); }
+      console.error("Class examination initialization error:", err);
+      setError(err.message || "Unable to open your class.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   // Verify identity and PIN for a published examination result.
@@ -429,10 +439,37 @@ function App() {
     <div className="exam-app">
 
       <div className={verifiedStudent ? "wst-portal-layout student-portal-layout" : "student-auth-layout"}>
-          {verifiedStudent && <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { setStudentPage(page); setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "exam", label: "My Examination", icon: "overview" }, { id: "activities", label: "Activities & Peer Grading", icon: "categories" }]} />}
+          {verifiedStudent && <AppSidebar role="Student" active={studentPage} onNavigate={(page) => { if (page === "class") { setStudentPage("class"); if (!questions.length) handleOpenClass(); } else { setStudentPage(page); } setError(''); }} onSwitchPortal={async () => { await supabase.auth.signOut(); setVerifiedStudent(null); setQuestions([]); setAnsweredIds([]); setActiveQuestion(null); setStudentPage("dashboard"); setSelectedAccountType(null); }} switchLabel="Sign out" items={[{ id: "dashboard", label: "Dashboard", icon: "overview" }, { id: "class", label: "Class", icon: "academic" }, { id: "activities", label: "Activities & Peer Grading", icon: "categories" }]} />}
           <div className="wst-portal-main">
             <div className="wst-content-scroll student-content-scroll">
-            {studentPage === "activities" && verifiedStudent ? (
+            {studentPage === "dashboard" && verifiedStudent ? (
+              <section className="student-dashboard">
+                <div className="student-dashboard-welcome">
+                  <p className="account-center-eyebrow">STUDENT WORKSPACE</p>
+                  <h1>Welcome, {verifiedStudent.fullname || [verifiedStudent.firstname, verifiedStudent.lastname].filter(Boolean).join(" ") || "Student"}!</h1>
+                  <p>Access your class and learning activities from your dashboard.</p>
+                  <div className="student-dashboard-meta">
+                    <span><small>Student ID</small><strong>{verifiedStudent.studentid || verifiedStudent.student_id || "—"}</strong></span>
+                    <span><small>Year & Section</small><strong>{verifiedStudent.yearandsection || "—"}</strong></span>
+                  </div>
+                </div>
+                <div className="student-dashboard-cards">
+                  <button type="button" className="student-dashboard-card" onClick={() => { setStudentPage("class"); if (!questions.length) handleOpenClass(); }}>
+                    <span className="student-dashboard-card-icon">CL</span>
+                    <strong>Class</strong>
+                    <span>Open your class and access the examination.</span>
+                    <b>{isLoading ? "Opening…" : "Go to Class →"}</b>
+                  </button>
+                  <button type="button" className="student-dashboard-card" onClick={() => setStudentPage("activities")}>
+                    <span className="student-dashboard-card-icon">AC</span>
+                    <strong>Activities & Peer Grading</strong>
+                    <span>View published activities and evaluate groupmates.</span>
+                    <b>View Activities →</b>
+                  </button>
+                </div>
+                {error && <p className="error-message" role="alert">{error}</p>}
+              </section>
+            ) : studentPage === "activities" && verifiedStudent ? (
               <StudentActivities student={verifiedStudent} />
             ) : studentPage === "profile" ? (
               <AccountCenter
@@ -440,13 +477,13 @@ function App() {
                 title="Student Profile"
                 showAppearance={false}
                 profile={{ name: verifiedStudent.fullname, email: verifiedStudent.email, department: verifiedStudent.yearandsection }}
-                onBack={() => setStudentPage("exam")}
+                onBack={() => setStudentPage("dashboard")}
               />
             ) : studentPage === "settings" ? (
               <section className="account-center">
                 <div className="account-center-heading">
                   <div><p className="account-center-eyebrow">STUDENT ACCOUNT</p><h1>Settings</h1><p>Choose the display theme for your examination workspace.</p></div>
-                  <button type="button" className="account-center-back" onClick={() => setStudentPage("exam")}>Back to examination</button>
+                  <button type="button" className="account-center-back" onClick={() => setStudentPage("dashboard")}>Back to dashboard</button>
                 </div>
                 <div className="account-center-grid">
                   <article className="account-center-card">
@@ -460,7 +497,7 @@ function App() {
                 </div>
               </section>
             ) : null}
-      <main className="main-wrapper" style={verifiedStudent && studentPage !== "exam" ? { display: "none" } : undefined}>
+      <main className="main-wrapper" style={verifiedStudent && studentPage !== "class" ? { display: "none" } : undefined}>
         {!verifiedStudent ? (
           <>
             <div className="student-portal-tabs">
