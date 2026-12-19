@@ -21,11 +21,11 @@ export default function StudentActivities({ student }) {
   const load = useCallback(async()=>{
     setLoading(true);setError("");
     try{
-      const {data:authData,error:authError}=await supabase.auth.getUser();
-      if(authError)throw authError;
-      if(!authData.user)throw new Error("Your student session has expired. Please sign in again.");
-      const {data:s,error:studentError}=await supabase.from("students").select("id,studentid,firstname,lastname,year_level,section,yearandsection").eq("auth_user_id",authData.user.id).single();
-      if(studentError)throw studentError;
+      // The authenticated student profile is supplied by the trusted student-auth
+      // Edge Function. Reuse its database ID instead of querying students from
+      // the browser, where student-row RLS may hide the matching record.
+      const s = student;
+      if (!s?.id) throw new Error("Your student profile could not be identified. Please sign out and sign in again.");
       setStudentRecord(s);
       const {data:rows,error:activityError}=await supabase.from("activity_projects").select("id,title,description,year_and_section,school_year,semester,activity_type,status,due_at,teaching_subject_id,teaching_subjects(subject_code,subject_title),activity_rubric_criteria(id,title,description,sort_order,activity_rubric_levels(id,label,points,description,sort_order)),activity_groups(id,group_no,activity_group_members(id,student_id,students(id,studentid,firstname,lastname)))").eq("status","published").order("created_at",{ascending:false});
       if(activityError)throw activityError;
@@ -39,7 +39,7 @@ export default function StudentActivities({ student }) {
       setResults(received||[]);
     }catch(e){setError(e.message||"Unable to load activities.");}
     finally{setLoading(false);}
-  },[]);
+  },[student]);
   useEffect(()=>{load();},[load]);
 
   const openActivity=(activity)=>{
