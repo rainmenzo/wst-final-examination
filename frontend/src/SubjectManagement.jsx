@@ -12,6 +12,12 @@ export default function SubjectManagement() {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [selectedSectionSubjectId, setSelectedSectionSubjectId] = useState("");
+  const [sections, setSections] = useState([]);
+  const [sectionName, setSectionName] = useState("");
+  const [editingSectionId, setEditingSectionId] = useState(null);
+  const [savingSection, setSavingSection] = useState(false);
+  const [deletingSectionId, setDeletingSectionId] = useState(null);
 
   const loadSubjects = async () => {
     setLoading(true);
@@ -26,6 +32,51 @@ export default function SubjectManagement() {
   };
 
   useEffect(() => { loadSubjects(); }, []);
+
+  useEffect(() => {
+    if (!selectedSectionSubjectId) { setSections([]); return; }
+    let cancelled = false;
+    const loadSections = async () => {
+      const { data, error: sectionError } = await supabase.from("subject_sections").select("id, subject_id, section_name, created_at").eq("subject_id", selectedSectionSubjectId).order("section_name");
+      if (cancelled) return;
+      if (sectionError) setError(sectionError.message); else setSections(data || []);
+    };
+    loadSections();
+    return () => { cancelled = true; };
+  }, [selectedSectionSubjectId]);
+
+  const saveSection = async (event) => {
+    event.preventDefault();
+    const name = sectionName.trim();
+    if (!selectedSectionSubjectId || !name) return;
+    setSavingSection(true); setError(""); setNotice("");
+    const result = editingSectionId
+      ? await supabase.from("subject_sections").update({ section_name: name }).eq("id", editingSectionId)
+      : await supabase.from("subject_sections").insert({ subject_id: selectedSectionSubjectId, section_name: name });
+    if (result.error) setError(result.error.code === "23505" ? "That section already exists for this subject." : result.error.message);
+    else {
+      setNotice(editingSectionId ? "Section updated." : "Section added to the subject.");
+      setSectionName(""); setEditingSectionId(null);
+      const { data, error: refreshError } = await supabase.from("subject_sections").select("id, subject_id, section_name, created_at").eq("subject_id", selectedSectionSubjectId).order("section_name");
+      if (refreshError) setError(refreshError.message); else setSections(data || []);
+    }
+    setSavingSection(false);
+  };
+
+  const editSection = (section) => { setEditingSectionId(section.id); setSectionName(section.section_name); setError(""); setNotice(""); };
+
+  const removeSection = async (section) => {
+    if (!window.confirm("Remove section \"" + section.section_name + "\" from this subject? Existing student and classlist records will keep their saved section text.")) return;
+    setDeletingSectionId(section.id); setError(""); setNotice("");
+    const { error: removeError } = await supabase.from("subject_sections").delete().eq("id", section.id);
+    if (removeError) setError(removeError.message);
+    else {
+      setSections(current => current.filter(item => item.id !== section.id));
+      if (editingSectionId === section.id) { setEditingSectionId(null); setSectionName(""); }
+      setNotice("Section removed from this subject. Existing student and classlist records were not changed.");
+    }
+    setDeletingSectionId(null);
+  };
 
   const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
 
@@ -123,6 +174,25 @@ export default function SubjectManagement() {
           <label className="subject-description">Description (optional)<textarea name="description" value={form.description} onChange={updateField} rows={2} placeholder="Brief subject description" /></label>
           <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Add subject"}</button>{editingId && <button className="admin-refresh" type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel edit</button>}</div>
         </form>
+      </section>
+      <section className="admin-panel subject-sections-panel">
+        <div className="admin-panel-heading"><div><h2>Sections per subject</h2><p>Add, rename, or remove the section labels available for a selected subject.</p></div></div>
+        <label className="subject-section-select">Subject
+          <select value={selectedSectionSubjectId} onChange={(event) => { setSelectedSectionSubjectId(event.target.value); setEditingSectionId(null); setSectionName(""); setError(""); setNotice(""); }}>
+            <option value="">Select a subject</option>
+            {subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.subject_code} — {subject.subject_title}</option>)}
+          </select>
+        </label>
+        {selectedSectionSubjectId && <>
+          <form className="subject-section-form" onSubmit={saveSection}>
+            <label>Section name<input value={sectionName} onChange={(event) => setSectionName(event.target.value)} placeholder="e.g. 1-A, 1-B, 2-D" maxLength={40} required /></label>
+            <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={savingSection}>{savingSection ? "Saving…" : editingSectionId ? "Update section" : "Add section"}</button>{editingSectionId && <button className="admin-refresh" type="button" onClick={() => { setEditingSectionId(null); setSectionName(""); }}>Cancel</button>}</div>
+          </form>
+          <div className="subject-section-list">
+            {sections.map((section) => <div className="subject-section-item" key={section.id}><strong>{section.section_name}</strong><div className="subject-row-actions"><button type="button" onClick={() => editSection(section)}>Edit</button><button type="button" className="subject-delete-button" onClick={() => removeSection(section)} disabled={deletingSectionId === section.id}>{deletingSectionId === section.id ? "Removing…" : "Remove"}</button></div></div>)}
+            {!sections.length && <p className="admin-empty">No sections have been added for this subject.</p>}
+          </div>
+        </>}
       </section>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Subject catalog</h2><p>{subjects.length} subject record(s)</p></div><button className="admin-refresh" type="button" onClick={loadSubjects} disabled={loading}>Refresh</button></div>
