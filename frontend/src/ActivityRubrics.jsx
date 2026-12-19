@@ -21,6 +21,9 @@ export default function ActivityRubrics({ teacher, teachingSubjectId = null }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [gradeActivity, setGradeActivity] = useState(null);
+  const [gradeRoster, setGradeRoster] = useState([]);
+  const [gradeValues, setGradeValues] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -129,6 +132,35 @@ export default function ActivityRubrics({ teacher, teachingSubjectId = null }) {
     setSaving(false);
   };
 
+  const openGradebook = async (activity) => {
+    setGradeActivity(activity); setError(""); setNotice("");
+    const {data:enrollmentRows,error:e}=await supabase.from("classlist_enrollments").select("student_id,section").eq("teaching_subject_id",activity.teaching_subject_id).eq("enrollment_status","enrolled");
+    if(e){setError(e.message);return;}
+    const ids=(enrollmentRows||[]).map(x=>x.student_id);
+    if(!ids.length){setGradeRoster([]);return;}
+    const [{data:people,error:pe},{data:grades,error:ge}]=await Promise.all([
+      supabase.from("students").select("id,studentid,firstname,lastname,section").in("id",ids).order("lastname"),
+      supabase.from("activity_assessment_grades").select("student_id,score,max_score,status,feedback").eq("activity_id",activity.id)
+    ]);
+    if(pe||ge){setError(pe?.message||ge?.message);return;}
+    const gradeMap=new Map((grades||[]).map(g=>[g.student_id,g]));
+    const roster=(people||[]).map(s=>({...s,grade:gradeMap.get(s.id)||null}));
+    setGradeRoster(roster);
+    setGradeValues(Object.fromEntries(roster.map(s=>[s.id,s.grade?{score:String(s.grade.score),max_score:String(s.grade.max_score),status:s.grade.status,feedback:s.grade.feedback||""}:{score:"",max_score:String((activity.activity_rubric_criteria||[]).reduce((sum,c)=>sum+Math.max(0,...(c.activity_rubric_levels||[]).map(l=>Number(l.points)||0)),0)),status:"graded",feedback:""}])));
+  };
+
+  const saveStudentGrade = async (student) => {
+    if(!gradeActivity)return;
+    const value=gradeValues[student.id]||{};
+    const score=Number(value.score),max=Number(value.max_score);
+    if(value.status==="graded"&&(!Number.isFinite(score)||!Number.isFinite(max)||max<=0||score<0||score>max)){setError("Enter a valid score between zero and the maximum score.");return;}
+    setSaving(true);setError("");setNotice("");
+    const payload={activity_id:gradeActivity.id,student_id:student.id,score:value.status==="graded"?score:0,max_score:max>0?max:1,feedback:value.feedback?.trim()||null,status:value.status,graded_by:teacher.user_id};
+    const {error:e}=await supabase.from("activity_assessment_grades").upsert(payload,{onConflict:"activity_id,student_id"});
+    if(e)setError(e.message);else{setNotice("Grade/status saved for "+fullName(student)+".");await openGradebook(gradeActivity);}
+    setSaving(false);
+  };
+
   return <section className="ar-page">
     <header className="ar-heading"><div><p className="ar-eyebrow">INSTRUCTOR WORKSPACE</p><h1>{teachingSubjectId ? "Class Assessments" : "Activity &amp; Project Rubrics"}</h1><p>Create assessments, design multi-level rubrics, and assign student groups.</p></div><button className="ar-secondary" onClick={load} disabled={loading}>Refresh</button></header>
     {error && <div className="ar-alert">{error}</div>}{notice && <div className="ar-notice">{notice}</div>}
@@ -150,8 +182,9 @@ export default function ActivityRubrics({ teacher, teachingSubjectId = null }) {
       {!offerings.length&&!loading&&<p className="ar-empty">No teaching subject offerings are assigned to this instructor yet. Ask the administrator to assign your subjects first.</p>}
     </section>
     <section className="ar-panel"><div className="ar-panel-head"><div><h2>Your activities and projects</h2><p>{activities.length} activity record(s)</p></div></div>
-      {loading?<p className="ar-empty">Loading activities…</p>:activities.length===0?<p className="ar-empty">No activities created yet.</p>:<div className="ar-activity-list">{activities.map(a=><article className="ar-activity" key={a.id}><div className="ar-activity-main"><span className={"ar-status "+a.status}>{a.status}</span><h3>{a.title}</h3><p>{a.description||"No description provided."}</p><small>{a.year_and_section} · {a.school_year} · {a.semester} · {a.activity_type==="group"?"Group activity":"Individual activity"}</small><small>{(a.activity_rubric_criteria||[]).length} criteria · Max {(a.activity_rubric_criteria||[]).reduce((s,c)=>s+Math.max(0,...(c.activity_rubric_levels||[]).map(l=>Number(l.points)||0)),0)} points</small></div><div className="ar-activity-actions"><button className="ar-secondary" onClick={()=>startEdit(a)} disabled={a.status!=="draft"}>Edit rubric</button><button className="ar-secondary" onClick={()=>openGroups(a)}>Manage groups</button><button className="ar-primary" onClick={()=>publish(a)} disabled={saving||a.status==="closed"}>{a.status==="published"?"Close activity":"Publish"}</button></div></article>)}</div>}
+      {loading?<p className="ar-empty">Loading activities…</p>:activities.length===0?<p className="ar-empty">No activities created yet.</p>:<div className="ar-activity-list">{activities.map(a=><article className="ar-activity" key={a.id}><div className="ar-activity-main"><span className={"ar-status "+a.status}>{a.status}</span><h3>{a.title}</h3><p>{a.description||"No description provided."}</p><small>{a.year_and_section} · {a.school_year} · {a.semester} · {a.activity_type==="group"?"Group activity":"Individual activity"}</small><small>{(a.activity_rubric_criteria||[]).length} criteria · Max {(a.activity_rubric_criteria||[]).reduce((s,c)=>s+Math.max(0,...(c.activity_rubric_levels||[]).map(l=>Number(l.points)||0)),0)} points</small></div><div className="ar-activity-actions"><button className="ar-secondary" onClick={()=>startEdit(a)} disabled={a.status!=="draft"}>Edit rubric</button><button className="ar-secondary" onClick={()=>openGroups(a)}>Manage groups</button><button className="ar-secondary" onClick={()=>openGradebook(a)}>Grade class</button><button className="ar-primary" onClick={()=>publish(a)} disabled={saving||a.status==="closed"}>{a.status==="published"?"Close activity":"Publish"}</button></div></article>)}</div>}
     </section>
+    {gradeActivity&&<section className="ar-panel"><div className="ar-panel-head"><div><h2>Gradebook · {gradeActivity.title}</h2><p>Record a score or mark a student missing / not complied.</p></div><button className="ar-secondary" onClick={()=>setGradeActivity(null)}>Close gradebook</button></div><div className="ar-table-wrap"><table className="ar-table"><thead><tr><th>Student</th><th>Score</th><th>Maximum</th><th>Status</th><th>Feedback</th><th>Action</th></tr></thead><tbody>{gradeRoster.map(student=>{const value=gradeValues[student.id]||{};return <tr key={student.id}><td><strong>{fullName(student)}</strong><small>{student.studentid}</small></td><td><input type="number" min="0" step="0.01" value={value.score||""} disabled={value.status!=="graded"} onChange={e=>setGradeValues(v=>({...v,[student.id]:{...v[student.id],score:e.target.value}}))}/></td><td><input type="number" min="0.01" step="0.01" value={value.max_score||""} onChange={e=>setGradeValues(v=>({...v,[student.id]:{...v[student.id],max_score:e.target.value}}))}/></td><td><select value={value.status||"graded"} onChange={e=>setGradeValues(v=>({...v,[student.id]:{...v[student.id],status:e.target.value}}))}><option value="graded">Graded</option><option value="missing">Missing</option><option value="not_complied">Not complied</option></select></td><td><input value={value.feedback||""} onChange={e=>setGradeValues(v=>({...v,[student.id]:{...v[student.id],feedback:e.target.value}}))} placeholder="Optional feedback"/></td><td><button className="ar-primary" onClick={()=>saveStudentGrade(student)} disabled={saving}>{saving?"Saving…":"Save"}</button></td></tr>})}{!gradeRoster.length&&<tr><td colSpan="6">No enrolled students.</td></tr>}</tbody></table></div></section>}
     {selected&&<section className="ar-panel"><div className="ar-panel-head"><div><h2>Groups · {selected.title}</h2><p>Assign enrolled students from this subject offering.</p></div><button className="ar-secondary" onClick={()=>setSelected(null)}>Close</button></div><div className="ar-create-group"><label>Group number<input value={groupNo} onChange={e=>setGroupNo(e.target.value)} placeholder="e.g. 1 or A"/></label><button className="ar-primary" onClick={createGroup} disabled={saving||!groupNo.trim()}>Create group</button></div>
       {groups.map(g=><article className="ar-group" key={g.id}><h3>Group {g.group_no}</h3><ul>{(g.activity_group_members||[]).map(m=><li key={m.id}>{fullName(m.students)} <span>{m.students?.studentid}</span><button className="ar-text-button" onClick={async()=>{const {error:e}=await supabase.from("activity_group_members").delete().eq("id",m.id);if(e)setError(e.message);else openGroups(selected);}}>Remove</button></li>)}</ul><div className="ar-add-member"><select value={groupMembers[g.id]||""} onChange={e=>setGroupMembers(v=>({...v,[g.id]:e.target.value}))}><option value="">Choose enrolled student</option>{classStudents.filter(s=>!(g.activity_group_members||[]).some(m=>m.student_id===s.id)).map(s=><option key={s.id} value={s.id}>{fullName(s)} · {s.studentid}</option>)}</select><button className="ar-secondary" onClick={()=>addMember(g)} disabled={saving||!groupMembers[g.id]}>Assign student</button></div></article>)}
       {!groups.length&&<p className="ar-empty">No groups yet. Create the first group above.</p>}
