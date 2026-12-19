@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 
-const emptyForm = { subject_code: "", subject_title: "", description: "" };
+const emptyForm = { subject_code: "", subject_title: "", description: "", subject_type: "Professional Subject" };
 
 export default function SubjectManagement() {
   const [subjects, setSubjects] = useState([]);
@@ -25,7 +25,7 @@ export default function SubjectManagement() {
     setError("");
     const { data, error: queryError } = await supabase
       .from("subjects")
-      .select("id, subject_code, subject_title, description, is_active, created_at")
+      .select("id, subject_code, subject_title, description, subject_type, is_active, created_at")
       .order("subject_code", { ascending: true });
     if (queryError) setError(queryError.message);
     else setSubjects(data || []);
@@ -88,6 +88,7 @@ export default function SubjectManagement() {
       subject_code: form.subject_code.trim(),
       subject_title: form.subject_title.trim(),
       description: form.description.trim() || null,
+      subject_type: form.subject_type,
     };
     const result = editingId
       ? await supabase.from("subjects").update(payload).eq("id", editingId)
@@ -102,7 +103,7 @@ export default function SubjectManagement() {
 
   const editSubject = (subject) => {
     setEditingId(subject.id);
-    setForm({ subject_code: subject.subject_code, subject_title: subject.subject_title, description: subject.description || "" });
+    setForm({ subject_code: subject.subject_code, subject_title: subject.subject_title, description: subject.description || "", subject_type: subject.subject_type || "Professional Subject" });
     setNotice(""); setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -172,6 +173,7 @@ export default function SubjectManagement() {
         <form className="subject-form" onSubmit={handleSubmit}>
           <label>Subject code<input name="subject_code" value={form.subject_code} onChange={updateField} placeholder="e.g. WST" maxLength={50} required /></label>
           <label>Subject title<input name="subject_title" value={form.subject_title} onChange={updateField} placeholder="e.g. Web Systems and Technology" required /></label>
+          <label>Subject type<select name="subject_type" value={form.subject_type} onChange={updateField}><option>General Subject</option><option>Professional Subject</option></select></label>
           <label className="subject-description">Description (optional)<textarea name="description" value={form.description} onChange={updateField} rows={2} placeholder="Brief subject description" /></label>
           <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={saving}>{saving ? "Saving…" : editingId ? "Save changes" : "Add subject"}</button>{editingId && <button className="admin-refresh" type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }}>Cancel edit</button>}</div>
         </form>
@@ -198,9 +200,9 @@ export default function SubjectManagement() {
       </section>
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Subject catalog</h2><p>{subjects.length} subject record(s)</p></div><button className="admin-refresh" type="button" onClick={loadSubjects} disabled={loading}>Refresh</button></div>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Subject title</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>
-          {subjects.map((subject) => <tr key={subject.id}><td><strong>{subject.subject_code}</strong></td><td>{subject.subject_title}</td><td>{subject.description || "—"}</td><td><span className={subject.is_active ? "admin-status" : "subject-inactive"}>{subject.is_active ? "Active" : "Archived"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editSubject(subject)}>Edit</button><button type="button" onClick={() => toggleStatus(subject)}>{subject.is_active ? "Archive" : "Activate"}</button><button type="button" className="subject-delete-button" onClick={() => deleteSubject(subject)} disabled={deletingId === subject.id}>{deletingId === subject.id ? "Deleting…" : "Delete"}</button></div></td></tr>)}
-          {!loading && subjects.length === 0 && <tr><td colSpan="5" className="admin-empty">No subjects in the catalog yet.</td></tr>}
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Code</th><th>Subject title</th><th>Type</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+          {subjects.map((subject) => <tr key={subject.id}><td><strong>{subject.subject_code}</strong></td><td>{subject.subject_title}</td><td>{subject.subject_type || "Professional Subject"}</td><td>{subject.description || "—"}</td><td><span className={subject.is_active ? "admin-status" : "subject-inactive"}>{subject.is_active ? "Active" : "Archived"}</span></td><td><div className="subject-row-actions"><button type="button" onClick={() => editSubject(subject)}>Edit</button><button type="button" onClick={() => toggleStatus(subject)}>{subject.is_active ? "Archive" : "Activate"}</button><button type="button" className="subject-delete-button" onClick={() => deleteSubject(subject)} disabled={deletingId === subject.id}>{deletingId === subject.id ? "Deleting…" : "Delete"}</button></div></td></tr>)}
+          {!loading && subjects.length === 0 && <tr><td colSpan="6" className="admin-empty">No subjects in the catalog yet.</td></tr>}
           {loading && <tr><td colSpan="5" className="admin-empty">Loading subjects…</td></tr>}
         </tbody></table></div>
         <p className="admin-footnote">Subjects with existing instructor offerings cannot be permanently deleted. Archive those subjects to preserve classlists, enrollments, activities, and examination history.</p>
