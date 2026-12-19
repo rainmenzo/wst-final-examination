@@ -5,6 +5,7 @@ import "./TeacherDashboard.css";
 import TeachingStrategyReports from "./TeachingStrategyReports";
 import AppSidebar from "./AppSidebar";
 import AccountCenter from "./AccountCenter";
+import ActivityRubrics from "./ActivityRubrics";
 
 const EXAM_ID = 1;
 
@@ -520,19 +521,23 @@ export default function TeacherDashboard({ onBackToExam }) {
     );
   }
 
+  if (activeModule === "activities") {
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }, { id: "activities", label: "Activities & Rubrics", icon: "categories" }]} /><div className="wst-portal-main"><div className="wst-content-scroll"><ActivityRubrics teacher={teacher} /></div></div></div></main>;
+  }
+
   if (activeModule === "profile" || activeModule === "settings") {
-    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><div className="wst-content-scroll"><AccountCenter role="Instructor" profile={{ name: teacher.fullname, email: teacher.email, department: teacher.department }} onBack={() => setActiveModule("exams")} /></div></div></div></main>;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }, { id: "activities", label: "Activities & Rubrics", icon: "categories" }]} /><div className="wst-portal-main"><div className="wst-content-scroll"><AccountCenter role="Instructor" profile={{ name: teacher.fullname, email: teacher.email, department: teacher.department }} onBack={() => setActiveModule("exams")} /></div></div></div></main>;
   }
 
   if (activeModule === "strategies") {
-    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} /><div className="wst-portal-main"><div className="wst-content-scroll"><TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} /></div></div></div></main>;
+    return <main className="td-shell"><div className="wst-portal-layout"><AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }, { id: "activities", label: "Activities & Rubrics", icon: "categories" }]} /><div className="wst-portal-main"><div className="wst-content-scroll"><TeachingStrategyReports teacher={teacher} onBack={() => setActiveModule("exams")} /></div></div></div></main>;
   }
 
   // Teacher dashboard.
   return (
     <main className="td-shell">
       <div className="wst-portal-layout">
-      <AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }]} />
+      <AppSidebar role="Instructor" active={activeModule} onNavigate={setActiveModule} onSignOut={handleLogout} onSwitchPortal={onBackToExam} switchLabel="Student view" items={[{ id: "exams", label: "Examination Records", icon: "overview" }, { id: "strategies", label: "Teaching Strategy Reports", icon: "strategies" }, { id: "activities", label: "Activities & Rubrics", icon: "categories" }]} />
       <div className="wst-portal-main">
       <div className="wst-content-scroll">
       <div className="td-page-heading"><p className="td-eyebrow">WST FINAL EXAMINATION</p><h1>Examination Analytics &amp; Records</h1><p className="td-muted">Welcome, {teacher.fullname} · {teacher.department || "Faculty"}</p></div>
