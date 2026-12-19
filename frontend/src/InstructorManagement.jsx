@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "./lib/supabase";
 
+function ActionIcon({ type }) {
+  if (type === "edit") return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>;
+  if (type === "delete") return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6" /></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m0-18 7 7m-7-7L5 10" /></svg>;
+}
+
 const initialForm = { user_id: "", subject_id: "", academic_period_id: "", program: "MB BSIT", year_level: "1st Year" };
 
 export default function InstructorManagement() {
@@ -139,7 +145,7 @@ export default function InstructorManagement() {
       <section className="admin-panel">
         <div className="admin-panel-heading"><div><h2>Instructor accounts</h2><p>{instructors.length} instructor profile(s)</p></div><button type="button" className="admin-refresh" onClick={loadData} disabled={loading}>Refresh</button></div>
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Instructor ID</th><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>
-          {instructors.map((teacher) => <tr key={teacher.user_id}><td>{teacher.instructor_id || "—"}</td><td><strong>{teacher.fullname}</strong></td><td>{teacher.email}</td><td>{teacher.department || "—"}</td><td><span className={teacher.is_active ? "admin-status" : "subject-inactive"}>{teacher.is_active ? "Active" : "Inactive"}</span></td><td><button className="subject-action-button" type="button" onClick={() => toggleInstructor(teacher)}>{teacher.is_active ? "Deactivate" : "Activate"}</button></td></tr>)}
+          {instructors.map((teacher) => <tr key={teacher.user_id}><td>{teacher.instructor_id || "—"}</td><td><strong>{teacher.fullname}</strong></td><td>{teacher.email}</td><td>{teacher.department || "—"}</td><td><span className={teacher.is_active ? "admin-status" : "subject-inactive"}>{teacher.is_active ? "Active" : "Inactive"}</span></td><td><button className="table-icon-action" type="button" onClick={() => toggleInstructor(teacher)} title={teacher.is_active ? "Deactivate instructor" : "Activate instructor"} aria-label={teacher.is_active ? "Deactivate instructor" : "Activate instructor"}><ActionIcon type="toggle" /></button></td></tr>)}
           {!loading && instructors.length === 0 && <tr><td colSpan="6" className="admin-empty">No instructor profiles found.</td></tr>}
           {loading && <tr><td colSpan="6" className="admin-empty">Loading instructors…</td></tr>}
         </tbody></table></div>
@@ -147,7 +153,7 @@ export default function InstructorManagement() {
       <section className="admin-panel instructor-load-panel">
         <div className="admin-panel-heading"><div><h2>Teaching assignments</h2><p>Current subject offerings linked to instructor profiles.</p></div></div>
         <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Instructor</th><th>Subject</th><th>Program / Year</th><th>Academic period</th><th>Actions</th></tr></thead><tbody>
-          {offerings.map((item) => { const teacher = instructorById.get(item.user_id); const subject = subjectById.get(item.subject_id); const period = periodById.get(item.academic_period_id); return <tr key={item.id}><td>{teacher?.fullname || "Instructor profile not found"}</td><td><strong>{subject?.subject_code || item.subject_code}</strong> — {subject?.subject_title || item.subject_title}</td><td>{item.program || "—"} · {item.year_level}</td><td>{period ? [period.academic_year, period.semester, period.term].join(" · ") : [item.academic_year, item.semester, item.term].filter(Boolean).join(" · ")}</td><td><div className="subject-row-actions"><button type="button" onClick={() => editOffering(item)}>Edit</button><button type="button" className="subject-delete-button" onClick={() => deleteOffering(item)} disabled={deletingOfferingId === item.id}>{deletingOfferingId === item.id ? "Deleting…" : "Delete"}</button></div></td></tr>; })}
+          {offerings.map((item) => { const teacher = instructorById.get(item.user_id); const subject = subjectById.get(item.subject_id); const period = periodById.get(item.academic_period_id); return <tr key={item.id}><td>{teacher?.fullname || "Instructor profile not found"}</td><td><strong>{subject?.subject_code || item.subject_code}</strong> — {subject?.subject_title || item.subject_title}</td><td>{item.program || "—"} · {item.year_level}</td><td>{period ? [period.academic_year, period.semester, period.term].join(" · ") : [item.academic_year, item.semester, item.term].filter(Boolean).join(" · ")}</td><td><div className="table-icon-actions"><button className="table-icon-action" type="button" onClick={() => editOffering(item)} title="Edit assignment" aria-label="Edit assignment"><ActionIcon type="edit" /></button><button className="table-icon-action danger" type="button" onClick={() => deleteOffering(item)} disabled={deletingOfferingId === item.id} title="Delete assignment" aria-label="Delete assignment"><ActionIcon type="delete" /></button></div></td></tr>; })}
           {!loading && offerings.length === 0 && <tr><td colSpan="5" className="admin-empty">No teaching assignments found.</td></tr>}
           {loading && <tr><td colSpan="5" className="admin-empty">Loading assignments…</td></tr>}
         </tbody></table></div>
