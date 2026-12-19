@@ -11,6 +11,8 @@ export default function InstructorManagement() {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingOfferingId, setEditingOfferingId] = useState(null);
+  const [deletingOfferingId, setDeletingOfferingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -55,12 +57,12 @@ export default function InstructorManagement() {
       setError("Choose an instructor, subject, and academic period.");
       setSaving(false); return;
     }
-    const duplicate = offerings.some((item) => item.user_id === form.user_id && item.subject_id === subject.id && item.academic_period_id === period.id && item.year_level === form.year_level && (item.program || "MB BSIT") === form.program);
+    const duplicate = offerings.some((item) => item.id !== editingOfferingId && item.user_id === form.user_id && item.subject_id === subject.id && item.academic_period_id === period.id && item.year_level === form.year_level && (item.program || "MB BSIT") === form.program);
     if (duplicate) {
       setError("This subject is already assigned to the selected instructor for this program, year level, and academic period.");
       setSaving(false); return;
     }
-    const { error: insertError } = await supabase.from("teaching_subjects").insert({
+    const payload = {
       user_id: form.user_id,
       subject_id: subject.id,
       academic_period_id: period.id,
@@ -71,10 +73,43 @@ export default function InstructorManagement() {
       term: period.term,
       program: form.program.trim(),
       year_level: form.year_level,
-    });
-    if (insertError) setError(insertError.message);
-    else { setNotice("Subject assigned to instructor."); await loadData(); }
+    };
+    const result = editingOfferingId
+      ? await supabase.from("teaching_subjects").update(payload).eq("id", editingOfferingId)
+      : await supabase.from("teaching_subjects").insert(payload);
+    if (result.error) setError(result.error.message);
+    else {
+      setNotice(editingOfferingId ? "Teaching assignment updated." : "Subject assigned to instructor.");
+      setEditingOfferingId(null);
+      await loadData();
+    }
     setSaving(false);
+  };
+
+  const editOffering = (item) => {
+    setEditingOfferingId(item.id);
+    setForm({ user_id: item.user_id, subject_id: item.subject_id, academic_period_id: item.academic_period_id || "", program: item.program || "MB BSIT", year_level: item.year_level || "1st Year" });
+    setError(""); setNotice("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const deleteOffering = async (item) => {
+    if (!window.confirm("Delete this teaching assignment? Assignments with student enrollments cannot be deleted, to preserve classlist history.")) return;
+    setDeletingOfferingId(item.id); setError(""); setNotice("");
+    const { count, error: countError } = await supabase.from("classlist_enrollments").select("id", { count: "exact", head: true }).eq("teaching_subject_id", item.id);
+    if (countError) { setError(countError.message); setDeletingOfferingId(null); return; }
+    if (count > 0) {
+      setError("This assignment has student enrollment records and cannot be deleted. Keep it to preserve classlist history.");
+      setDeletingOfferingId(null); return;
+    }
+    const { error: deleteError } = await supabase.from("teaching_subjects").delete().eq("id", item.id);
+    if (deleteError) setError(deleteError.message);
+    else {
+      if (editingOfferingId === item.id) { setEditingOfferingId(null); setForm(initialForm); }
+      setNotice("Teaching assignment deleted.");
+      await loadData();
+    }
+    setDeletingOfferingId(null);
   };
 
   const toggleInstructor = async (teacher) => {
@@ -90,14 +125,14 @@ export default function InstructorManagement() {
       {error && <div className="admin-alert" role="alert">{error}</div>}
       {notice && <div className="admin-notice" role="status">{notice}</div>}
       <section className="admin-panel subject-form-panel">
-        <div className="admin-panel-heading"><div><h2>Assign a subject</h2><p>Assignments create a teaching subject offering; existing student enrollments are not changed.</p></div></div>
+        <div className="admin-panel-heading"><div><h2>{editingOfferingId ? "Update teaching assignment" : "Assign a subject"}</h2><p>Assignments create a teaching subject offering; existing student enrollments are not changed.</p></div></div>
         <form className="subject-form instructor-assignment-form" onSubmit={assignSubject}>
           <label>Instructor<select name="user_id" value={form.user_id} onChange={changeField} required><option value="">Select instructor</option>{instructors.filter((item) => item.is_active).map((item) => <option key={item.user_id} value={item.user_id}>{item.fullname} · {item.instructor_id || item.email}</option>)}</select></label>
           <label>Subject<select name="subject_id" value={form.subject_id} onChange={changeField} required><option value="">Select subject</option>{catalog.map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title}</option>)}</select></label>
           <label>Academic period<select name="academic_period_id" value={form.academic_period_id} onChange={changeField} required><option value="">Select period</option>{periods.map((item) => <option key={item.id} value={item.id}>{item.academic_year} · {item.semester} · {item.term}{item.is_active ? " (Active)" : ""}</option>)}</select></label>
           <label>Program<input name="program" value={form.program} onChange={changeField} required /></label>
           <label>Year level<select name="year_level" value={form.year_level} onChange={changeField}><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year</option></select></label>
-          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={saving || loading || !instructors.some((item) => item.is_active) || !catalog.length || !periods.length}>{saving ? "Assigning…" : "Assign subject"}</button></div>
+          <div className="subject-form-actions"><button className="admin-refresh" type="submit" disabled={saving || loading || !instructors.some((item) => item.is_active) || !catalog.length || !periods.length}>{saving ? "Saving…" : editingOfferingId ? "Save assignment" : "Assign subject"}</button>{editingOfferingId && <button className="admin-refresh" type="button" onClick={() => { setEditingOfferingId(null); setForm(initialForm); }}>Cancel edit</button>}</div>
         </form>
         {(!catalog.length || !periods.length) && <p className="admin-footnote">Add an active subject and academic period before assigning a teaching load.</p>}
       </section>
@@ -111,10 +146,10 @@ export default function InstructorManagement() {
       </section>
       <section className="admin-panel instructor-load-panel">
         <div className="admin-panel-heading"><div><h2>Teaching assignments</h2><p>Current subject offerings linked to instructor profiles.</p></div></div>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Instructor</th><th>Subject</th><th>Program / Year</th><th>Academic period</th></tr></thead><tbody>
-          {offerings.map((item) => { const teacher = instructorById.get(item.user_id); const subject = subjectById.get(item.subject_id); const period = periodById.get(item.academic_period_id); return <tr key={item.id}><td>{teacher?.fullname || "Instructor profile not found"}</td><td><strong>{subject?.subject_code || item.subject_code}</strong> — {subject?.subject_title || item.subject_title}</td><td>{item.program || "—"} · {item.year_level}</td><td>{period ? [period.academic_year, period.semester, period.term].join(" · ") : [item.academic_year, item.semester, item.term].filter(Boolean).join(" · ")}</td></tr>; })}
-          {!loading && offerings.length === 0 && <tr><td colSpan="4" className="admin-empty">No teaching assignments found.</td></tr>}
-          {loading && <tr><td colSpan="4" className="admin-empty">Loading assignments…</td></tr>}
+        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Instructor</th><th>Subject</th><th>Program / Year</th><th>Academic period</th><th>Actions</th></tr></thead><tbody>
+          {offerings.map((item) => { const teacher = instructorById.get(item.user_id); const subject = subjectById.get(item.subject_id); const period = periodById.get(item.academic_period_id); return <tr key={item.id}><td>{teacher?.fullname || "Instructor profile not found"}</td><td><strong>{subject?.subject_code || item.subject_code}</strong> — {subject?.subject_title || item.subject_title}</td><td>{item.program || "—"} · {item.year_level}</td><td>{period ? [period.academic_year, period.semester, period.term].join(" · ") : [item.academic_year, item.semester, item.term].filter(Boolean).join(" · ")}</td><td><div className="subject-row-actions"><button type="button" onClick={() => editOffering(item)}>Edit</button><button type="button" className="subject-delete-button" onClick={() => deleteOffering(item)} disabled={deletingOfferingId === item.id}>{deletingOfferingId === item.id ? "Deleting…" : "Delete"}</button></div></td></tr>; })}
+          {!loading && offerings.length === 0 && <tr><td colSpan="5" className="admin-empty">No teaching assignments found.</td></tr>}
+          {loading && <tr><td colSpan="5" className="admin-empty">Loading assignments…</td></tr>}
         </tbody></table></div>
         <p className="admin-footnote">Creating new login accounts is intentionally not handled in the browser. It requires a trusted server-side Supabase Auth Admin function; never place a service-role key in frontend code.</p>
       </section>
