@@ -34,7 +34,7 @@ export default function InstructorManagement() {
       supabase.from("teacher_profiles").select("user_id, instructor_id, fullname, email, department, is_active, created_at").order("fullname"),
       supabase.from("subjects").select("id, subject_code, subject_title, is_active").eq("is_active", true).order("subject_code"),
       supabase.from("academic_periods").select("id, academic_year, semester, term, is_active").order("academic_year", { ascending: false }),
-      supabase.from("teaching_subjects").select("id, user_id, subject_id, section_id, academic_period_id, subject_code, subject_title, program, year_level, academic_year, semester, term, subject_sections(section_name)").order("subject_code"),
+      supabase.from("teaching_subjects").select("id, user_id, subject_id, section_id, academic_period_id, subject_code, subject_title, program, year_level, academic_year, semester, term, subject_sections(section_name, year_level)").order("subject_code"),
     ]);
     const failure = [teacherResult, subjectResult, periodResult, offeringResult].find((result) => result.error);
     if (failure) setError(failure.error.message);
