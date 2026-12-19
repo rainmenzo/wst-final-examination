@@ -983,3 +983,98 @@ select:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* Student dashboard landing page */
+.student-dashboard {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 36px;
+}
+.student-dashboard-welcome {
+  padding: 34px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-card);
+}
+.student-dashboard-welcome h1 {
+  margin: 8px 0;
+  color: var(--text-main);
+  font: 700 clamp(26px, 4vw, 36px) 'Space Grotesk', sans-serif;
+}
+.student-dashboard-welcome > p:last-of-type {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+.student-dashboard-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 26px;
+}
+.student-dashboard-meta span,
+.student-dashboard-meta small,
+.student-dashboard-meta strong {
+  display: block;
+}
+.student-dashboard-meta small {
+  margin-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.student-dashboard-meta strong {
+  color: var(--text-main);
+}
+.student-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+.student-dashboard-card {
+  display: flex;
+  min-height: 210px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.student-dashboard-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.student-dashboard-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  color: var(--text-main);
+  font-weight: 800;
+}
+.student-dashboard-card strong {
+  font-size: 18px;
+}
+.student-dashboard-card > span:not(.student-dashboard-card-icon) {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.student-dashboard-card b {
+  margin-top: auto;
+  color: var(--accent-light);
+  font-size: 13px;
+}
+@media (max-width: 700px) {
+  .student-dashboard { padding: 20px 14px; }
+  .student-dashboard-welcome { padding: 24px 20px; }
+  .student-dashboard-cards { grid-template-columns: 1fr; }
+}
