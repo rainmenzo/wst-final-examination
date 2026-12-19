@@ -115,9 +115,11 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
 
       {loading ? (
         <div className="student-class-empty">Loading your enrolled classes…</div>
-      ) : classes.length ? (
+      ) : visibleClasses.length ? (
+        <>
+        <div className="student-class-filters"><label>Academic year<select value={yearFilter} onChange={e=>setYearFilter(e.target.value)}><option value="all">All academic years</option>{[...new Set(classes.map(x=>x.subject.academic_year).filter(Boolean))].map(v=><option key={v}>{v}</option>)}</select></label><label>Semester<select value={semesterFilter} onChange={e=>setSemesterFilter(e.target.value)}><option value="all">All semesters</option>{[...new Set(classes.map(x=>x.subject.semester||x.subject.term).filter(Boolean))].map(v=><option key={v}>{v}</option>)}</select></label></div>
         <div className="student-class-grid">
-          {classes.map((item) => (
+          {visibleClasses.map((item) => (
             <article className="student-class-card" key={item.id}>
               <div className="student-class-card-top">
                 <span className="student-class-code">{item.subject.subject_code || "SUBJECT"}</span>
@@ -135,9 +137,11 @@ export default function StudentClass({ onOpenExam, student: authenticatedStudent
                 <span><small>Academic year</small><strong>{item.subject.academic_year || "—"}</strong></span>
                 <span><small>Semester / Term</small><strong>{[item.subject.semester, item.subject.term].filter(Boolean).join(" · ") || "—"}</strong></span>
               </div>
+              <div className="student-class-schedule"><strong>Class schedule</strong>{(schedules[item.subject.id]||[]).length?(schedules[item.subject.id]||[]).map(s=><span key={s.id}>{dayLabels[s.day_of_week]} · {s.starts_at.slice(0,5)}–{s.ends_at.slice(0,5)} · {s.schedule_type==="lab"?"Laboratory":s.schedule_type==="general"?"General":"Lecture"} · {s.rooms?.room_code||"Room TBD"}</span>):<small>Schedule not published yet.</small>}</div>
             </article>
           ))}
         </div>
+        </>
       ) : (
         <div className="student-class-empty">
           <div className="student-class-empty-icon">CL</div>
