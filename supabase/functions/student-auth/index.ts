@@ -191,8 +191,13 @@ Deno.serve(async (req: Request) => {
     if (!student || student.is_active === false) return reply({ error: "Student record is missing or archived." }, 404);
     if (student.auth_user_id) return reply({ error: "This student already has a linked login account." }, 409);
 
+    const email = typeof student.email === "string" ? student.email.trim().toLowerCase() : "";
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+      return reply({ error: "This student record does not have a valid email address. Edit the student record, add a valid email, then try Create Login again." }, 400);
+    }
+
     const { data: created, error: createError } = await admin.auth.admin.createUser({
-      email: student.email.trim().toLowerCase(),
+      email,
       password: temporaryPassword,
       email_confirm: true,
       user_metadata: { account_type: "student", studentid: student.studentid, must_change_password: true },
