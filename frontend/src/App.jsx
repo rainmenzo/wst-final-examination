@@ -471,7 +471,7 @@ function App() {
                 {error && <p className="error-message" role="alert">{error}</p>}
               </section>
             ) : studentPage === "class" && verifiedStudent ? (
-              <StudentClass onOpenExam={handleOpenClass} />
+              <StudentClass student={verifiedStudent} onOpenExam={handleOpenClass} />
             ) : studentPage === "activities" && verifiedStudent ? (
               <StudentActivities student={verifiedStudent} />
             ) : studentPage === "profile" ? (
