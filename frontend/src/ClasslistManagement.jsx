@@ -24,6 +24,8 @@ export default function ClasslistManagement() {
   const [transferTargets, setTransferTargets] = useState({});
   const [showDropped, setShowDropped] = useState(false);
   const [semesterFilter, setSemesterFilter] = useState("all");
+  const [subjectFilter, setSubjectFilter] = useState("all");
+  const [schoolYearFilter, setSchoolYearFilter] = useState("all");
   const [sectionFilter, setSectionFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [sortBy, setSortBy] = useState("name-asc");
@@ -169,7 +171,7 @@ export default function ClasslistManagement() {
 
   const loadOfferings = async () => {
     const { data, error: e } = await supabase.from("teaching_subjects")
-      .select("id, user_id, subject_code, subject_title, program, year_level, academic_year, semester, term")
+      .select("id, user_id, subject_id, subject_code, subject_title, program, year_level, academic_year, semester, term")
       .order("subject_code");
     if (e) { setError(e.message); return; }
     setOfferings(data || []);
@@ -344,15 +346,66 @@ export default function ClasslistManagement() {
       <section className="admin-panel classlist-tools">
         <div className="admin-panel-heading"><div><h2>Selected subject offering</h2><p>Choose the classlist you want to manage.</p></div><button type="button" className="admin-refresh" onClick={() => { loadOfferings(); loadClasslist(); }} disabled={loading}>Refresh</button></div>
         <div className="classlist-filter-stack">
-          <label className="classlist-subject-select">Semester
-            <select value={semesterFilter} onChange={(event) => { const value = event.target.value; setSemesterFilter(value); const available = offerings.filter((item) => value === "all" || item.semester === value); if (available.length) setSelectedId(available[0].id); }}>
-              <option value="all">All semesters</option>
-              {[...new Set(activePeriods.map((period) => period.semester).filter(Boolean))].sort().map((semester) => <option key={semester} value={semester}>{semester}</option>)}
+          <label className="classlist-subject-select">Subject
+            <select value={subjectFilter} onChange={(event) => {
+              const value = event.target.value;
+              setSubjectFilter(value);
+              const available = offerings.filter((item) =>
+                (value === "all" || String(item.subject_id) === value) &&
+                (schoolYearFilter === "all" || item.academic_year === schoolYearFilter) &&
+                (semesterFilter === "all" || item.semester === semesterFilter)
+              );
+              setSelectedId(available[0]?.id || "");
+            }}>
+              <option value="all">All subjects</option>
+              {[...new Map(offerings.map((item) => [String(item.subject_id), item])).values()]
+                .sort((a, b) => String(a.subject_code || "").localeCompare(String(b.subject_code || "")))
+                .map((item) => <option key={item.subject_id} value={String(item.subject_id)}>{item.subject_code} — {item.subject_title}</option>)}
             </select>
           </label>
-          <label className="classlist-subject-select">Teaching subject
-            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.filter((item) => semesterFilter === "all" || item.semester === semesterFilter).length}>
-              {offerings.filter((item) => semesterFilter === "all" || item.semester === semesterFilter).map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title} · {item.year_level} · {item.academic_year} {item.semester} {item.term}</option>)}
+          <label className="classlist-subject-select">School year
+            <select value={schoolYearFilter} onChange={(event) => {
+              const value = event.target.value;
+              setSchoolYearFilter(value);
+              const available = offerings.filter((item) =>
+                (subjectFilter === "all" || String(item.subject_id) === subjectFilter) &&
+                (value === "all" || item.academic_year === value) &&
+                (semesterFilter === "all" || item.semester === semesterFilter)
+              );
+              setSelectedId(available[0]?.id || "");
+            }}>
+              <option value="all">All school years</option>
+              {[...new Set(offerings.map((item) => item.academic_year).filter(Boolean))]
+                .sort((a, b) => String(b).localeCompare(String(a), undefined, { numeric: true }))
+                .map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
+          </label>
+          <label className="classlist-subject-select">Semester
+            <select value={semesterFilter} onChange={(event) => {
+              const value = event.target.value;
+              setSemesterFilter(value);
+              const available = offerings.filter((item) =>
+                (subjectFilter === "all" || String(item.subject_id) === subjectFilter) &&
+                (schoolYearFilter === "all" || item.academic_year === schoolYearFilter) &&
+                (value === "all" || item.semester === value)
+              );
+              setSelectedId(available[0]?.id || "");
+            }}>
+              <option value="all">All semesters</option>
+              {[...new Set(offerings.map((item) => item.semester).filter(Boolean))].sort().map((semester) => <option key={semester} value={semester}>{semester}</option>)}
+            </select>
+          </label>
+          <label className="classlist-subject-select">Teaching offering
+            <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)} disabled={!offerings.filter((item) =>
+              (subjectFilter === "all" || String(item.subject_id) === subjectFilter) &&
+              (schoolYearFilter === "all" || item.academic_year === schoolYearFilter) &&
+              (semesterFilter === "all" || item.semester === semesterFilter)
+            ).length}>
+              {offerings.filter((item) =>
+                (subjectFilter === "all" || String(item.subject_id) === subjectFilter) &&
+                (schoolYearFilter === "all" || item.academic_year === schoolYearFilter) &&
+                (semesterFilter === "all" || item.semester === semesterFilter)
+              ).map((item) => <option key={item.id} value={item.id}>{item.subject_code} — {item.subject_title} · {item.program} · {item.year_level} · {item.academic_year} {item.semester} {item.term}</option>)}
             </select>
           </label>
         </div>
