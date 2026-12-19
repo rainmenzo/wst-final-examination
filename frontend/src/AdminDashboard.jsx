@@ -8,6 +8,7 @@ import AcademicManagement from "./AcademicManagement";
 import CategoryManagement from "./CategoryManagement";
 import ClasslistManagement from "./ClasslistManagement";
 import StrategyManagement from "./StrategyManagement";
+import RoomManagement from "./RoomManagement";
 import "./SubjectManagement.css";
 import AppSidebar from "./AppSidebar";
 import AccountCenter from "./AccountCenter";
@@ -152,7 +153,8 @@ export default function AdminDashboard({ onSignOut }) {
           { id: "instructors", label: "Instructor Management", icon: "instructors" },
           { id: "invite-instructor", label: "Create Instructor Account", icon: "instructors" },
           { id: "academic", label: "Academic Management", icon: "academic" },
-          { id: "categories", label: "Category Management", icon: "categories" },
+          { id: "rooms", label: "Room Management", icon: "classlists" },
+          { id: "categories", label: "Assessment Management", icon: "categories" },
           { id: "classlists", label: "Classlist Management", icon: "classlists" },
           { id: "strategies", label: "Strategy Management", icon: "strategies" },
         ]} />
@@ -170,6 +172,8 @@ export default function AdminDashboard({ onSignOut }) {
           <CategoryManagement />
         ) : activePage === "academic" ? (
           <AcademicManagement />
+        ) : activePage === "rooms" ? (
+          <RoomManagement />
         ) : activePage === "instructors" ? (
           <InstructorManagement />
         ) : activePage === "subjects" ? (
@@ -188,7 +192,8 @@ export default function AdminDashboard({ onSignOut }) {
                 <button type="button" onClick={() => setActivePage("instructors")}><strong>Instructor Management</strong><span>Review instructor profiles and teaching assignments.</span></button>
                 <button type="button" onClick={() => setActivePage("invite-instructor")}><strong>Create Instructor Account</strong><span>Invite an instructor securely by email.</span></button>
                 <button type="button" onClick={() => setActivePage("academic")}><strong>Academic Management</strong><span>Manage academic years, semesters, and terms.</span></button>
-                <button type="button" onClick={() => setActivePage("categories")}><strong>Category Management</strong><span>Set shared assignment and assessment categories.</span></button>
+                <button type="button" onClick={() => setActivePage("categories")}><strong>Assessment Management</strong><span>Manage reusable assessment categories.</span></button>
+                <button type="button" onClick={() => setActivePage("rooms")}><strong>Room Management</strong><span>Register rooms and capacities for class scheduling.</span></button>
                 <button type="button" onClick={() => setActivePage("classlists")}><strong>Classlist Management</strong><span>Review students enrolled in subject offerings.</span></button>
                 <button type="button" onClick={() => setActivePage("strategies")}><strong>Strategy Management</strong><span>Maintain the teaching strategies instructors can select.</span></button>
               </div>
